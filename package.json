@@ -1,6 +1,6 @@
 {
   "name": "@micro-os-plus/iii-suite",
-  "version": "0.1.0",
+  "version": "7.2.0",
   "description": "This repository provides the **µOS++ III Suite**, a set of projects that together form the **third edition** of the µOS++ framework.",
   "keywords": [
     "micro-os-plus",
@@ -51,6 +51,7 @@
     "git-log": "git log --pretty='%cd * %h %s' --date=short",
     "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG.md",
     "git-pull-helper": "git -C ${HOME}/Work/micro-os-plus/build-helper-xpack.git pull",
+    "git-submodule-update": "git submodule update --init --recursive",
     "update-submodules-check": "node maintenance/scripts/update-submodules.mjs --dry-run",
     "update-submodules": "node maintenance/scripts/update-submodules.mjs",
     "format-md-check": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --check \"*.md\"",
