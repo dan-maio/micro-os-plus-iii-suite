@@ -31,7 +31,7 @@ project; this suite is IIIe only.
 
 | Folder | Repository | npm package | CMake target | Status |
 | --- | --- | --- | --- | --- |
-| `rtos` | `micro-os-plus-iii` | `@micro-os-plus/micro-os-plus-iii` | `micro-os-plus::iii` | the portable core; functional |
+| `rtos` | `micro-os-plus-iii` | `@micro-os-plus/micro-os-plus-iii` | `micro-os-plus::iii` | the portable RTOS; functional |
 | `targets/architectures/cortexm` | `micro-os-plus-iii-cortexm` | `@micro-os-plus/micro-os-plus-iii-cortexm` | `micro-os-plus::iii-cortexm` | Arm Cortex-M port; functional |
 | `targets/architectures/synthetic-posix` | `micro-os-plus-iii-posix-arch` | `@micro-os-plus/micro-os-plus-iii-posix-arch` | `micro-os-plus::iii-posix-arch` | synthetic POSIX port (macOS and GNU/Linux); functional |
 | `targets/architectures/aarch32` | `micro-os-plus-iii-aarch32` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
@@ -48,7 +48,7 @@ The first six rows are the µOS++ components, which are released by
 µOS++; the `3rd-party` rows are separate xPacks of third-party
 projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
-core and of the ports for the exact usage.
+RTOS and of the ports for the exact usage.
 
 The `targets/devices` folder is reserved for the device (board and
 SoC) support; it is not yet populated, and is not a submodule.
@@ -60,7 +60,7 @@ and in this suite the paths are used.
 
 ## Repository layout
 
-- `rtos/` - the portable core (a submodule); its own rules are in
+- `rtos/` - the portable RTOS (a submodule); its own rules are in
   `rtos/.claude/project.md` and `rtos/CLAUDE.md`
 - `targets/architectures/*` - the architecture ports (submodules)
 - `maintenance/` - the maintenance resources of the suite itself,
@@ -103,8 +103,8 @@ and in this suite the paths are used.
 
 ## The port contract
 
-The core never builds on its own; every application, and every test
-configuration, links the core and exactly one architecture port. The
+The RTOS never builds on its own; every application, and every test
+configuration, links the RTOS and exactly one architecture port. The
 contract between them is declared in the `os::rtos::port` namespace in
 `rtos/include/cmsis-plus/rtos/os-decls.h`, and each port provides:
 
@@ -117,12 +117,12 @@ In the suite, the ports are the sibling folders of `rtos/` under
 `targets/architectures/`, so a change to the contract is made in the
 same working tree as its consumers. The rule is:
 
-- when changing anything in `namespace port` in the core, in the
+- when changing anything in `namespace port` in the RTOS, in the
   `rtos/port/*.h` includes, or in the semantics of the scheduler,
   thread, or clock internals, **check and update all the implemented
   ports** (`cortexm` and `synthetic-posix`);
 - when changing a port, check that it still satisfies the contract as
-  declared in the core;
+  declared in the RTOS;
 - the changes are made as separate commits, one in each repository,
   and the suite pointers are updated last, to a set of commits that
   were tested together. Say in each commit message which commits of the
@@ -131,14 +131,14 @@ same working tree as its consumers. The rule is:
 The `aarch32`, `aarch64`, and `riscv` submodules are placeholders
 (only a README, a `package.json`, and a licence). Do not add untested
 code to them, and do not count them as ports when checking a contract
-change; where the core needs an architecture-specific implementation
+change; where the RTOS needs an architecture-specific implementation
 for them, it uses an explicit
 `#error "... not yet implemented for this architecture"`.
 
 ## Build and test
 
 There is no build at the top level of the suite. The tests of the whole
-are the tests of the core, in `rtos/tests`, which are driven with `xpm`
+are the tests of the RTOS, in `rtos/tests`, which are driven with `xpm`
 (Node.js >= 20, xpm >= 0.20.8) and which link a port:
 
 ```sh
@@ -153,7 +153,7 @@ is exercised by the QEMU platforms of `rtos/tests`, the POSIX port by the
 own `tests/` folders, which nothing builds.
 
 By default `xpm` installs the ports as read-only packages from the
-central xPacks store. To test the core with the ports of the **suite
+central xPacks store. To test the RTOS with the ports of the **suite
 working tree**, register the submodules as linkable packages (once),
 and link them into the test configurations:
 
@@ -198,9 +198,9 @@ the tool timeout.
   `xpack-development` branches (the stable releases are on their
   `xpack` branches).
 - The suite has no releases of its own. Each component is released from
-  its own repository, with its own procedure (for the core, see
-  `rtos/maintenance/docs/README-MAINTAINER.md`); a release of the core
+  its own repository, with its own procedure (for the RTOS, see
+  `rtos/maintenance/docs/README-MAINTAINER.md`); a release of the RTOS
   that changes the port contract requires matching releases of the
-  ports, in the order: core, then ports.
+  ports, in the order: RTOS, then ports.
 - Keep the table of the submodules in this file and the list in
   `README.md` in step with `.gitmodules`.
