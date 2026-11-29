@@ -79,6 +79,11 @@
         "xpm link -C 3rd-party/libucontext/libucontext",
         "xpm link -C 3rd-party/segger/segger-rtt",
         "xpm link -C 3rd-party/segger/segger-system-view"
+      ],
+      "git-submodule-readd": [
+        "git rm -f rtos && rm -rf .git/modules/rtos && git submodule add -b <branch> <url> rtos",
+        "git rm -f targets/architectures/cortexm && rm -rf .git/modules/targets/architectures/cortexm && git submodule add -b <branch> <url> targets/architectures/cortexm",
+        "echo 'Add more git submodule readd commands as needed'"
       ]
     }
   },
