@@ -24,6 +24,8 @@ If the repository was cloned without `--recurse-submodules`, bring in the
 submodules with:
 
 ```sh
+cd micro-os-plus-iii-suite
+
 git submodule update --init --recursive
 ```
 
@@ -80,26 +82,60 @@ a separate project. All submodules track the `xpack-development` branch.
 The `targets/devices` folder is reserved for the device (board and SoC)
 support; it is not yet populated.
 
+## Making the development packages available for other applications
+
+To inform xpm that these packages are available for development, create links
+from the xpm global store to each of these submodules:
+
+```sh
+cd micro-os-plus-iii-suite
+
+xpm run xpm-link-submodules
+```
+
+This is a shortcut for running `xpm link` in each submodule folder:
+
+```sh
+xpm link -C rtos
+xpm link -C targets/architectures/cortexm
+xpm link -C targets/architectures/synthetic-posix
+xpm link -C targets/architectures/aarch32
+xpm link -C targets/architectures/aarch64
+xpm link -C targets/architectures/riscv
+xpm link -C 3rd-party/arm/arm-cmsis-core
+xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
+xpm link -C 3rd-party/chan/chan-fatfs
+xpm link -C 3rd-party/libucontext/libucontext
+xpm link -C 3rd-party/segger/segger-rtt
+xpm link -C 3rd-party/segger/segger-system-view
+```
+
 ## Running the tests
 
 There is no build at the top level of the suite. The tests of the whole are
 the tests of the RTOS, in `rtos/tests`, which link a port and are driven with
 [xpm](https://xpack.github.io/xpm-cli/) (Node.js 20 or later).
 
-The first step is to install the top dependencies:
+All commands that follow must be executed in the cloned project folder:
+
+```sh
+cd micro-os-plus-iii-suite
+```
+
+The first step is to install the top RTOS test dependencies:
 
 ```sh
 npm --prefix rtos/tests install
 ```
 
-The default tests, on the native platform, with the system compiler:
+To run the default tests, on the native platform, with the system compiler:
 
 ```sh
 xpm run install -C rtos/tests
 xpm run test -C rtos/tests
 ```
 
-A minimal selection of tests, on the native platform and on the QEMU
+To run a minimal selection of tests, on the native platform and on the QEMU
 Cortex-M0, M7F, and M33 platforms:
 
 ```sh
@@ -132,7 +168,7 @@ xpm run link-dependencies-selected -C rtos/tests
 xpm run link-dependencies-latest -C rtos/tests
 ```
 
-## Using in projects
+## Using the µOS++ III in projects
 
 The suite is useful to get all the projects in a single place, for inspection
 or for global searches. It is not distributed as a package, and applications
@@ -149,7 +185,7 @@ For example, for a Cortex-M application:
 ```sh
 mkdir my-project && cd my-project
 xpm init
-xpm install --verbose \
+xpm install --verbose --save \
   github:micro-os-plus/micro-os-plus-iii \
   github:micro-os-plus/micro-os-plus-iii-cortexm
 ```
@@ -172,3 +208,5 @@ folder. To install copies in the project instead, use the `--copy` option.
 For a native application, use `micro-os-plus-iii-posix-arch` instead of
 `micro-os-plus-iii-cortexm`. The `aarch32`, `aarch64`, and `riscv` packages
 are placeholders and should not be installed yet.
+
+(To be continued)
