@@ -1,7 +1,7 @@
 {
   "name": "@micro-os-plus/iii-suite",
-  "version": "7.2.0",
-  "description": "This repository provides the **µOS++ III Suite**, a set of projects that together form the **third edition** of the µOS++ framework.",
+  "version": "7.2.0-pre",
+  "description": "This repository provides the **µOS++ IIIe Suite**, a set of projects that together form the **third edition** of the µOS++ framework.",
   "keywords": [
     "micro-os-plus",
     "suite",
