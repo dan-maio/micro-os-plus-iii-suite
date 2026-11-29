@@ -43,7 +43,8 @@ The projects are grouped by role in a few top-level folders; the leaf
 folders listed below are Git submodules, each pointing to the repository of
 a separate project. All submodules track the `xpack-development` branch.
 
-- `rtos/` - the µOS++ IIIe real-time operating system, the portable core
+- `rtos/` - the µOS++ IIIe real-time operating system (RTOS), which is
+  independent of the architecture
   ([micro-os-plus-iii](https://github.com/micro-os-plus/micro-os-plus-iii))
 - `targets/` - the code specific to the hardware:
   - `architectures/` - the architecture ports; an application uses exactly
@@ -82,24 +83,53 @@ support; it is not yet populated.
 ## Running the tests
 
 There is no build at the top level of the suite. The tests of the whole are
-the tests of the core, in `rtos/tests`, which link a port and are driven with
-[xpm](https://xpack.github.io/xpm-cli/) (Node.js 20 or later):
+the tests of the RTOS, in `rtos/tests`, which link a port and are driven with
+[xpm](https://xpack.github.io/xpm-cli/) (Node.js 20 or later).
+
+The first step is to install the top dependencies:
 
 ```sh
-xpm run test -C rtos/tests            # native, system compiler
-xpm run test-selected -C rtos/tests   # native, QEMU M0, M7F, M33
-xpm run test-latest -C rtos/tests     # all platforms
+npm --prefix rtos/tests install
+```
+
+The default tests, on the native platform, with the system compiler:
+
+```sh
+xpm run install -C rtos/tests
+xpm run test -C rtos/tests
+```
+
+A minimal selection of tests, on the native platform and on the QEMU
+Cortex-M0, M7F, and M33 platforms:
+
+```sh
+xpm run install-selected -C rtos/tests
+xpm run test-selected -C rtos/tests
+```
+
+The tests with the latest toolchains, on all platforms:
+
+```sh
+xpm run install-latest -C rtos/tests
+xpm run test-latest -C rtos/tests
 ```
 
 By default, `xpm` installs the ports from the central xPacks store. To test
-the core with the ports from this working tree, register the submodules as
-linkable packages (once), and link them into the test configurations:
+the RTOS with the ports from this working tree, register the submodules as
+linkable packages (once):
 
 ```sh
 xpm link -C targets/architectures/synthetic-posix
 xpm link -C targets/architectures/cortexm
+```
 
+Then link them into the configurations of the tests that will be run,
+with the action that matches the install action used above:
+
+```sh
 xpm run link-dependencies -C rtos/tests
+xpm run link-dependencies-selected -C rtos/tests
+xpm run link-dependencies-latest -C rtos/tests
 ```
 
 ## Using in projects
