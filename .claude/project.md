@@ -37,6 +37,18 @@ project; this suite is IIIe only.
 | `targets/architectures/aarch32` | `micro-os-plus-iii-aarch32` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
 | `targets/architectures/aarch64` | `micro-os-plus-iii-aarch64` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
 | `targets/architectures/riscv` | `micro-os-plus-iii-riscv` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
+| `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
+| `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
+| `3rd-party/chan/chan-fatfs` | `chan-fatfs-xpack` | `@xpack-3rd-party/chan-fatfs` | `xpacks::chan-fatfs` | third party; used by the tests |
+| `3rd-party/libucontext/libucontext` | `libucontext-xpack` | `@xpack-3rd-party/libucontext` | `xpack-3rd-party::libucontext` | third party; used by the POSIX port |
+| `3rd-party/segger/segger-rtt` | `segger-rtt-xpack` | `@xpack-segger/rtt` | `segger::rtt` | third party; used by the tests |
+| `3rd-party/segger/segger-system-view` | `segger-system-view-xpack` | `@xpack-segger/system-view` | `segger::system-view` | third party; used by the tests |
+
+The first six rows are the µOS++ components, which are released by
+µOS++; the `3rd-party` rows are separate xPacks of third-party
+projects, which are not part of µOS++ and have their own maintenance.
+Their "used by" entries are indicative, check the dependencies of the
+core and of the ports for the exact usage.
 
 The `targets/devices` folder is reserved for the device (board and
 SoC) support; it is not yet populated, and is not a submodule.
@@ -149,9 +161,9 @@ and link them into the test configurations:
 xpm link -C targets/architectures/synthetic-posix
 xpm link -C targets/architectures/cortexm
 
-xpm run link-deps-all -C rtos/tests
+xpm run link-dependencies -C rtos/tests
 # or, for one configuration
-xpm run link-deps --config native-cmake-clang-debug -C rtos/tests
+xpm run link-dependencies --config native-cmake-clang-debug -C rtos/tests
 ```
 
 Do not use `git-clone-deps` of `rtos/tests`: it clones fresh copies
