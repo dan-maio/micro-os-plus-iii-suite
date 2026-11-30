@@ -79,8 +79,11 @@ a separate project. All submodules track the `xpack-development` branch.
 - `maintenance/` - the resources used to format and maintain the suite,
   which are not part of the µOS++ runtime
 
-The `targets/devices` folder is reserved for the device (board and SoC)
-support; it is not yet populated.
+The `targets` folder has three levels. `architectures` holds the CPU and
+ISA support. `devices` holds the MCU and SoC definitions, each for one
+architecture. `platforms` holds the environments where a device runs (a
+board, an emulator, or a synthetic host), each for one device. A build uses
+one platform. The `devices` and `platforms` folders are not yet populated.
 
 ## Making the development packages available for other applications
 

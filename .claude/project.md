@@ -50,8 +50,8 @@ projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
 RTOS and of the ports for the exact usage.
 
-The `targets/devices` folder is reserved for the device (board and
-SoC) support; it is not yet populated, and is not a submodule.
+The `targets/devices` and `targets/platforms` folders are not yet
+populated, and are not submodules (see "Layout of `targets/`").
 
 The folder names of the submodules differ from the names of the
 repositories; in the other files of the project the repositories are
@@ -72,6 +72,34 @@ and in this suite the paths are used.
 - there is no `src/`, `include/`, or `tests/` folder at the top level,
   and no `xcdl-package.jsonc`; the generic statements of `CLAUDE.md`
   about these folders apply to the submodules, not to the suite
+
+## Layout of `targets/`
+
+The `targets/` folder holds the reusable definitions of the hardware and
+the environments that µOS++ runs on, in three levels:
+
+| Folder | Holds | Relationship |
+| --- | --- | --- |
+| `architectures/` | the CPU and ISA support (Cortex-M, AArch32, AArch64, RISC-V, synthetic POSIX) | - |
+| `devices/` | the MCU and SoC definitions (STM32F411, Pico 2) | N devices to 1 architecture |
+| `platforms/` | the environments where a device runs: a board, an emulator, or a synthetic host | N platforms to 1 device |
+
+A build has exactly one platform, which is the only mandatory generic
+library: `micro-os-plus::platform`. Tests and applications link it. A
+platform links its device, and a device links its architecture, by their
+specific names (for example `micro-os-plus::device-stm32f411re` and
+`micro-os-plus::iii-cortexm`); there is no generic device library. A
+generic `micro-os-plus::architecture` is optional, and is defined by an
+architecture package only when portable code needs it. The RTOS must not
+depend on the generic names.
+
+The synthetic POSIX host has no device: its platform links the
+architecture directly.
+
+The `rtos/tests/platforms/<name>` folders are the composition roots of
+the tests: each defines the platform and the artefacts that the tests
+build for it. A definition that an application can also use goes in
+`targets/`; one that only the tests use stays in `rtos/tests`.
 
 ## Working in the submodules
 
