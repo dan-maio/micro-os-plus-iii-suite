@@ -1,6 +1,6 @@
 /*
  * DO NOT EDIT! Automatically generated from template file:
- * npm-packages-helper/templates/common/.github/skills/_micro-os-plus/doxygen-review/scripts/check-doxygen-style-liquid.mjs
+ * npm-packages-helper/templates/common/.github/skills/_micro-os-plus-iii/doxygen-review/scripts/check-doxygen-style-liquid.mjs
  *
  * This file is part of the µOS++ project (https://micro-os-plus.github.io/).
  * Copyright (c) 2026 Liviu Ionescu. All rights reserved.

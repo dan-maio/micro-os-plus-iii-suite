@@ -6,7 +6,7 @@ argument-hint: 'Optional: path, folder, or commit range to review; defaults to i
 
 <!--
 DO NOT EDIT! Automatically generated from template file:
-npm-packages-helper/templates/common/.github/skills/_micro-os-plus/code-review/SKILL-liquid.md;
+npm-packages-helper/templates/common/.github/skills/_micro-os-plus-iii/code-review/SKILL-liquid.md;
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/code-review/project.md (this skill only);
 see .github/skills/README.md.

@@ -76,13 +76,11 @@
   "npm.exclude": [
     "**/xpacks/**",
     "**/build/**",
-    "**/tests/**",
     "**/tmp/**"
   ],
   "xpack.exclude": [
     "**/xpacks/**",
     "**/build/**",
-    "**/tests/**",
     "**/tmp/**"
   ],
   "files.watcherExclude": {

@@ -95,7 +95,7 @@ Do not start the next fix while this one is uncommitted; commit first.
 
 ## Branches
 
-Work is committed on `none`. `master`
+Work is committed on `development`. `master`
 receives merges at release time only; never commit directly to it. Do
 not commit to the other branches of the repository unless the user
 says so.
