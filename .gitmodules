@@ -46,3 +46,7 @@
 	path = 3rd-party/arm/arm-cmsis-core
 	url = https://github.com/xpack-3rd-party/arm-cmsis-core-xpack.git
 	branch = xpack-development
+[submodule "tests/sources"]
+	path = tests/sources
+	url = https://github.com/micro-os-plus/micro-os-plus-iii-tests.git
+	branch = xpack-development

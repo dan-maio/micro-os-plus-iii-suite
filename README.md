@@ -62,6 +62,9 @@ a separate project. All submodules track the `xpack-development` branch.
       ([micro-os-plus-iii-aarch64](https://github.com/micro-os-plus/micro-os-plus-iii-aarch64))
     - `riscv` - placeholder, not yet implemented
       ([micro-os-plus-iii-riscv](https://github.com/micro-os-plus/micro-os-plus-iii-riscv))
+- `tests/` - the tests of the µOS++ IIIe framework:
+  - `sources` - the test sources
+    ([micro-os-plus-iii-tests](https://github.com/micro-os-plus/micro-os-plus-iii-tests))
 - `3rd-party/` - the third-party projects, packaged as xPacks, used by the
   tests and by the ports:
   - `arm/arm-cmsis-core` -

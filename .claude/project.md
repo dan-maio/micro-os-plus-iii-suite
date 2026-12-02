@@ -37,6 +37,7 @@ project; this suite is IIIe only.
 | `targets/architectures/aarch32` | `micro-os-plus-iii-aarch32` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
 | `targets/architectures/aarch64` | `micro-os-plus-iii-aarch64` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
 | `targets/architectures/riscv` | `micro-os-plus-iii-riscv` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
+| `tests/sources` | `micro-os-plus-iii-tests` | `@micro-os-plus/micro-os-plus-iii--tests` | - | the test sources of the RTOS and of the ports |
 | `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
 | `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
 | `3rd-party/chan/chan-fatfs` | `chan-fatfs-xpack` | `@xpack-3rd-party/chan-fatfs` | `xpacks::chan-fatfs` | third party; used by the tests |
@@ -44,7 +45,7 @@ project; this suite is IIIe only.
 | `3rd-party/segger/segger-rtt` | `segger-rtt-xpack` | `@xpack-segger/rtt` | `segger::rtt` | third party; used by the tests |
 | `3rd-party/segger/segger-system-view` | `segger-system-view-xpack` | `@xpack-segger/system-view` | `segger::system-view` | third party; used by the tests |
 
-The first six rows are the µOS++ components, which are released by
+The first seven rows are the µOS++ components, which are released by
 µOS++; the `3rd-party` rows are separate xPacks of third-party
 projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
@@ -63,6 +64,7 @@ and in this suite the paths are used.
 - `rtos/` - the portable RTOS (a submodule); its own rules are in
   `rtos/.claude/project.md` and `rtos/CLAUDE.md`
 - `targets/architectures/*` - the architecture ports (submodules)
+- `tests/sources` - the test sources (a submodule)
 - `maintenance/` - the maintenance resources of the suite itself,
   which are not part of the µOS++ runtime: `config/` (formatter
   configuration), `scripts/` (generated common scripts, including
