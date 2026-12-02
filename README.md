@@ -108,6 +108,7 @@ xpm link -C targets/architectures/synthetic-posix
 xpm link -C targets/architectures/aarch32
 xpm link -C targets/architectures/aarch64
 xpm link -C targets/architectures/riscv
+xpm link -C tests/sources
 xpm link -C 3rd-party/arm/arm-cmsis-core
 xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
 xpm link -C 3rd-party/chan/chan-fatfs
