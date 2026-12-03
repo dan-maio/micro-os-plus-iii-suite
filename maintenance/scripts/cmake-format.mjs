@@ -21,18 +21,25 @@ import { globSync } from 'glob'
 import path from 'path'
 import { parseArgs } from 'util'
 
-// Usage: node cmake-format-liquid.mjs [--ignore <glob>]... [<glob>...]
+// Usage: node cmake-format-liquid.mjs [--skip] [--ignore <glob>]... [<glob>...]
 //
 // --ignore <glob>  Exclude files matching the glob; may be repeated.
 //                  Added to the default ignore list.
+// --skip           Do nothing and exit successfully.
 // <glob>...        Files to format; when present, replaces the default list.
 
 const { values, positionals } = parseArgs({
   options: {
     ignore: { type: 'string', multiple: true },
+    skip: { type: 'boolean' },
   },
   allowPositionals: true,
 })
+
+if (values.skip) {
+  console.log('Skipped by configuration, no files to process.')
+  process.exit(0)
+}
 
 const pyUserBase = execFileSync('python3', ['-m', 'site', '--user-base'], {
   encoding: 'utf8',

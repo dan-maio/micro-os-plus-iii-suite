@@ -19,18 +19,25 @@ import { readFileSync, writeFileSync, statSync, chmodSync, constants } from 'fs'
 import { globSync } from 'glob'
 import { parseArgs } from 'util'
 
-// Usage: node jsonc-format-liquid.mjs [--ignore <glob>]... [<glob>...]
+// Usage: node jsonc-format-liquid.mjs [--skip] [--ignore <glob>]... [<glob>...]
 //
 // --ignore <glob>  Exclude files matching the glob; may be repeated.
 //                  Added to the default ignore list.
+// --skip           Do nothing and exit successfully.
 // <glob>...        Files to format; when present, replaces the default list.
 
 const { values, positionals } = parseArgs({
   options: {
     ignore: { type: 'string', multiple: true },
+    skip: { type: 'boolean' },
   },
   allowPositionals: true,
 })
+
+if (values.skip) {
+  console.log('Skipped by configuration, no files to process.')
+  process.exit(0)
+}
 
 const defaultIgnore = [
   '**/node_modules/**',

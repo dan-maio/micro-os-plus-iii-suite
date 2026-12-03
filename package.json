@@ -89,10 +89,10 @@
         "echo 'Add more git submodule readd commands as needed'"
       ],
       "xpm-link": "xpm link",
-      "clang-format": "node maintenance/scripts/clang-format.mjs",
-      "cmake-format": "node maintenance/scripts/cmake-format.mjs",
-      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs",
-      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs \"xcdl-package.json*\""
+      "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
+      "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
+      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs --skip",
+      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip"
     }
   },
   "engines": {

@@ -54,11 +54,12 @@ const findPackageJsonPath = (xcdlJsoncPath) => {
 const showUsage = () => {
   console.error()
   console.error(
-    `Usage: ${scriptName} [--skip-meson] [--ignore <glob>]... ` +
+    `Usage: ${scriptName} [--skip] [--skip-meson] [--ignore <glob>]... ` +
       '<xcdl-file-or-pattern>...'
   )
   console.error()
   console.error('Options:')
+  console.error('  --skip         do nothing and exit successfully')
   console.error('  --skip-meson   do not generate the meson.build files')
   console.error('  --ignore <glob>  exclude the matching files, added to the')
   console.error('                 default ignores; may be repeated')
@@ -77,6 +78,7 @@ try {
     options: {
       'skip-meson': { type: 'boolean' },
       ignore: { type: 'string', multiple: true },
+      skip: { type: 'boolean' },
     },
     allowPositionals: true,
   })
@@ -84,6 +86,11 @@ try {
   console.error(error.message)
   showUsage()
   process.exit(1)
+}
+
+if (parsedArgs.values.skip) {
+  console.log('Skipped by configuration, no files to process.')
+  process.exit(0)
 }
 
 const skipMeson = parsedArgs.values['skip-meson'] ?? false
