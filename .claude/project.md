@@ -37,6 +37,7 @@ project; this suite is IIIe only.
 | `targets/architectures/aarch32` | `micro-os-plus-iii-aarch32` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
 | `targets/architectures/aarch64` | `micro-os-plus-iii-aarch64` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
 | `targets/architectures/riscv` | `micro-os-plus-iii-riscv` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
+| `targets/devices/qemu-cortexm` | `micro-os-plus-iii-devices-qemu-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm` | `micro-os-plus::iii-device-qemu-cortexm` | the Cortex-M devices emulated by QEMU (startup code, linker scripts); not yet used by the tests, which have their own copy in `rtos/tests/device-qemu-cortexm` |
 | `tests/sources` | `micro-os-plus-iii-tests` | `@micro-os-plus/micro-os-plus-iii--tests` | - | the test sources of the RTOS and of the ports |
 | `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
 | `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
@@ -45,25 +46,28 @@ project; this suite is IIIe only.
 | `3rd-party/segger/segger-rtt` | `segger-rtt-xpack` | `@xpack-segger/rtt` | `segger::rtt` | third party; used by the tests |
 | `3rd-party/segger/segger-system-view` | `segger-system-view-xpack` | `@xpack-segger/system-view` | `segger::system-view` | third party; used by the tests |
 
-The first seven rows are the µOS++ components, which are released by
+The first eight rows are the µOS++ components, which are released by
 µOS++; the `3rd-party` rows are separate xPacks of third-party
 projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
 RTOS and of the ports for the exact usage.
 
-The `targets/devices` and `targets/platforms` folders are not yet
-populated, and are not submodules (see "Layout of `targets/`").
+The `targets/devices` folder holds one submodule, and the
+`targets/platforms` folder is not yet populated, and is not a submodule
+(see "Layout of `targets/`").
 
 The folder names of the submodules differ from the names of the
 repositories; in the other files of the project the repositories are
-named with the `-iii-` form (for example `micro-os-plus-iii-cortexm`),
-and in this suite the paths are used.
+named with the `-iii-` form (for example `micro-os-plus-iii-cortexm`;
+the device repository keeps the `-xpack` suffix of its name), and in
+this suite the paths are used.
 
 ## Repository layout
 
 - `rtos/` - the portable RTOS (a submodule); its own rules are in
   `rtos/.claude/project.md` and `rtos/CLAUDE.md`
 - `targets/architectures/*` - the architecture ports (submodules)
+- `targets/devices/*` - the device definitions (submodules)
 - `tests/sources` - the test sources (a submodule)
 - `maintenance/` - the maintenance resources of the suite itself,
   which are not part of the µOS++ runtime: `config/` (formatter

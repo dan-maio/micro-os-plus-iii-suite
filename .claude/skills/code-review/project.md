@@ -17,9 +17,11 @@ They extend `SKILL.md`, and take precedence where they differ. Read
   ports as well, with the paths prefixed by the folder of the
   submodule.
 - The default scope is `rtos/include/`, `rtos/src/`,
-  `rtos/tests/sources/`, and the `include/`, `src/`, and `tests/` of
+  `rtos/tests/sources/`, the `include/`, `src/`, and `tests/` of
   `targets/architectures/cortexm` and
-  `targets/architectures/synthetic-posix`, with the exclusions of
+  `targets/architectures/synthetic-posix`, and the `include/`, `src/`,
+  and `linker-scripts/` of `targets/devices/qemu-cortexm`, with the
+  exclusions of
   `rtos/.claude/skills/code-review/project.md` (work-in-progress
   drivers, `tests/deprecated/`, the STM32CubeMX code, and every
   `maintenance/` folder, except for the files of the suite itself).

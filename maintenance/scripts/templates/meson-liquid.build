@@ -49,7 +49,7 @@ message('Processing xpm package @{{packageScope}}/{{packageName}}...')
 # to retrieve their properties after creation. The `_local_*` variables
 # therefore serve a dual purpose: populating the dependency object and
 # iterating over its components for the `message()` calls at the end.
-{% for component in xcdl.cdlComponents %}
+{%- for component in xcdl.cdlComponents %}
 {%- assign nameUnderscore = component.id | replace: '-', '_' | replace: '.', '_' %}
 
 # -----------------------------------------------------------------------------

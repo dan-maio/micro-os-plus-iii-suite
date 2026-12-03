@@ -62,6 +62,10 @@ a separate project. All submodules track the `xpack-development` branch.
       ([micro-os-plus-iii-aarch64](https://github.com/micro-os-plus/micro-os-plus-iii-aarch64))
     - `riscv` - placeholder, not yet implemented
       ([micro-os-plus-iii-riscv](https://github.com/micro-os-plus/micro-os-plus-iii-riscv))
+  - `devices/` - the MCU and SoC definitions:
+    - `qemu-cortexm` - the Cortex-M devices emulated by QEMU, with the
+      startup code and the linker scripts
+      ([micro-os-plus-iii-devices-qemu-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack))
 - `tests/` - the tests of the µOS++ IIIe framework:
   - `sources` - the test sources
     ([micro-os-plus-iii-tests](https://github.com/micro-os-plus/micro-os-plus-iii-tests))
@@ -86,7 +90,7 @@ The `targets` folder has three levels. `architectures` holds the CPU and
 ISA support. `devices` holds the MCU and SoC definitions, each for one
 architecture. `platforms` holds the environments where a device runs (a
 board, an emulator, or a synthetic host), each for one device. A build uses
-one platform. The `devices` and `platforms` folders are not yet populated.
+one platform. The `platforms` folder is not yet populated.
 
 ## Making the development packages available for other applications
 
@@ -108,6 +112,7 @@ xpm link -C targets/architectures/synthetic-posix
 xpm link -C targets/architectures/aarch32
 xpm link -C targets/architectures/aarch64
 xpm link -C targets/architectures/riscv
+xpm link -C targets/devices/qemu-cortexm
 xpm link -C tests/sources
 xpm link -C 3rd-party/arm/arm-cmsis-core
 xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
