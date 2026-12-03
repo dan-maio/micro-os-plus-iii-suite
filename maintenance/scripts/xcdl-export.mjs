@@ -17,6 +17,7 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { parseArgs } from 'util'
 import { globSync } from 'glob'
 import { Liquid } from 'liquidjs'
 import json5 from 'json5'
@@ -53,11 +54,14 @@ const findPackageJsonPath = (xcdlJsoncPath) => {
 const showUsage = () => {
   console.error()
   console.error(
-    `Usage: ${scriptName} [--skip-meson] <xcdl-file-or-pattern>...`
+    `Usage: ${scriptName} [--skip-meson] [--ignore <glob>]... ` +
+      '<xcdl-file-or-pattern>...'
   )
   console.error()
   console.error('Options:')
   console.error('  --skip-meson   do not generate the meson.build files')
+  console.error('  --ignore <glob>  exclude the matching files, added to the')
+  console.error('                 default ignores; may be repeated')
   console.error()
   console.error('The patterns are expanded by this script, like')
   console.error('`sources/**/xcdl-*.jsonc`; quote them, since the Windows')
@@ -67,25 +71,48 @@ const showUsage = () => {
   console.error('xcdl file.')
 }
 
-const args = process.argv.slice(2)
-
-const skipMeson = args.includes('--skip-meson')
-const positionalArgs = args.filter((arg) => !arg.startsWith('--'))
-
-const unknownOptions = args.filter(
-  (arg) => arg.startsWith('--') && arg !== '--skip-meson'
-)
-if (unknownOptions.length > 0) {
-  console.error(`Unknown option(s): ${unknownOptions.join(' ')}`)
+let parsedArgs
+try {
+  parsedArgs = parseArgs({
+    options: {
+      'skip-meson': { type: 'boolean' },
+      ignore: { type: 'string', multiple: true },
+    },
+    allowPositionals: true,
+  })
+} catch (error) {
+  console.error(error.message)
   showUsage()
   process.exit(1)
 }
+
+const skipMeson = parsedArgs.values['skip-meson'] ?? false
+const ignoreGlobs = parsedArgs.values.ignore ?? []
+
+const defaultIgnore = [
+  '**/node_modules/**',
+  '**/xpacks/**',
+  '**/build/**',
+  // Project specific ignores, like the following, should be added to
+  // `xcdlExportIgnore` in config/top-templates.json.
+  // '**/benchmarks-frameworks/**',
+  // '**/stm32cubemx/**',
+  // '**/CMSIS/**',
+  // '**/Device/**',
+]
+
+const ignore = [...defaultIgnore, ...ignoreGlobs]
+const positionalArgs = parsedArgs.positionals
 
 if (positionalArgs.length < 1) {
   console.error('Missing mandatory <xcdl-file-or-pattern> argument')
   showUsage()
   process.exit(1)
 }
+
+console.log()
+console.log(`patterns: ${positionalArgs.join(' ')}`)
+console.log(`ignore: ${ignore.join(' ')}`)
 
 // ----------------------------------------------------------------------------
 
@@ -96,7 +123,7 @@ for (const arg of positionalArgs) {
   if (/[*?[{]/.test(arg)) {
     const matches = globSync(arg, {
       posix: true,
-      ignore: ['**/node_modules/**', '**/xpacks/**', '**/build/**'],
+      ignore,
     }).sort()
     if (matches.length === 0) {
       console.error(`no files match '${arg}'...`)
