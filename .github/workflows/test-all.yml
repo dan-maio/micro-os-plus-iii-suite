@@ -1,0 +1,124 @@
+# -----------------------------------------------------------------------------
+#
+# This file is part of the µOS++ project (http://micro-os-plus.github.io).
+# Copyright (c) 2021-2026 Liviu Ionescu. All rights reserved.
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose is hereby granted, under the terms of the MIT license.
+#
+# If a copy of the license was not distributed with this file, it can be
+# obtained from https://opensource.org/licenses/mit.
+#
+# -----------------------------------------------------------------------------
+
+# The SMP suite's workflows: the kernel's (rtos/.github/workflows, the
+# suite's, for the upstream branches) with the SMP's submodules. The tests
+# need the ports, the device packages and the third-party packages, which
+# exist only as submodules of this repository, so the workflows run here:
+# check out with the submodules, register them with `xpm link`
+# (xpm-link-submodules), then the groups of rtos/tests (Step 8).
+#
+# The SMP submodules point at their GitHub repositories (dan-maio, published
+# on 2026-12-04, README-SMP.md, "Where the submodules come from"). This is
+# the smp branch of the dan-maio fork of the upstream suite.
+
+# Workflow for running all tests (the host with every compiler version, and
+# every emulated platform). The boards need the hardware and are not run here.
+name: Run all tests
+
+on:
+  # Runs on manual triggering.
+  workflow_dispatch:
+
+# Allow one concurrent run.
+concurrency:
+  group: 'test-all'
+  cancel-in-progress: false
+
+jobs:
+  ci-test:
+    name: 'All µOS++ IIIe SMP tests'
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      # Run all platforms to completion, even if one fails.
+      fail-fast: false
+      matrix:
+        # https://github.com/actions/runner-images
+        # Windows is left out: the synthetic POSIX port of the SMP work
+        # (libucontext) is not verified there.
+        os:
+          [
+            'ubuntu-26.04',
+            'ubuntu-24.04',
+            'ubuntu-26.04-arm',
+            'ubuntu-24.04-arm',
+            'macos-26-intel',
+            'macos-26',
+            'macos-15'
+          ]
+        # https://nodejs.org/en - use LTS
+        node-version: ['24']
+        # https://www.npmjs.com/package/xpm
+        xpm-version: ['0.23.2']
+
+    steps:
+      - name: Checkout, with the submodules
+        # https://github.com/actions/checkout/
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 3
+          submodules: recursive
+
+      - name: Setup Node.js ${{ matrix.node-version }} on ${{ matrix.os }}
+        # https://github.com/actions/setup-node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install xpm@${{ matrix.xpm-version }} on ${{ matrix.os }}
+        run: npm install -g xpm@${{ matrix.xpm-version }}
+
+      - name: Show environment
+        run: |
+          id
+          uname -a
+          node --version
+          npm --version
+          xpm --version
+          git submodule status
+          env | sort
+
+      - name: Clean xPack cache Linux
+        if: runner.os == 'Linux'
+        run: |
+          rm -rf "${HOME}/.cache/xPacks"
+
+      - name: Clean xPack cache macOS
+        if: runner.os == 'macOS'
+        run: |
+          rm -rf "${HOME}/Library/Caches/xPacks"
+
+      - name: Satisfy project dependencies on ${{ matrix.os }}
+        run: |
+          npm ci
+          xpm run xpm-link-submodules
+          npm --prefix rtos/tests ci
+          xpm install -C rtos/tests
+
+      - name: Satisfy platforms dependencies on ${{ matrix.os }}
+        run: |
+          xpm run install-all -C rtos/tests
+          xpm run link-dependencies-all -C rtos/tests
+
+      - name: Check the groups and the links on ${{ matrix.os }}
+        run: |
+          xpm run check-groups -C rtos/tests
+          xpm run check-links -C rtos/tests
+
+      - name: Run platforms tests on ${{ matrix.os }}
+        run: xpm run test-all -C rtos/tests
+        env:
+          CI: true

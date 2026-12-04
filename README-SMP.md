@@ -1,0 +1,155 @@
+# The µOS++ IIIe SMP Suite
+
+This repository gathers the **SMP fork of µOS++ IIIe** as submodules, so that it
+is configured, built and tested the way the upstream
+[µOS++ IIIe Suite](https://github.com/micro-os-plus/micro-os-plus-iii-suite)
+does: Git submodules, npm, `xpm` and xPacks, xCDL, CMake, Ninja and CTest.
+
+The suite contains no library code of its own. Each project keeps its own
+repository and history; this repository records **which commit of each project
+goes with which**, and that record is the reason it exists.
+
+The whole chain is explained in [`BUILD-AND-TEST.md`](BUILD-AND-TEST.md), whose
+Chapter 24 is the plan this repository implements.
+
+## The submodules
+
+| Path                                      | Project                                                                                                          | Branch                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `rtos/`                                   | `micro-os-plus-iii`, the SMP kernel; the tests are in `rtos/tests/`                                              | `smp-2026-11-27`                                    |
+| `targets/architectures/cortexm/`          | `micro-os-plus-iii-cortexm`                                                                                      | `smp`                                               |
+| `targets/architectures/synthetic-posix/`  | `micro-os-plus-iii-posix-arch`                                                                                   | `smp`                                               |
+| `targets/architectures/aarch32/`          | `micro-os-plus-iii-aarch32`                                                                                      | `smp`                                               |
+| `targets/architectures/aarch64/`          | `micro-os-plus-iii-aarch64`                                                                                      | `smp`                                               |
+| `targets/architectures/riscv/`            | `micro-os-plus-iii-riscv`                                                                                        | `smp`                                               |
+| `targets/devices/bcm283x/`                | `micro-os-plus-iii-devices-bcm283x`                                                                              | `smp`                                               |
+| `targets/devices/rk3506/`                 | `micro-os-plus-iii-devices-rk3506`                                                                               | `smp`                                               |
+| `targets/devices/rp2xxx/`                 | `micro-os-plus-iii-devices-rp2xxx`                                                                               | `smp`                                               |
+| `targets/devices/stm32f4/`                | `micro-os-plus-iii-devices-stm32f4`                                                                              | `smp`                                               |
+| `targets/devices/storage/`                | `micro-os-plus-iii-devices-storage`                                                                              | `smp`                                               |
+| `3rd-party/arm/arm-cmsis-core/`           | `arm-cmsis-core-xpack`                                                                                           | `xpack-development`, at the upstream suite's commit |
+| `3rd-party/arm/arm-cmsis-rtos-validator/` | `arm-cmsis-rtos-validator-xpack`                                                                                 | the same                                            |
+| `3rd-party/chan/chan-fatfs/`              | `chan-fatfs-xpack`                                                                                               | the same                                            |
+| `3rd-party/libucontext/libucontext/`      | `libucontext-xpack`                                                                                              | the same                                            |
+| `3rd-party/segger/segger-rtt/`            | `segger-rtt-xpack`                                                                                               | the same                                            |
+| `3rd-party/segger/segger-system-view/`    | `segger-system-view-xpack`                                                                                       | the same                                            |
+| `3rd-party/lwip/lwip/`                    | lwIP, at `STABLE-2_2_1_RELEASE`; the kernel's `tests/third_party/lwip/` is an identical subset of it (154 files) | `master`                                            |
+
+### The submodule rule
+
+- The ports and the device packages follow their `smp` branch; the kernel
+  follows its integration branch, today `smp-2026-11-27`.
+- The recorded commits are the ones that were tested together. A change is
+  committed **inside** the submodule first, then the new pointer is committed
+  **here**, as a separate commit.
+- The third-party packages stay at their recorded commits (lwIP at its release
+  tag, which no branch follows). Update only the SMP projects:
+  `node maintenance/scripts/update-submodules.mjs --dry-run rtos targets`, then
+  the same without `--dry-run`. Without the paths the script would also move
+  lwIP to its `master`.
+- A submodule is checked out on a detached head; switch it to its branch
+  (`git -C rtos switch smp-2026-11-27`) before committing in it.
+
+### Where the submodules come from
+
+The SMP submodules point at their GitHub repositories, under `dan-maio`,
+published on 2026-12-04: the kernel (`micro-os-plus-iii`, branch
+`smp-2026-11-27`), the five ports and the five device packages (branch `smp`).
+The device packages were made into repositories on 2026-12-02, with their
+history extracted from the `micro-os-plus-iii-smp2` superproject
+(`git subtree split`, which gave back their original commits). The
+third-party packages come from their public repositories.
+
+This suite is the `smp` branch of `dan-maio/micro-os-plus-iii-suite`, a fork
+of `micro-os-plus/micro-os-plus-iii-suite`: its `master` follows upstream,
+and `smp` is upstream's `master` plus the SMP commits (`ADD-SUBMODULES.md`,
+sections 10 and 13). `README.md` is upstream's; this file is the SMP's. Work on a submodule is done in it (or in its own
+clone next to this folder), pushed to its GitHub branch, and only then
+recorded here: never record a commit that is not pushed.
+
+## Getting started
+
+```sh
+git clone -b smp https://github.com/dan-maio/micro-os-plus-iii-suite.git
+cd micro-os-plus-iii-suite
+git submodule update --init --recursive
+npm install
+npm --prefix rtos/tests install
+xpm run xpm-link-submodules      # make this checkout the active suite
+```
+
+Then build and test as described in
+[`rtos/docs/tests/RUNNING-TESTS.md`](rtos/docs/tests/RUNNING-TESTS.md).
+
+### One active suite per machine
+
+The packages reach the build folders the suite's way:
+`xpm run xpm-link-submodules` registers every submodule with `xpm link` (a
+machine-wide `.link` entry in `~/.local/xPacks/`), and
+`xpm run link-dependencies --config <configuration>` (in `rtos/tests`) links a
+configuration's packages through those entries. The entries are global, so
+**one suite is active on a machine at a time**: the one where
+`xpm-link-submodules` ran last. To switch to another checkout (for example the
+upstream suite in `~/TMP/micro-os-plus-iii-suite`), run
+`xpm run xpm-link-submodules` at its root, then `link-dependencies` again for
+its configurations.
+
+`rtos/tests/scripts/check-links.sh` guards the rule: it runs first in every
+`setup` and `build`, and fails when a build folder or a machine-wide link of a
+package of this suite points into another checkout. `list-links.sh` (in
+`rtos/tests`) shows where each dependency of each build folder resolves, and
+`list-global-links.sh` the machine-wide entries.
+
+## Continuous integration
+
+The tests need the ports, the device packages and the third-party packages,
+which exist only as submodules of this repository, so the SMP workflows are
+here, in `.github/workflows/`:
+
+| Workflow | Trigger | Runs (in `rtos/tests`) |
+| --- | --- | --- |
+| `test-ci.yml` | push to `master` | `install-ci`, `link-dependencies-ci`, `check-groups`, `check-links`, `test-ci` |
+| `test-pr.yml` | pull request to `master` | the same with `-selected` |
+| `test-all.yml` | manual | the same with `-all` |
+
+Each one checks out the submodules, runs `npm ci`, `xpm run xpm-link-submodules`,
+`npm --prefix rtos/tests ci` and `xpm install -C rtos/tests`, and deletes the
+xPacks download cache first, as the upstream suite's workflows do. They run on
+GNU/Linux (x64, Arm) and macOS; Windows is left out, the synthetic POSIX port of
+the SMP work is not verified there. The boards need the hardware and are never
+run by a workflow.
+
+The workflows run on GitHub once this suite has a GitHub home; the SMP
+submodules already point there. The same steps run locally on a fresh clone:
+
+```sh
+git clone --recurse-submodules <suite> fresh
+cd fresh
+npm ci
+xpm run xpm-link-submodules
+npm --prefix rtos/tests ci
+xpm install -C rtos/tests
+xpm run install-ci -C rtos/tests
+xpm run link-dependencies-ci -C rtos/tests
+xpm run check-groups -C rtos/tests
+xpm run check-links -C rtos/tests
+xpm run test-ci -C rtos/tests
+```
+
+Afterwards, run `xpm run xpm-link-submodules` in the checkout you work in, to
+make it the active suite again.
+
+The kernel's own workflows (`rtos/.github/workflows/`) are the upstream
+suite's, unchanged; they run only on its `xpack` and `xpack-development`
+branches.
+
+## Notes
+
+- `npm run generate-top-commons` regenerates the common files (`CLAUDE.md`, the
+  skills, the workflows) from `@xpack/npm-packages-helper`. Its current version
+  also drops `"isSuite": true` from `maintenance/config/top-templates.json`, in
+  the upstream suite as well; keep that line.
+- The generator needs a `master` branch, which is why this repository uses
+  `master`, as the upstream suite does.
+- `BUILD-AND-TEST.md` describes the upstream suite; the SMP-specific parts are
+  its Chapters 23 and 24.
