@@ -77,15 +77,16 @@ most important first. Written on 2026-12-02.
    (`rtos/tests/board-tests/`) keep their hand-written `CMakeLists.txt`. It
    works as it is; this is conformance with the suite.
 
-4. **macOS and Windows.** The workflows run on GNU/Linux only. The SMP
-   synthetic POSIX port does not build on macOS: it gives each simulated CPU
-   its own `timer_create()` timer firing a real-time signal (`SIGRTMIN`,
-   `SIGRTMIN + 1` for the IPI), and macOS has neither (the CI of 2026-12-04
-   failed in `os-decls.h` and `os-inlines.h`). A macOS port needs another
-   per-CPU tick and IPI (for example a per-CPU thread with `nanosleep()` and
-   `pthread_kill()` of an ordinary signal), and a Mac to test it. The macOS
-   runners were removed from the workflows until then. Windows: not verified
-   (libucontext).
+4. **macOS: to confirm in CI; Windows: not verified.** The SMP synthetic
+   POSIX port did not build on macOS (CI of 2026-12-04: `SIGRTMIN` and
+   `::sigismember` in `os-decls.h` and `os-inlines.h`; its non-Linux branch
+   still called `timer_create()`). Since the port's `acd97e6`, without
+   per-thread timers a tick thread sends the tick to each CPU with
+   `pthread_kill()` (`SIGUSR2`, the IPI `SIGVTALRM`), counting the ticks an
+   ordinary signal absorbs. On Linux the generated code is unchanged, and the
+   macOS path, forced with `OS_USE_POSIX_TICK_THREAD`, passed the native
+   clang debug tests (20 of 20). The macOS runners are back in the workflows:
+   the first macOS CI run is the test. Windows: not verified (libucontext).
 
 ## Problems found during the migration
 
@@ -128,9 +129,21 @@ most important first. Written on 2026-12-02.
 
 6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
    the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU
-   timing; worth confirming.
+   timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug,
+   58 of 60 checks (the same two), in the HOWTO run of `test-latest`.
 
-7. **`raspberrypi-pico`** runs `xpm link @xpack-3rd-party/raspberrypi-pico-sdk`,
+7. **`smp-pipeline-test-host` crashes now and then on native clang release**:
+   a null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1,
+   from `clock::sleep_for()` in the pipeline's SD-writer or worker thread,
+   after 16 or 28 s of the 30 s run (2026-12-04: 2 of 8 full clang-release
+   runs here; 0 of 20 runs of the test alone). Not caused by the macOS
+   change: the port's generated code for Linux is identical before and after
+   it; seen with both tick mechanisms. Not seen in debug builds. Next: run it
+   in a loop under the full suite's load, with a debugger or core dumps, and
+   look at what `switch_stacks()` reads as null (a thread's context or the
+   next thread).
+
+8. **`raspberrypi-pico`** runs `xpm link @xpack-3rd-party/raspberrypi-pico-sdk`,
    which has no submodule and no development link on this machine, so its
    `link-dependencies` fails on that line. The configuration builds with the
    installed release. Either add the Pico SDK as a submodule
@@ -138,7 +151,7 @@ most important first. Written on 2026-12-02.
 
 ## In one release
 
-8. **Remove the former names**, kept as aliases for one release: the
+9. **Remove the former names**, kept as aliases for one release: the
    `native-cmake-*` configurations, `test-native-cmake*`, `prepare`,
    `link-deps`, `link-deps-all`, `test-<platform>-cmake`,
    `build-<board>-cmake`, `test-cortex-cmake`, `test-smp-cmake`,

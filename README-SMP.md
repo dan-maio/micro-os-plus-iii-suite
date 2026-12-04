@@ -115,9 +115,10 @@ here, in `.github/workflows/`:
 Each one checks out the submodules, runs `npm ci`, `xpm run xpm-link-submodules`,
 `npm --prefix rtos/tests ci` and `xpm install -C rtos/tests`, and deletes the
 xPacks download cache first, as the upstream suite's workflows do. They run on
-GNU/Linux only (x64, Arm): the synthetic POSIX port of the SMP work gives each
-simulated CPU a `timer_create()` timer and real-time signals (`SIGRTMIN`),
-which macOS does not have, and it is not verified on Windows. The boards need the hardware and are never
+GNU/Linux (x64, Arm) and macOS (Intel, Arm). On macOS, which has no per-thread
+timers and no real-time signals, the synthetic POSIX port of the SMP work ticks
+each simulated CPU from a tick thread with ordinary signals. Windows is left
+out: the port is not verified there. The boards need the hardware and are never
 run by a workflow.
 
 The workflows run on GitHub once this suite has a GitHub home; the SMP

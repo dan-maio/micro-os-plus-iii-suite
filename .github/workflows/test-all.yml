@@ -22,9 +22,9 @@
 # on 2026-12-04, README-SMP.md, "Where the submodules come from"). This is
 # the smp branch of the dan-maio fork of the upstream suite.
 #
-# GNU/Linux only: the SMP synthetic POSIX port gives each simulated CPU a
-# timer_create() timer and real-time signals (SIGRTMIN), which macOS does
-# not have (TODO.md, item 4).
+# GNU/Linux and macOS. On macOS, which has neither timer_create() nor
+# real-time signals, the SMP synthetic POSIX port ticks each simulated CPU
+# from a tick thread with ordinary signals (its host_cpu.cpp).
 
 # Workflow for running all tests (the host with every compiler version, and
 # every emulated platform). The boards need the hardware and are not run here.
@@ -57,7 +57,10 @@ jobs:
             'ubuntu-26.04',
             'ubuntu-24.04',
             'ubuntu-26.04-arm',
-            'ubuntu-24.04-arm'
+            'ubuntu-24.04-arm',
+            'macos-26-intel',
+            'macos-26',
+            'macos-15'
           ]
         # https://nodejs.org/en - use LTS
         node-version: ['24']
