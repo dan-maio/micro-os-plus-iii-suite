@@ -54,7 +54,8 @@ a separate project. All submodules track the `xpack-development` branch.
     - `cortexm` - Arm Cortex-M, functional
       ([micro-os-plus-iii-cortexm](https://github.com/micro-os-plus/micro-os-plus-iii-cortexm))
     - `synthetic-posix` - synthetic POSIX port, to run on the development
-      host (macOS and GNU/Linux), functional
+      host (GNU/Linux; on macOS the SMP tests fail, see
+      `MACOS-NATIVE-TESTS.md`), functional
       ([micro-os-plus-iii-posix-arch](https://github.com/micro-os-plus/micro-os-plus-iii-posix-arch))
     - `aarch32` - placeholder, not yet implemented
       ([micro-os-plus-iii-aarch32](https://github.com/micro-os-plus/micro-os-plus-iii-aarch32))

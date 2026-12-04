@@ -2211,6 +2211,11 @@ The runners are chosen per workflow: the PR and CI workflows use five
 `windows-2025`), and the manual "all tests" workflow uses twelve (six Ubuntu,
 four macOS, two Windows). All of them pin Node.js 24 and `xpm` 0.23.2.
 
+In the SMP fork, the suite has its own workflows (`.github/workflows/`), which
+run on GNU/Linux only (x64 and Arm); the macOS runners are kept there,
+commented out, because the native SMP tests fail on macOS (see
+`MACOS-NATIVE-TESTS.md`).
+
 Two details are worth copying into local practice:
 
 - the workflows **delete the download cache** before installing

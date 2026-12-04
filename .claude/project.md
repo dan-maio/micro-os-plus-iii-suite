@@ -33,7 +33,7 @@ project; this suite is IIIe only.
 | --- | --- | --- | --- | --- |
 | `rtos` | `micro-os-plus-iii` | `@micro-os-plus/micro-os-plus-iii` | `micro-os-plus::iii` | the portable RTOS; functional |
 | `targets/architectures/cortexm` | `micro-os-plus-iii-cortexm` | `@micro-os-plus/micro-os-plus-iii-cortexm` | `micro-os-plus::iii-cortexm` | Arm Cortex-M port; functional |
-| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-posix-arch` | `@micro-os-plus/micro-os-plus-iii-posix-arch` | `micro-os-plus::iii-posix-arch` | synthetic POSIX port (macOS and GNU/Linux); functional |
+| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-posix-arch` | `@micro-os-plus/micro-os-plus-iii-posix-arch` | `micro-os-plus::iii-posix-arch` | synthetic POSIX port (GNU/Linux; on macOS the SMP tests fail, see `MACOS-NATIVE-TESTS.md`); functional |
 | `targets/architectures/aarch32` | `micro-os-plus-iii-aarch32` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
 | `targets/architectures/aarch64` | `micro-os-plus-iii-aarch64` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
 | `targets/architectures/riscv` | `micro-os-plus-iii-riscv` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
