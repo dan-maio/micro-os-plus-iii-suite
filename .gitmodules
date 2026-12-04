@@ -58,3 +58,11 @@
 	path = targets/devices/stm32f411ret6-cubemx
 	url = https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack.git
 	branch = xpack-development
+[submodule "helpers/top"]
+	path = helpers/top
+	url = https://github.com/xpack/npm-packages-helper.git
+	branch = master
+[submodule "helpers/tests"]
+	path = helpers/tests
+	url = https://github.com/micro-os-plus/build-helper-xpack.git
+	branch = master
