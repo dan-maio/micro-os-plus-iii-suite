@@ -54,3 +54,7 @@
 	path = targets/devices/qemu-cortexm
 	url = https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack.git
 	branch = xpack-development
+[submodule "targets/devices/stm32f411ret6-cubemx"]
+	path = targets/devices/stm32f411ret6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack.git
+	branch = xpack-development
