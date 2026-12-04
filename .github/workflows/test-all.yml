@@ -52,15 +52,16 @@ jobs:
         # https://github.com/actions/runner-images
         # Windows is left out: the synthetic POSIX port of the SMP work
         # (libucontext) is not verified there.
+        # macOS on Apple Silicon (macos-26, macos-15) is left out: GitHub
+        # repeatedly cancelled those jobs for lack of runners ("capacity
+        # constraints"); macOS is tested on Intel only.
         os:
           [
             'ubuntu-26.04',
             'ubuntu-24.04',
             'ubuntu-26.04-arm',
             'ubuntu-24.04-arm',
-            'macos-26-intel',
-            'macos-26',
-            'macos-15'
+            'macos-26-intel'
           ]
         # https://nodejs.org/en - use LTS
         node-version: ['24']
