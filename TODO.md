@@ -77,7 +77,8 @@ most important first. Written on 2026-12-02.
    (`rtos/tests/board-tests/`) keep their hand-written `CMakeLists.txt`. It
    works as it is; this is conformance with the suite.
 
-4. **macOS: to confirm in CI; Windows: not verified.** The SMP synthetic
+4. **macOS: the SMP tests fail; not tested by the CI. Windows: not
+   verified.** The SMP synthetic
    POSIX port did not build on macOS (CI of 2026-12-04: `SIGRTMIN` and
    `::sigismember` in `os-decls.h` and `os-inlines.h`; its non-Linux branch
    still called `timer_create()`). Since the port's `acd97e6`, without
@@ -85,8 +86,13 @@ most important first. Written on 2026-12-02.
    `pthread_kill()` (`SIGUSR2`, the IPI `SIGVTALRM`), counting the ticks an
    ordinary signal absorbs. On Linux the generated code is unchanged, and the
    macOS path, forced with `OS_USE_POSIX_TICK_THREAD`, passed the native
-   clang debug tests (20 of 20). The macOS runners are back in the workflows:
-   the first macOS CI run is the test. Windows: not verified (libucontext).
+   clang debug tests (20 of 20). On macOS Intel (CI of 2026-12-04) the native
+   tests build and start, and those that use only CPU 0 pass, but the
+   secondary CPUs never receive their tick or IPI: the signals are sent to the
+   right thread and are not blocked, yet macOS does not deliver them (two
+   diagnostic runs; details in `MACOS-NATIVE-TESTS.md`). The macOS runners are
+   commented out in the workflows until this is resolved, which needs a real
+   Mac or a standalone probe. Windows: not verified (libucontext).
 
 ## Problems found during the migration
 

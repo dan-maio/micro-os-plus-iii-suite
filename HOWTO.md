@@ -49,9 +49,9 @@ All the tests live in `rtos/tests`. A test configuration is named
 | xpm | **0.23.3** or later (0.23.2 fails in `xpm link`) | `xpm --version` |
 | a native GCC and clang | for the `synthetic-posix-cmake-sys` configurations | `gcc --version` |
 
-The native (synthetic POSIX) tests run on GNU/Linux and macOS (on macOS the
-SMP POSIX port ticks the simulated CPUs from a tick thread, as it has no
-per-thread timers). Install xpm with `npm install -g xpm@latest`. Everything else (CMake, Ninja,
+The native (synthetic POSIX) tests run on GNU/Linux. On macOS they build and
+start, but the SMP tests fail (the secondary CPUs never run a thread), and
+macOS is not tested by the CI; see `MACOS-NATIVE-TESTS.md`. Install xpm with `npm install -g xpm@latest`. Everything else (CMake, Ninja,
 the cross toolchains, QEMU, the xPack OpenOCD) is installed per configuration
 by `xpm install` (section 4), into `~/.local/xPacks` (`~/Library/xPacks` on
 macOS).
@@ -432,7 +432,7 @@ needs no board.
 - Do not run `npm version` in `rtos`: its `postversion` script pushes every
   branch and tag.
 - A push to `smp` runs the CI workflow on GitHub (`test-ci`, on GNU/Linux x64
-  and Arm, and macOS Intel and Arm).
+  and Arm; the macOS runners are commented out).
 
 ## 10. Troubleshooting
 
