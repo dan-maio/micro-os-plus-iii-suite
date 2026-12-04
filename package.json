@@ -75,6 +75,7 @@
         "xpm link -C targets/architectures/aarch64",
         "xpm link -C targets/architectures/riscv",
         "xpm link -C targets/devices/qemu-cortexm",
+        "xpm link -C targets/devices/stm32f411ret6-cubemx",
         "xpm link -C tests/sources",
         "xpm link -C 3rd-party/arm/arm-cmsis-core",
         "xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator",

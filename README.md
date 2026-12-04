@@ -66,6 +66,9 @@ a separate project. All submodules track the `xpack-development` branch.
     - `qemu-cortexm` - the Cortex-M devices emulated by QEMU, with the
       startup code and the linker scripts
       ([micro-os-plus-iii-devices-qemu-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack))
+    - `stm32f411ret6-cubemx` - the STM32F411RET6 device, with the
+      STM32CubeMX code and the SVD file
+      ([device-stm32f411ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack))
 - `tests/` - the tests of the µOS++ IIIe framework:
   - `sources` - the test sources
     ([micro-os-plus-iii-tests](https://github.com/micro-os-plus/micro-os-plus-iii-tests))
@@ -113,6 +116,7 @@ xpm link -C targets/architectures/aarch32
 xpm link -C targets/architectures/aarch64
 xpm link -C targets/architectures/riscv
 xpm link -C targets/devices/qemu-cortexm
+xpm link -C targets/devices/stm32f411ret6-cubemx
 xpm link -C tests/sources
 xpm link -C 3rd-party/arm/arm-cmsis-core
 xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
