@@ -77,8 +77,15 @@ most important first. Written on 2026-12-02.
    (`rtos/tests/board-tests/`) keep their hand-written `CMakeLists.txt`. It
    works as it is; this is conformance with the suite.
 
-4. **Windows.** The workflows run on GNU/Linux and macOS only: the synthetic
-   POSIX port of the SMP work (libucontext) is not verified on Windows.
+4. **macOS and Windows.** The workflows run on GNU/Linux only. The SMP
+   synthetic POSIX port does not build on macOS: it gives each simulated CPU
+   its own `timer_create()` timer firing a real-time signal (`SIGRTMIN`,
+   `SIGRTMIN + 1` for the IPI), and macOS has neither (the CI of 2026-12-04
+   failed in `os-decls.h` and `os-inlines.h`). A macOS port needs another
+   per-CPU tick and IPI (for example a per-CPU thread with `nanosleep()` and
+   `pthread_kill()` of an ordinary signal), and a Mac to test it. The macOS
+   runners were removed from the workflows until then. Windows: not verified
+   (libucontext).
 
 ## Problems found during the migration
 
