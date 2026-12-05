@@ -31,7 +31,6 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@xpack/npm-packages-helper": "github:xpack/npm-packages-helper",
     "del-cli": "^8.0.1",
     "glob": "^14.0.4",
     "json": "^11.0.0",
@@ -41,7 +40,7 @@
     "prettier": "^3.9.10"
   },
   "scripts": {
-    "generate-top-commons": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs --micro-os-plus",
+    "generate-top-commons": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs --micro-os-plus-iii",
     "npm-install": "npm install",
     "npm-link-helper": "npm link @xpack/npm-packages-helper",
     "npm-outdated": "npm outdated",
@@ -52,7 +51,7 @@
     "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG.md",
     "git-pull-helper": "git -C ${HOME}/Work/micro-os-plus/build-helper-xpack.git pull",
     "git-submodule-update": "git submodule update --init --recursive",
-    "git-submodule-urls":  "git submodule foreach 'git remote get-url origin'",
+    "git-submodule-urls": "git submodule foreach 'git remote get-url origin'",
     "update-submodules-check": "node maintenance/scripts/update-submodules.mjs --dry-run",
     "update-submodules": "node maintenance/scripts/update-submodules.mjs",
     "format-md-check": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --check \"*.md\"",
@@ -79,6 +78,9 @@
         "xpm link -C targets/devices/rp2xxx",
         "xpm link -C targets/devices/stm32f4",
         "xpm link -C targets/devices/storage",
+        "xpm link -C targets/devices/qemu-cortexm",
+        "xpm link -C targets/devices/stm32f411ret6-cubemx",
+        "xpm link -C tests/sources",
         "xpm link -C 3rd-party/arm/arm-cmsis-core",
         "xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator",
         "xpm link -C 3rd-party/chan/chan-fatfs",
@@ -90,7 +92,12 @@
         "git rm -f rtos && rm -rf .git/modules/rtos && git submodule add -b <branch> <url> rtos",
         "git rm -f targets/architectures/cortexm && rm -rf .git/modules/targets/architectures/cortexm && git submodule add -b <branch> <url> targets/architectures/cortexm",
         "echo 'Add more git submodule readd commands as needed'"
-      ]
+      ],
+      "xpm-link": "xpm link",
+      "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
+      "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
+      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs --skip",
+      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip"
     }
   },
   "engines": {

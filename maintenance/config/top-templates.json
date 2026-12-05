@@ -2,6 +2,10 @@
   "descriptiveName": "µOS++ IIIe Suite",
   "permalinkName": "micro-os-plus-iii-suite",
   "preferredName": "µOS++ IIIe Suite",
+  "clangFormatPatterns": [],
+  "cmakeFormatPatterns": [],
+  "jsoncFormatPatterns": [],
+  "xcdlExportPatterns": [],
   "githubActionsNodeVersions": [
     "24"
   ],
@@ -16,6 +20,5 @@
     "0.23.2"
   ],
   "isSuite": true,
-  "skipCiTests": true,
-  "useSelfHostedRunners": false
+  "skipCiTests": true
 }
