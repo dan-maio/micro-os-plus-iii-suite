@@ -55,6 +55,11 @@
   //
   "git.detectSubmodulesLimit": 30,
   //
+  "scm.repositories.sortOrder": "path",
+  "scm.defaultViewMode": "tree",
+  "scm.defaultViewSortKey": "path",
+  "scm.repositories.visible": 20,
+  //
   "cmake.configureOnEdit": false,
   "cmake.ignoreCMakeListsMissing": true,
   "cmake.configureOnOpen": false,
