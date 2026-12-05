@@ -61,11 +61,12 @@ lessons in Chapter 25. What remains, most important first. Written on
    B's QEMU tests.
 
    The suite's GitHub home is the fork `dan-maio/micro-os-plus-iii-suite`,
-   branch `smp` (upstream's `master` plus the SMP commits; `master` follows
-   upstream). This `~/Work_SMP` folder is a separate repository with its own
-   history: it cannot be pushed there; to work from GitHub, clone the fork's
-   `smp` branch. Its workflows run there once Actions are enabled on the fork
-   (GitHub disables them on new forks).
+   branch `smp`. Since 2026-12-05 the fork follows upstream's `development`
+   branch: its `development` mirrors upstream's, and `smp` is upstream's
+   `development` plus the SMP commits (`HOWTO.md` section 3.2). This
+   `~/Work_SMP` folder is a clone of the fork (`origin`, with `upstream` as a
+   second remote), and `smp` is pushed from it; the fork's workflows run on
+   Linux only (macOS commented out, item 4).
 
    Left: the device packages' `package.json`, which still name
    `micro-os-plus/micro-os-plus-iii-devices-*` as their repository.
@@ -132,10 +133,18 @@ lessons in Chapter 25. What remains, most important first. Written on
    PATH=$PWD/xpacks/.bin:$PATH ctest -R smp-pipeline-test-qemu --repeat until-fail:30
    ```
 
+   Not only on the Zero 2 W under AArch32: on 2026-12-05 the same timeout (1000
+   s) occurred on `aarch64-rpi-zero-2w` release (twice, in two runs of
+   `test-latest`) and on `aarch32-rpi3b` debug; each passed on a rerun.
+
 6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
    the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU
    timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug, 58 of
-   60 checks (the same two), in the HOWTO run of `test-latest`.
+   60 checks (the same two), in the HOWTO run of `test-latest`. On 2026-12-05:
+   `aarch32-rpi3b` debug (in two runs) and `aarch64-rpi3b` debug, each time
+   `RV_MailQueue.c` line 238; each passed on a rerun. In a third run of the same
+   day (on `~/Work_SMP`, after the merge of upstream's `development`), all 36
+   configurations passed the first time.
 
 7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
    null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from

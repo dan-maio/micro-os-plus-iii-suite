@@ -291,6 +291,20 @@ and 4 for each 2×Cortex-M33 one, all passing; `aarch64-rpi4b-cmake-gcc-debug`
 under QEMU gave 29 passed and 3 skipped (the Ethernet and USB tests report SKIP
 under QEMU).
 
+On 2026-12-05 the commands of sections 3 to 5, run in a fresh clone of `smp`
+(`0343086`) in `/tmp`, worked as written, and all 36 configurations of
+`test-latest` passed (5 of them on a rerun): native 20 tests each; Cortex-M0,
+M3, M4F and M7F 3; 2×Cortex-M33 and `pico2-1cpu` 4; `cortexm-pico` and
+`cortexm-pico2` 6; `cortexm-pico2-rp2350b-psram` 3; the Zero 2 W 26 (AArch32 and
+AArch64); the Pi 3 B 24 (AArch32 and AArch64); the Pi 4 B 32; RISC-V 32 and 64
+bits 17. `test-latest` stops at the first failing configuration. The two known
+intermittent QEMU failures (`TODO.md` items 5 and 6) failed 4 tests in 3
+configurations, on the Pi 3 B and the Zero 2 W, and stopped `test-latest` at
+`aarch32-rpi3b`; in that case rerun the configuration with its pair action (for
+example `xpm run test-aarch32-rpi3b-cmake-gcc`, which runs debug, then release),
+then run the pair actions of the platforms that `test-latest` did not reach, in
+the order of the list above.
+
 ## 6. One configuration, step by step
 
 From `rtos/tests`, with `C` the configuration:
