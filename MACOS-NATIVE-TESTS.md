@@ -31,10 +31,10 @@ the CI (section 2); the fault in section 7 is unresolved.
   configuration that reproduces the macOS path (the tick thread, libucontext,
   and sleeps 4 ms too long). The cause is therefore in how macOS delivers or
   handles the signals of the secondary CPUs; it has not yet been identified.
-- Two diagnostic runs located the point: on the secondary CPUs, the tick and
-  IPI signals are sent to the right host thread, without error, and are not
-  blocked, yet macOS never delivers them; the CPUs stay in `sigsuspend()` for
-  the whole test. Why macOS does not deliver them is not known.
+- Two diagnostic runs located the point: on the secondary CPUs, the tick and IPI
+  signals are sent to the right host thread, without error, and are not blocked,
+  yet macOS never delivers them; the CPUs stay in `sigsuspend()` for the whole
+  test. Why macOS does not deliver them is not known.
 - macOS is no longer tested by the CI: the macOS runners are kept in the
   workflows, commented out.
 
@@ -52,9 +52,9 @@ and `test-all` workflows.
 
 On 2026-12-04 all the macOS runners were commented out in the workflows, and
 macOS is no longer tested by the CI: GitHub cancelled the Apple Silicon jobs
-three times without running them, for lack of runners, and the SMP tests fail
-on Intel (section 7). The runners stay in the workflows as comments, to be
-enabled again when the fault is resolved.
+three times without running them, for lack of runners, and the SMP tests fail on
+Intel (section 7). The runners stay in the workflows as comments, to be enabled
+again when the fault is resolved.
 
 On macOS the CI builds the native platform with clang only (as upstream does;
 there is no native GCC configuration on macOS), plus the QEMU Cortex-M
@@ -94,9 +94,9 @@ replaced by the full audit described in section 5.
 | 8     | Apple Silicon: crash at the first switch, at an address cut to 32 bits | pointers passed as 32-bit halves (port `c323260`)                                        |
 | 9     | Apple Silicon: `Assertion failed: (stack ().check_bottom_magic ())`    | found by the audit: see section 5                                                        |
 
-GitHub cancelled the Apple Silicon job three times without running it ("The job was
-not acquired by Runner of type hosted even after multiple attempts … capacity
-constraints"); those runs give no information about the code.
+GitHub cancelled the Apple Silicon job three times without running it ("The job
+was not acquired by Runner of type hosted even after multiple attempts …
+capacity constraints"); those runs give no information about the code.
 
 ## 5. The full audit
 
@@ -230,15 +230,15 @@ every SMP test (here `smp_test4`, after about 2 s):
 ```
 
 CPU 0 receives its ticks. CPUs 1 to 3 enter the idle `sigsuspend()` once and
-never return from it; every `pthread_kill()` to them succeeds, but their
-handler never runs.
+never return from it; every `pthread_kill()` to them succeeds, but their handler
+never runs.
 
 ### Round 2 (GitHub run 47350505938)
 
-Two explanations were left: the signals go to the wrong host thread, or they
-are blocked in the mask given to `sigsuspend()`. Round 2 recorded each CPU's
-own `pthread_self()` and thread id against the thread the tick thread signals,
-and the membership of the tick and IPI signals in the `sigsuspend()` mask:
+Two explanations were left: the signals go to the wrong host thread, or they are
+blocked in the mask given to `sigsuspend()`. Round 2 recorded each CPU's own
+`pthread_self()` and thread id against the thread the tick thread signals, and
+the membership of the tick and IPI signals in the `sigsuspend()` mask:
 
 ```text
 [diag c1] target=0x70000d66f000 (tid 92521) self=0x70000d66f000 (tid 92521) same=1 | wfi mask: tick blocked=0 ipi blocked=0 | body: tick blocked=1
@@ -251,14 +251,13 @@ are not blocked in `sigsuspend()`. The counters of round 1 were unchanged.
 
 ### What remains
 
-On macOS, a secondary host thread (created with `pthread_create()` from a
-µOS++ thread, running on a µOS++ thread stack, its tick blocked when it
-starts) waits in `sigsuspend()` with the tick and the IPI unblocked, and
-`pthread_kill()` of those signals to it succeeds, yet they are never
-delivered. The main thread (CPU 0) receives the same signals, in the same kind
-of `sigsuspend()`. The next step needs a real Mac, or a small standalone
-program on a macOS runner, to find which of these conditions prevents the
-delivery.
+On macOS, a secondary host thread (created with `pthread_create()` from a µOS++
+thread, running on a µOS++ thread stack, its tick blocked when it starts) waits
+in `sigsuspend()` with the tick and the IPI unblocked, and `pthread_kill()` of
+those signals to it succeeds, yet they are never delivered. The main thread
+(CPU 0) receives the same signals, in the same kind of `sigsuspend()`. The next
+step needs a real Mac, or a small standalone program on a macOS runner, to find
+which of these conditions prevents the delivery.
 
 ## 9. What is not tested on macOS
 
@@ -273,8 +272,8 @@ delivery.
 ## 10. Next steps
 
 1. Find why macOS does not deliver the signals to the secondary host threads
-   (section 8, "What remains"), on a real Mac or with a small standalone
-   program on a macOS runner.
+   (section 8, "What remains"), on a real Mac or with a small standalone program
+   on a macOS runner.
 2. Fix the port, verify it on GNU/Linux and on macOS.
 3. Enable the macOS runners in the workflows again.
 4. Update `TODO.md` (item 4), `README-SMP.md`, `HOWTO.md` and this document.

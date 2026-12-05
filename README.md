@@ -43,7 +43,9 @@ Submodules with uncommitted changes or local commits are left untouched.
 
 The projects are grouped by role in a few top-level folders; the leaf
 folders listed below are Git submodules, each pointing to the repository of
-a separate project. All submodules track the `xpack-development` branch.
+a separate project. All submodules track the `xpack-development` branch. In the SMP fork (branch `smp`), the kernel, the
+ports, five more device packages and lwIP come from other repositories; see
+`README-SMP.md`.
 
 - `rtos/` - the µOS++ IIIe real-time operating system (RTOS), which is
   independent of the architecture

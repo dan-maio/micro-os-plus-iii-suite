@@ -1,17 +1,18 @@
 # HOWTO: from a clone to the QEMU and hardware tests
 
-Every step and command needed to go from nothing to the tests of the µOS++
-IIIe SMP suite: the clone, the one-time setup, the automatic tests (native
-and QEMU), and the hardware tests, board by board. The steps are meant to be
-followed in order, and to give the same result on any GNU/Linux machine.
-Written on 2026-12-04, for the `smp` branch of
-`dan-maio/micro-os-plus-iii-suite`.
+Every step and command needed to go from nothing to the tests of the µOS++ IIIe
+SMP suite: the clone, the one-time setup, the automatic tests (native and QEMU),
+and the hardware tests, board by board. The steps are meant to be followed in
+order, and to give the same result on any GNU/Linux machine. Written on
+2026-12-04, for the `smp` branch of `dan-maio/micro-os-plus-iii-suite`.
 
 ## Contents
 
 1. [What you get](#1-what-you-get)
 2. [Prerequisites](#2-prerequisites)
-3. [Clone](#3-clone)
+3. [Clone](#3-clone) (and
+   [3.1, from upstream's suite](#31-the-same-suite-built-from-upstreams-suite);
+   [3.2, the working procedure](#32-the-working-procedure-update-from-upstream-then-test))
 4. [One-time setup](#4-one-time-setup)
 5. [Native and QEMU tests](#5-native-and-qemu-tests)
 6. [One configuration, step by step](#6-one-configuration-step-by-step)
@@ -23,15 +24,18 @@ Written on 2026-12-04, for the `smp` branch of
 
 ## 1. What you get
 
-The suite is a superproject without code of its own. Its submodules, each
-fixed at one commit:
+The suite is a superproject without code of its own. Its submodules, each fixed
+at one commit:
 
-| Folder | Repository | Branch |
-| --- | --- | --- |
-| `rtos` | `dan-maio/micro-os-plus-iii` (the kernel and its tests) | `smp-2026-11-27` |
-| `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}` | `dan-maio/micro-os-plus-iii-{cortexm,posix-arch,aarch32,aarch64,riscv}` | `smp` |
-| `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}` | `dan-maio/micro-os-plus-iii-devices-<name>` | `smp` |
-| `3rd-party/*` | the `xpack-3rd-party` and `xpack-segger` xPacks, and lwIP | as recorded |
+| Folder                                                                  | Repository                                                                     | Branch              |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
+| `rtos`                                                                  | `dan-maio/micro-os-plus-iii` (the kernel and its tests)                        | `smp-2026-11-27`    |
+| `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}` | `dan-maio/micro-os-plus-iii-{cortexm,posix-arch,aarch32,aarch64,riscv}`        | `smp`               |
+| `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}`               | `dan-maio/micro-os-plus-iii-devices-<name>`                                    | `smp`               |
+| `targets/devices/{qemu-cortexm,stm32f411ret6-cubemx}`                   | upstream's device packages (not yet used by the tests)                         | `xpack-development` |
+| `tests/sources`                                                         | upstream's test sources (not used by the SMP tests, which are in `rtos/tests`) | `xpack-development` |
+| `helpers/{top,tests}`                                                   | upstream's maintenance helpers (`npm-packages-helper`, `build-helper-xpack`)   | `master`            |
+| `3rd-party/*`                                                           | the `xpack-3rd-party` and `xpack-segger` xPacks, and lwIP                      | as recorded         |
 
 All the tests live in `rtos/tests`. A test configuration is named
 `<platform>-cmake-<toolchain>-<debug|release>` (for example
@@ -42,34 +46,34 @@ All the tests live in `rtos/tests`. A test configuration is named
 
 ### 2.1 For every test (native and QEMU)
 
-| Tool | Version | Check |
-| --- | --- | --- |
-| Git | any recent | `git --version` |
-| Node.js and npm | Node.js ≥ 20 | `node --version` |
-| xpm | **0.23.3** or later (0.23.2 fails in `xpm link`) | `xpm --version` |
-| a native GCC and clang | for the `synthetic-posix-cmake-sys` configurations | `gcc --version` |
+| Tool                   | Version                                            | Check            |
+| ---------------------- | -------------------------------------------------- | ---------------- |
+| Git                    | any recent                                         | `git --version`  |
+| Node.js and npm        | Node.js ≥ 20                                       | `node --version` |
+| xpm                    | **0.23.3** or later (0.23.2 fails in `xpm link`)   | `xpm --version`  |
+| a native GCC and clang | for the `synthetic-posix-cmake-sys` configurations | `gcc --version`  |
 
 The native (synthetic POSIX) tests run on GNU/Linux. On macOS they build and
-start, but the SMP tests fail (the secondary CPUs never run a thread), and
-macOS is not tested by the CI; see `MACOS-NATIVE-TESTS.md`. Install xpm with `npm install -g xpm@latest`. Everything else (CMake, Ninja,
-the cross toolchains, QEMU, the xPack OpenOCD) is installed per configuration
-by `xpm install` (section 4), into `~/.local/xPacks` (`~/Library/xPacks` on
-macOS).
+start, but the SMP tests fail (the secondary CPUs never run a thread), and macOS
+is not tested by the CI; see `MACOS-NATIVE-TESTS.md`. Install xpm with
+`npm install -g xpm@latest`. Everything else (CMake, Ninja, the cross
+toolchains, QEMU, the xPack OpenOCD) is installed per configuration by
+`xpm install` (section 4), into `~/.local/xPacks` (`~/Library/xPacks` on macOS).
 
 ### 2.2 For the hardware tests only
 
-| Need | For |
-| --- | --- |
-| Python 3 | the host scripts of the USB and network tests |
+| Need                                              | For                                                                                 |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Python 3                                          | the host scripts of the USB and network tests                                       |
 | `g++`, `make`, `libusb-1.0` (development package) | building the host tools of the Pi 4 B and Lyra USB tests, and the HID `kbd_forward` |
-| a serial terminal (`tio`, `picocom`) | watching the boards' consoles; **you** open it, the tests never do |
-| USB access to the probes without root | udev rules for the probes in use (CMSIS-DAP, J-Link, ST-LINK, WCH-Link) |
-| the probe of each board | section 8 |
-| `xfel` | the MangoPi MQ-Pro only |
-| the Raspberry Pi OpenOCD fork | the RISC-V Pico 2 boards only (8.7) |
-| the WCH OpenOCD fork | the CH32V307 only (8.10) |
-| the Wi-Fi firmware files | the VisionFive 2 Lite and MangoPi Wi-Fi tests only (8.8, 8.9) |
-| an access point's SSID and passphrase | the Wi-Fi tests only; given at configure time, never committed |
+| a serial terminal (`tio`, `picocom`)              | watching the boards' consoles; **you** open it, the tests never do                  |
+| USB access to the probes without root             | udev rules for the probes in use (CMSIS-DAP, J-Link, ST-LINK, WCH-Link)             |
+| the probe of each board                           | section 8                                                                           |
+| `xfel`                                            | the MangoPi MQ-Pro only                                                             |
+| the Raspberry Pi OpenOCD fork                     | the RISC-V Pico 2 boards only (8.7)                                                 |
+| the WCH OpenOCD fork                              | the CH32V307 only (8.10)                                                            |
+| the Wi-Fi firmware files                          | the VisionFive 2 Lite and MangoPi Wi-Fi tests only (8.8, 8.9)                       |
+| an access point's SSID and passphrase             | the Wi-Fi tests only; given at configure time, never committed                      |
 
 ## 3. Clone
 
@@ -80,20 +84,143 @@ git clone -b smp --recurse-submodules \
 cd micro-os-plus-iii-suite
 ```
 
-Optionally, keep upstream's suite as a second remote, and a local `master`
-that follows it:
+The fork follows upstream's **`development`** branch: the fork's `development`
+mirrors upstream's, and `smp` takes upstream's changes by merging upstream's
+`development`. Optionally, keep upstream's suite as a second remote, and a local
+`development` that follows it:
 
 ```sh
 git remote add upstream https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
 git fetch upstream
-git branch --track master origin/master
+git branch --track development origin/development
 ```
+
+To take upstream's newer work into `smp`, follow the working procedure of
+section 3.2.
 
 Check that every submodule is at the recorded commit (no `+` or `-` in front):
 
 ```sh
 git submodule status
 ```
+
+### 3.1 The same suite, built from upstream's suite
+
+The `smp` branch can also be rebuilt from upstream's own suite, which shows
+exactly what the SMP work adds. In an empty folder:
+
+```sh
+git clone -b development --recurse-submodules \
+  https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+cd micro-os-plus-iii-suite
+git switch -c smp
+
+# replace the kernel and the five ports with the SMP ones
+replace_sm() {  # path url branch
+  git rm -q -f "$1" && rm -rf ".git/modules/$1" &&
+    git submodule add -q -b "$3" "$2" "$1"
+}
+replace_sm rtos https://github.com/dan-maio/micro-os-plus-iii.git smp-2026-11-27
+for p in cortexm:cortexm synthetic-posix:posix-arch aarch32:aarch32 \
+         aarch64:aarch64 riscv:riscv; do
+  replace_sm "targets/architectures/${p%%:*}" \
+    "https://github.com/dan-maio/micro-os-plus-iii-${p##*:}.git" smp
+done
+
+# add the five SMP device packages, and lwIP at its release tag
+for d in bcm283x rk3506 rp2xxx stm32f4 storage; do
+  git submodule add -q -b smp \
+    "https://github.com/dan-maio/micro-os-plus-iii-devices-$d.git" \
+    "targets/devices/$d"
+done
+git submodule add -q https://github.com/lwip-tcpip/lwip.git 3rd-party/lwip/lwip
+git -C 3rd-party/lwip/lwip checkout -q STABLE-2_2_1_RELEASE
+git add 3rd-party/lwip/lwip       # record the tag's commit, not lwIP's master
+```
+
+Then, in `package.json`, add the five lines
+`"xpm link -C targets/devices/<name>"` (`bcm283x`, `rk3506`, `rp2xxx`,
+`stm32f4`, `storage`) to the `xpm-link-submodules` action, and continue with
+section 4. To get exactly the published `smp`, set each SMP submodule to the
+commit `smp` records (`git submodule status` in a clone of it, then
+`git -C <path> checkout <commit>` and `git add <path>`).
+
+Without the `git add`, a later `git submodule update` puts lwIP back on the
+commit recorded when it was added (lwIP's `master`). Run on 2026-12-05 in `/tmp`
+(then from upstream's `master`, `a887105`): all 18 submodules at the commits of
+the published `smp`, the setup of section 4 and `check-links` passed; the
+configurations tested (native, every QEMU Cortex-M platform, AArch32, and the
+Zero 2 W under AArch64) all passed, except the two known intermittent QEMU
+failures (`TODO.md` items 5 and 6). The run was stopped before the other AArch64
+boards and RISC-V, to integrate upstream's `development` instead.
+
+### 3.2 The working procedure: update from upstream, then test
+
+Every working session starts the same way, in this order:
+
+1. **Update the fork from upstream's `development`.** The fork's `development`
+   mirrors upstream's (a fast-forward; GitHub's "Sync fork" does the same):
+
+   ```sh
+   git fetch upstream
+   git push origin upstream/development:refs/heads/development
+   ```
+
+2. **Merge it into `smp`, in the local clone:**
+
+   ```sh
+   git switch smp
+   git pull --ff-only origin smp
+   git merge upstream/development
+   ```
+
+   The conflicts, when there are any, are in `.gitmodules`, `package.json` and
+   the `rtos` pointer: keep the SMP entries and add upstream's new ones (both
+   sides), and keep the SMP kernel for `rtos` and the SMP ports.
+
+3. **Bring every submodule in, recursively, in the local folder** (the kernel,
+   the ports, the devices, and whatever upstream added):
+
+   ```sh
+   git submodule sync --recursive
+   git submodule update --init --recursive
+   git submodule status              # no + or - in front
+   ```
+
+   `rtos`, the ports and the SMP devices stay on their SMP branches
+   (`smp-2026-11-27` for `rtos`, `smp` for the others).
+
+4. **Verify the configuration, build and test system, and update it if needed:**
+
+   ```sh
+   npm install
+   npm --prefix rtos/tests install
+   xpm run xpm-link-submodules       # registers new submodules too
+   cd rtos/tests
+   xpm install
+   xpm run install-latest
+   xpm run link-dependencies-latest
+   xpm run check-groups
+   xpm run check-links
+   ```
+
+   If upstream changed something the SMP build depends on (a new submodule to
+   link, a changed action in `package.json`, a moved package), fix it here,
+   before testing.
+
+   Every change to the JSON files, to xCDL and to xpm follows upstream's
+   philosophy and implementation: extend upstream's existing actions and lists
+   rather than adding new mechanisms; edit only the sources (`package.json`,
+   `xcdl-package.jsonc`) and regenerate the generated files with upstream's
+   actions (`xpm run xcdl-export` for `CMakeLists.txt` and `meson.build`), never
+   by hand; and format with upstream's scripts.
+
+5. **Run the tests** (section 5): at least the native and every QEMU platform
+   (`xpm run test-latest`; a known intermittent QEMU failure is rerun, `TODO.md`
+   items 5 and 6).
+
+6. **Only then commit** the merge (and any fixes, in their own commits), then
+   `update submodules` if a submodule moved, and push `smp`.
 
 ## 4. One-time setup
 
@@ -105,9 +232,9 @@ npm --prefix rtos/tests install   # the tests' tools
 xpm run xpm-link-submodules       # register every submodule with xpm link
 ```
 
-`xpm-link-submodules` makes **this** checkout the active suite on the
-machine: xpm's link registrations are machine-wide, and one suite is active
-at a time. Run it again whenever you come back from another checkout.
+`xpm-link-submodules` makes **this** checkout the active suite on the machine:
+xpm's link registrations are machine-wide, and one suite is active at a time.
+Run it again whenever you come back from another checkout.
 
 Then install and link the configurations you need, in `rtos/tests`:
 
@@ -124,27 +251,27 @@ For other groups, replace `-ci` with `-selected`, `-latest`, `-all` or
 `-boards`; for one configuration, see section 6. `check-links` must end with
 `check-links: all links point into <this suite> or into the store`.
 
-**Do not delete a build folder to clean it**: it also holds the
-configuration's tools and its CMake cache with your `-D` settings. Use
+**Do not delete a build folder to clean it**: it also holds the configuration's
+tools and its CMake cache with your `-D` settings. Use
 `xpm run clean --config <C>`. If one was deleted, run `install` and
 `link-dependencies` for it again.
 
 ## 5. Native and QEMU tests
 
-From `rtos/tests`. Each group runs `setup`, `build` and `test` for the debug
-and then the release configuration of each member, and stops at the first
-failure. No group runs a hardware case.
+From `rtos/tests`. Each group runs `setup`, `build` and `test` for the debug and
+then the release configuration of each member, and stops at the first failure.
+No group runs a hardware case.
 
-| Command | Configurations | Duration (indicative) |
-| --- | --- | --- |
-| `xpm run test` | `synthetic-posix-cmake-sys` (the system compiler) | minutes |
-| `xpm run test-ci` | native GCC and clang, QEMU Cortex-M0, M3, M7F, 2×Cortex-M33 (as GitHub Actions) | about 20 minutes |
-| `xpm run test-selected` | native GCC and clang, QEMU Cortex-M0, M7F, 2×Cortex-M33 | less |
-| `xpm run test-latest` | native, and every emulated platform | about an hour |
-| `xpm run test-all` | native with GCC 11–14 and clang 16–19, and every emulated platform | hours |
+| Command                 | Configurations                                                                  | Duration (indicative) |
+| ----------------------- | ------------------------------------------------------------------------------- | --------------------- |
+| `xpm run test`          | `synthetic-posix-cmake-sys` (the system compiler)                               | minutes               |
+| `xpm run test-ci`       | native GCC and clang, QEMU Cortex-M0, M3, M7F, 2×Cortex-M33 (as GitHub Actions) | about 20 minutes      |
+| `xpm run test-selected` | native GCC and clang, QEMU Cortex-M0, M7F, 2×Cortex-M33                         | less                  |
+| `xpm run test-latest`   | native, and every emulated platform                                             | about an hour         |
+| `xpm run test-all`      | native with GCC 11–14 and clang 16–19, and every emulated platform              | hours                 |
 
-Install and link a group first (section 4, with its name). For example, the
-full emulated set:
+Install and link a group first (section 4, with its name). For example, the full
+emulated set:
 
 ```sh
 xpm run install-latest
@@ -152,17 +279,17 @@ xpm run link-dependencies-latest
 xpm run test-latest
 ```
 
-The emulated platforms are `qemu-cortex-m0`, `m3`, `m4f`, `m7f`,
-`2xcortex-m33`, `pico2-1cpu`, `cortexm-pico`, `cortexm-pico2`,
-`cortexm-pico2-rp2350b-psram`, `aarch32-rpi-zero-2w`, `aarch32-rpi3b`,
-`aarch64-rpi-zero-2w`, `aarch64-rpi3b`, `aarch64-rpi4b`, `qemu-riscv32` and
-`qemu-riscv64`.
+The emulated platforms are `qemu-cortex-m0`, `m3`, `m4f`, `m7f`, `2xcortex-m33`,
+`pico2-1cpu`, `cortexm-pico`, `cortexm-pico2`, `cortexm-pico2-rp2350b-psram`,
+`aarch32-rpi-zero-2w`, `aarch32-rpi3b`, `aarch64-rpi-zero-2w`, `aarch64-rpi3b`,
+`aarch64-rpi4b`, `qemu-riscv32` and `qemu-riscv64`.
 
-A passing configuration ends with `100% tests passed, 0 tests failed out of
-<n>`. For reference, on 2026-12-04 `test-ci` gave 20 tests for each native
-configuration, 3 for each Cortex-M QEMU and 4 for each 2×Cortex-M33 one, all
-passing; `aarch64-rpi4b-cmake-gcc-debug` under QEMU gave 29 passed and 3
-skipped (the Ethernet and USB tests report SKIP under QEMU).
+A passing configuration ends with
+`100% tests passed, 0 tests failed out of <n>`. For reference, on 2026-12-04
+`test-ci` gave 20 tests for each native configuration, 3 for each Cortex-M QEMU
+and 4 for each 2×Cortex-M33 one, all passing; `aarch64-rpi4b-cmake-gcc-debug`
+under QEMU gave 29 passed and 3 skipped (the Ethernet and USB tests report SKIP
+under QEMU).
 
 ## 6. One configuration, step by step
 
@@ -200,8 +327,8 @@ delete the stale image before rerunning the test, or CTest runs the old one.
 1. Connect the board's probe and power the board; prepare the board as its
    section in 8 says (SD card, boot mode, cables).
 2. Open the board's console in **your** terminal, by its stable name:
-   `tio /dev/serial/by-id/<the adapter>`. No test opens it; a host script
-   that reads the console itself needs the terminal closed.
+   `tio /dev/serial/by-id/<the adapter>`. No test opens it; a host script that
+   reads the console itself needs the terminal closed.
 3. Only **one** board on a given kind of probe at a time, unless the probe is
    selected by serial number (`UOS_HW_ADAPTER_SERIAL=<serial>`).
 4. Configure, build and list:
@@ -216,7 +343,8 @@ delete the stale image before rerunning the test, or CTest runs the old one.
    ctest --test-dir build/$C -N -L hwd
    ```
 
-5. Run: `ctest --test-dir build/$C -L hwd -V` (or `xpm run test-hwd --config $C`).
+5. Run: `ctest --test-dir build/$C -L hwd -V` (or
+   `xpm run test-hwd --config $C`).
 
 A `-D` setting is given by configuring the build folder once, after which it
 stays in its CMake cache:
@@ -228,44 +356,42 @@ xpm run build --config $C
 
 ### 7.2 How a board case runs
 
-CTest starts OpenOCD (or `xfel` on the MangoPi) with the board's
-configuration in `platforms/<platform>/`; it loads the image, the test runs,
-and its `RESULT: PASS` or `RESULT: FAIL` line is the verdict. The AArch
-boards first run a `-hwd-reset` fixture (the Pi's watchdog, the RK3506's
-global reset), retried three times: if it cannot reach and drive the board,
-the test is not run.
+CTest starts OpenOCD (or `xfel` on the MangoPi) with the board's configuration
+in `platforms/<platform>/`; it loads the image, the test runs, and its
+`RESULT: PASS` or `RESULT: FAIL` line is the verdict. The AArch boards first run
+a `-hwd-reset` fixture (the Pi's watchdog, the RK3506's global reset), retried
+three times: if it cannot reach and drive the board, the test is not run.
 
 ### 7.3 Tests that need the PC
 
 Some tests need a program on the PC during the run.
 
 - **Started by CTest** (nothing to do): the RISC-V USB tests and the RAM-disk
-  tests of the VisionFive 2 Lite and MangoPi (`cmake/uos-hwd-host.py` starts
-  the host script once the board's USB device appears, or finds the board on
-  the LAN by its beacon).
-- **Started by you**, from a second terminal while the test waits; each case
-  is listed in its board's section. Run the Python scripts as
-  `python3 <script>` (not `python3 -I`: they import a module from their own
-  folder).
+  tests of the VisionFive 2 Lite and MangoPi (`cmake/uos-hwd-host.py` starts the
+  host script once the board's USB device appears, or finds the board on the LAN
+  by its beacon).
+- **Started by you**, from a second terminal while the test waits; each case is
+  listed in its board's section. Run the Python scripts as `python3 <script>`
+  (not `python3 -I`: they import a module from their own folder).
 
 ### 7.4 Probes and settings
 
-| Setting | Kind | Meaning |
-| --- | --- | --- |
-| `PROBE` | environment | the Pi Zero 2 W and Pi 3 B probe: `jlink` (default), `olimex`, `cmsis-dap` |
-| `UOS_HW_ADAPTER_SERIAL` | environment | which probe, by serial number, when several are connected |
-| `UOS_HW_ADAPTER_KHZ` | environment | the JTAG/SWD clock; lower it for long wires |
-| `UOS_VF2_PROBE` | `-D` | the VisionFive 2 Lite probe: `daplink` (default) or `picoprobe` |
-| `UOS_RISCV_PICO_OPENOCD` | `-D` | the Raspberry Pi OpenOCD, for the RISC-V Pico 2 boards |
-| `UOS_RISCV_WCH_OPENOCD` | `-D` | the WCH OpenOCD, for the CH32V307 |
-| `WIFI_TEST_SSID`, `WIFI_TEST_PASS` | `-D` | the access point, for the Wi-Fi tests |
-| `UOS_MQPRO_RESET` | environment | `1`: `xfel reset` after a MangoPi test (normally not) |
+| Setting                            | Kind        | Meaning                                                                    |
+| ---------------------------------- | ----------- | -------------------------------------------------------------------------- |
+| `PROBE`                            | environment | the Pi Zero 2 W and Pi 3 B probe: `jlink` (default), `olimex`, `cmsis-dap` |
+| `UOS_HW_ADAPTER_SERIAL`            | environment | which probe, by serial number, when several are connected                  |
+| `UOS_HW_ADAPTER_KHZ`               | environment | the JTAG/SWD clock; lower it for long wires                                |
+| `UOS_VF2_PROBE`                    | `-D`        | the VisionFive 2 Lite probe: `daplink` (default) or `picoprobe`            |
+| `UOS_RISCV_PICO_OPENOCD`           | `-D`        | the Raspberry Pi OpenOCD, for the RISC-V Pico 2 boards                     |
+| `UOS_RISCV_WCH_OPENOCD`            | `-D`        | the WCH OpenOCD, for the CH32V307                                          |
+| `WIFI_TEST_SSID`, `WIFI_TEST_PASS` | `-D`        | the access point, for the Wi-Fi tests                                      |
+| `UOS_MQPRO_RESET`                  | environment | `1`: `xfel reset` after a MangoPi test (normally not)                      |
 
 ## 8. Hardware tests, board by board
 
-The counts are the hardware tests that passed on 2026-12-03, debug builds.
-`<C>` is the board's `-cmake-gcc-debug` configuration; every command is run
-from `rtos/tests`.
+The counts are the hardware tests that passed on 2026-12-03, debug builds. `<C>`
+is the board's `-cmake-gcc-debug` configuration; every command is run from
+`rtos/tests`.
 
 ### 8.1 Raspberry Pi 4 B (`aarch64-rpi4b`, 21 tests)
 
@@ -279,7 +405,8 @@ from `rtos/tests`.
     `python3 platforms/aarch64-rpi4b/tests/eth-tcp-server/eth-tcp-host.py <the board's address>`;
   - `usb_big_test`: build once with
     `make -C platforms/aarch64-rpi4b/tests/usb_big_test/host`, then run
-    `platforms/aarch64-rpi4b/tests/usb_big_test/host/usb_test_host --big` when the test waits for the PC.
+    `platforms/aarch64-rpi4b/tests/usb_big_test/host/usb_test_host --big` when
+    the test waits for the PC.
 - More: `rtos/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
@@ -297,20 +424,21 @@ from `rtos/tests`.
   ```
 
 - **Run:** `PROBE=cmsis-dap ctest --test-dir build/<C> -L hwd -V`.
-- **By you:** `usb_test`: `python3 platforms/<platform>/tests/usb_test/send_file.py`;
-  `wifi-tcp-server`: `python3 platforms/<platform>/tests/wifi-tcp-server/wifi-tcp-host.py`.
+- **By you:** `usb_test`:
+  `python3 platforms/<platform>/tests/usb_test/send_file.py`; `wifi-tcp-server`:
+  `python3 platforms/<platform>/tests/wifi-tcp-server/wifi-tcp-host.py`.
 - More: `rtos/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b`, `aarch64-rpi3b`)
 
-As the Zero 2 W (8.2): same probes and SD-card rule. Not run on hardware
-after the migration.
+As the Zero 2 W (8.2): same probes and SD-card rule. Not run on hardware after
+the migration.
 
 ### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 21 tests)
 
 - **Board:** its USB1 port to the PC for the USB tests.
-- **Probe:** WCH-Link in CMSIS-DAP mode. Run the Lyra **alone**, with no
-  other CMSIS-DAP board connected.
+- **Probe:** WCH-Link in CMSIS-DAP mode. Run the Lyra **alone**, with no other
+  CMSIS-DAP board connected.
 - **Host tools,** built once:
 
   ```sh
@@ -320,13 +448,13 @@ after the migration.
   ```
 
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`. If the tests after
-  `smp_test5` fail while loading, run them one by one (`-R '^…$'`): each
-  passes alone (open problem, `TODO.md`).
+  `smp_test5` fail while loading, run them one by one (`-R '^…$'`): each passes
+  alone (open problem, `TODO.md`).
 - **By you, during the run:**
   - `smp_test6`: `usb_test_host --big` (1 MiB);
   - `smp_test7`: `usb_test_host --big` with a file of at most 512 KiB that is
-    **not** a multiple of 512 bytes (for example 8000 bytes of text), then
-    type `y` on the console;
+    **not** a multiple of 512 bytes (for example 8000 bytes of text), then type
+    `y` on the console;
   - `smp_test_int3`, `smp_test_int4`: `kbd_forward`.
 
 ### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 21 tests)
@@ -334,8 +462,9 @@ after the migration.
 - **Probe:** the Raspberry Pi Debug Probe; the board's USB port to the PC for
   the two USB tests.
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`.
-- **By you:** the CDC and HID tests: `python3 platforms/riscv-pico2/usb-host.py cdc`
-  (or `hid`) when the test waits; CTest does not start it on this platform.
+- **By you:** the CDC and HID tests:
+  `python3 platforms/riscv-pico2/usb-host.py cdc` (or `hid`) when the test
+  waits; CTest does not start it on this platform.
 - The other Cortex-M boards (`cortexm-pico`, `cortexm-pico2-pizero`,
   `cortexm-pico2-rp2350b-psram`, `cortexm-nucleof411`, `cortexm-weactf411`,
   `cortexm-weactf412`) run the same way, with the probe of
@@ -364,10 +493,10 @@ needs no board.
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 26 tests)
 
-- **Board:** stopped at the U-Boot prompt; Ethernet cable (it links at
-  100 Mb/s); USB to the PC for the USB tests.
-- **Firmware,** for the Wi-Fi tests (not in Git): `fmacfw_8800d80_u02.bin`
-  and `fmacfw_8800d80_h_u02.bin` (AICSemi AIC8800, from the vendor driver or
+- **Board:** stopped at the U-Boot prompt; Ethernet cable (it links at 100
+  Mb/s); USB to the PC for the USB tests.
+- **Firmware,** for the Wi-Fi tests (not in Git): `fmacfw_8800d80_u02.bin` and
+  `fmacfw_8800d80_h_u02.bin` (AICSemi AIC8800, from the vendor driver or
   linux-firmware's `aic8800/`) into
   `platforms/riscv-visionfive2-lite/tests/smp-wifi/third_party/aic8800/`.
   Without them the configure says so and skips the Wi-Fi tests.
@@ -379,8 +508,8 @@ needs no board.
   xpm run build --config <C>
   ```
 
-- **Run:** `ctest --test-dir build/<C> -L hwd -V`; the host sides are started
-  by CTest.
+- **Run:** `ctest --test-dir build/<C> -L hwd -V`; the host sides are started by
+  CTest.
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -419,16 +548,16 @@ needs no board.
 
 ## 9. Working on the sources
 
-- A submodule is checked out on a detached head: switch it to its branch
-  before changing it (`git -C rtos switch smp-2026-11-27`,
+- A submodule is checked out on a detached head: switch it to its branch before
+  changing it (`git -C rtos switch smp-2026-11-27`,
   `git -C targets/architectures/riscv switch smp`).
-- Commit inside the submodule and push it to its GitHub branch; then commit
-  the new pointer in the suite, alone (`update submodules`), and push the
-  suite's `smp`. Never record a submodule commit that is not pushed.
+- Commit inside the submodule and push it to its GitHub branch; then commit the
+  new pointer in the suite, alone (`update submodules`), and push the suite's
+  `smp`. Never record a submodule commit that is not pushed.
 - To bring the SMP submodules to the latest commits of their branches:
-  `node maintenance/scripts/update-submodules.mjs --dry-run rtos targets`,
-  then the same without `--dry-run` (without the paths, the script would also
-  move the third-party packages).
+  `node maintenance/scripts/update-submodules.mjs --dry-run rtos targets`, then
+  the same without `--dry-run` (without the paths, the script would also move
+  the third-party packages).
 - Do not run `npm version` in `rtos`: its `postversion` script pushes every
   branch and tag.
 - A push to `smp` runs the CI workflow on GitHub (`test-ci`, on GNU/Linux x64
@@ -436,17 +565,17 @@ needs no board.
 
 ## 10. Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| `check-links: … points to …` | another checkout is the active suite: `xpm run xpm-link-submodules` at this suite's root, then `link-dependencies` |
-| `… is not linked into this build folder` | `xpm run link-dependencies --config <C>` (after a deleted build folder, `install` first) |
-| `TypeError: jsonPackage.isNpmPackage is not a function` in `xpm link` | xpm 0.23.2: install 0.23.3 or later |
-| `No tests were found!!!` | a hardware-only board: use `test-hwd` or `ctest -L hwd` |
-| the reset fixture fails ("did not reach the board" / "could not drive it") | power-cycle the board, replug the probe, check that no other OpenOCD holds it (`pgrep -a openocd`) |
-| a host script with `--serial` sees nothing | your terminal holds the port: close it, or give the board's address |
-| `ctest -R name` matches nothing | anchor the full name: `-R '^<platform>-<test>-<variant>$'` |
-| a Wi-Fi test fails at once | the build was configured without `WIFI_TEST_SSID`/`WIFI_TEST_PASS` |
-| a board test waits for ever | read the console: it may wait for the PC's side or for `y` |
+| Symptom                                                                    | Fix                                                                                                                |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `check-links: … points to …`                                               | another checkout is the active suite: `xpm run xpm-link-submodules` at this suite's root, then `link-dependencies` |
+| `… is not linked into this build folder`                                   | `xpm run link-dependencies --config <C>` (after a deleted build folder, `install` first)                           |
+| `TypeError: jsonPackage.isNpmPackage is not a function` in `xpm link`      | xpm 0.23.2: install 0.23.3 or later                                                                                |
+| `No tests were found!!!`                                                   | a hardware-only board: use `test-hwd` or `ctest -L hwd`                                                            |
+| the reset fixture fails ("did not reach the board" / "could not drive it") | power-cycle the board, replug the probe, check that no other OpenOCD holds it (`pgrep -a openocd`)                 |
+| a host script with `--serial` sees nothing                                 | your terminal holds the port: close it, or give the board's address                                                |
+| `ctest -R name` matches nothing                                            | anchor the full name: `-R '^<platform>-<test>-<variant>$'`                                                         |
+| a Wi-Fi test fails at once                                                 | the build was configured without `WIFI_TEST_SSID`/`WIFI_TEST_PASS`                                                 |
+| a board test waits for ever                                                | read the console: it may wait for the PC's side or for `y`                                                         |
 
 More in `rtos/docs/tests/RUNNING-TESTS.md` §10.
 

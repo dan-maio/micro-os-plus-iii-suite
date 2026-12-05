@@ -1,64 +1,64 @@
 # What remains after the migration to the suite's method
 
-The plan of `BUILD-AND-TEST.md`, Chapter 24 (Steps 0 to 10), is done, and
-its repositories are on GitHub since 2026-12-04 (item 2); this suite is not. Its status is in section 24.8 of
-`BUILD-AND-TEST.md` (here, a copy of `~/TMP/micro-os-plus-iii-suite`'s, where
-it is maintained), and its results and lessons in Chapter 25. What remains,
-most important first. Written on 2026-12-02.
+The plan of `BUILD-AND-TEST.md`, Chapter 24 (Steps 0 to 10), is done, and its
+repositories are on GitHub since 2026-12-04 (item 2); this suite is not. Its
+status is in section 24.8 of `BUILD-AND-TEST.md` (here, a copy of
+`~/TMP/micro-os-plus-iii-suite`'s, where it is maintained), and its results and
+lessons in Chapter 25. What remains, most important first. Written on
+2026-12-02.
 
 ## Needs the hardware or a decision
 
-1. **The board runs by hand after the migration.** On 2026-12-03, debug
-   builds, every hardware test of these boards passed, the host sides run
-   beside them (`ctest -L hwd` in the build folder):
+1. **The board runs by hand after the migration.** On 2026-12-03, debug builds,
+   every hardware test of these boards passed, the host sides run beside them
+   (`ctest -L hwd` in the build folder):
 
-   | Board | Tests | Notes |
-   | --- | --- | --- |
-   | `aarch64-rpi4b` | 21 | `eth-tcp-server` with `eth-tcp-host.py` (board at `192.168.1.191`), `usb_big_test` with `usb_test_host --big` |
-   | `cortexm-pico2` | 21 | the two USB tests with `platforms/riscv-pico2/usb-host.py`, run by hand: CTest does not start it on this platform |
-   | `riscv-pico2` | 21 | needs the Raspberry Pi OpenOCD (`UOS_RISCV_PICO_OPENOCD`; not found on this machine, built from source for the run) |
-   | `aarch32-rpi-zero-2w` | 18 | `PROBE=cmsis-dap`; Wi-Fi tests need `WIFI_TEST_SSID`/`WIFI_TEST_PASS` at configure time; `usb_test` with `send_file.py` |
-   | `aarch64-rpi-zero-2w` | 18 | as above |
-   | `aarch32-luckfox-lyra` | 21 | over several runs (below); `smp_test6` with `usb_test_host --big` (1 MiB), `smp_test7` with a file of at most 512 KiB, not a multiple of 512 bytes (8000 bytes of text), and `y` typed on the UART; the host tool is built from `tests/smp_test6/host` (`make`) |
-   | `riscv-visionfive2-lite` | 26 | `UOS_VF2_PROBE=picoprobe` (the Pico probe, not the DAPLink); the Wi-Fi tests need the AIC8800 firmware in `smp-wifi/third_party/aic8800/` (not in git; copied from smp2) |
-   | `riscv-mangopi-mq-pro` | 18 | no microSD card in the board; the Wi-Fi tests need `rtw8723d_fw.bin` in `wifi/src/third_party/rtw88/` (not in git; copied from smp2) |
-   | `riscv-milkv-duo` | 20 | booted from its SD card (fip.bin) |
-   | `riscv-ch32v307-evt` | 9 | `usb-cdc-stream` needs a data cable from the board's P6 (USB HS) to the PC |
+   | Board                    | Tests | Notes                                                                                                                                                                                                                                                           |
+   | ------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `aarch64-rpi4b`          | 21    | `eth-tcp-server` with `eth-tcp-host.py` (board at `192.168.1.191`), `usb_big_test` with `usb_test_host --big`                                                                                                                                                   |
+   | `cortexm-pico2`          | 21    | the two USB tests with `platforms/riscv-pico2/usb-host.py`, run by hand: CTest does not start it on this platform                                                                                                                                               |
+   | `riscv-pico2`            | 21    | needs the Raspberry Pi OpenOCD (`UOS_RISCV_PICO_OPENOCD`; not found on this machine, built from source for the run)                                                                                                                                             |
+   | `aarch32-rpi-zero-2w`    | 18    | `PROBE=cmsis-dap`; Wi-Fi tests need `WIFI_TEST_SSID`/`WIFI_TEST_PASS` at configure time; `usb_test` with `send_file.py`                                                                                                                                         |
+   | `aarch64-rpi-zero-2w`    | 18    | as above                                                                                                                                                                                                                                                        |
+   | `aarch32-luckfox-lyra`   | 21    | over several runs (below); `smp_test6` with `usb_test_host --big` (1 MiB), `smp_test7` with a file of at most 512 KiB, not a multiple of 512 bytes (8000 bytes of text), and `y` typed on the UART; the host tool is built from `tests/smp_test6/host` (`make`) |
+   | `riscv-visionfive2-lite` | 26    | `UOS_VF2_PROBE=picoprobe` (the Pico probe, not the DAPLink); the Wi-Fi tests need the AIC8800 firmware in `smp-wifi/third_party/aic8800/` (not in git; copied from smp2)                                                                                        |
+   | `riscv-mangopi-mq-pro`   | 18    | no microSD card in the board; the Wi-Fi tests need `rtw8723d_fw.bin` in `wifi/src/third_party/rtw88/` (not in git; copied from smp2)                                                                                                                            |
+   | `riscv-milkv-duo`        | 20    | booted from its SD card (fip.bin)                                                                                                                                                                                                                               |
+   | `riscv-ch32v307-evt`     | 9     | `usb-cdc-stream` needs a data cable from the board's P6 (USB HS) to the PC                                                                                                                                                                                      |
 
    Left: the release builds, and the boards not run yet (`aarch32-rpi3b`,
-   `aarch64-rpi3b`, the other Cortex-M and RISC-V Pico boards). Run `send_file.py` as
-   `python3 send_file.py`, not `python3 -I`: it imports `host_xfer.py` from its
-   own folder.
+   `aarch64-rpi3b`, the other Cortex-M and RISC-V Pico boards). Run
+   `send_file.py` as `python3 send_file.py`, not `python3 -I`: it imports
+   `host_xfer.py` from its own folder.
 
    Open on the Lyra: in a full run the 7 tests after `smp_test5` failed while
-   OpenOCD loaded them (`Failed to write memory at 0x80110080`, an address in
-   no image), then a reset did not reach the board; each passed run alone, and
+   OpenOCD loaded them (`Failed to write memory at 0x80110080`, an address in no
+   image), then a reset did not reach the board; each passed run alone, and
    `smp_test5` then `smp_test7` passed in a row. `smp_test7`'s gadget queues a
    64 KiB read after the header: a file that is a multiple of 512 bytes never
    completes it (no short packet).
 
    On the VisionFive 2 Lite's Wi-Fi the PC's first TCP connection, right after
    the board's beacon, failed with "No route to host" in both runs (an ARP
-   exchange lost; the AP also rejects the board's first join); `wifi_fs.py`
-   now retries the connection. Its Ethernet linked at 100 Mb/s, as known: the
+   exchange lost; the AP also rejects the board's first join); `wifi_fs.py` now
+   retries the connection. Its Ethernet linked at 100 Mb/s, as known: the
    kernel's `c8636f93` (2026-11-29) made the GMAC work at 10/100 Mb/s and
-   records that the link falls back to 100 Mb/s on the cable and switch port
-   in use; the 1000 Mb/s path was not re-run after that change (it needs a
-   link that negotiates gigabit).
+   records that the link falls back to 100 Mb/s on the cable and switch port in
+   use; the 1000 Mb/s path was not re-run after that change (it needs a link
+   that negotiates gigabit).
 
-   A flaky USB link to the CMSIS-DAP probe (the probe on another hub) broke
-   the Zero 2 W runs: reset sessions passed without resetting the board, and a
-   test was loaded over the previous one. The reset fixture now fails, after
-   three tries, when OpenOCD could not drive the board
-   (`cmake/uos-hwd-reset.cmake`).
+   A flaky USB link to the CMSIS-DAP probe (the probe on another hub) broke the
+   Zero 2 W runs: reset sessions passed without resetting the board, and a test
+   was loaded over the previous one. The reset fixture now fails, after three
+   tries, when OpenOCD could not drive the board (`cmake/uos-hwd-reset.cmake`).
 
-2. **The suite's GitHub home.** Published on 2026-12-04, under `dan-maio`:
-   the kernel (13 commits on `smp-2026-11-27`), the five ports (one commit
-   each on `smp`) and the five device packages (new public repositories,
-   `smp` the default branch); `.gitmodules` points at them. A clone of the
-   upstream suite with these submodules (in `/tmp`, `ADD-SUBMODULES.md`
-   section 13) recorded the same commits as this suite and passed `test-ci`
-   (106 tests) and the Pi 4 B's QEMU tests.
+2. **The suite's GitHub home.** Published on 2026-12-04, under `dan-maio`: the
+   kernel (13 commits on `smp-2026-11-27`), the five ports (one commit each on
+   `smp`) and the five device packages (new public repositories, `smp` the
+   default branch); `.gitmodules` points at them. A clone of the upstream suite
+   with these submodules (in `/tmp`, `ADD-SUBMODULES.md` section 13) recorded
+   the same commits as this suite and passed `test-ci` (106 tests) and the Pi 4
+   B's QEMU tests.
 
    The suite's GitHub home is the fork `dan-maio/micro-os-plus-iii-suite`,
    branch `smp` (upstream's `master` plus the SMP commits; `master` follows
@@ -77,56 +77,55 @@ most important first. Written on 2026-12-02.
    (`rtos/tests/board-tests/`) keep their hand-written `CMakeLists.txt`. It
    works as it is; this is conformance with the suite.
 
-4. **macOS: the SMP tests fail; not tested by the CI. Windows: not
-   verified.** The SMP synthetic
-   POSIX port did not build on macOS (CI of 2026-12-04: `SIGRTMIN` and
-   `::sigismember` in `os-decls.h` and `os-inlines.h`; its non-Linux branch
-   still called `timer_create()`). Since the port's `acd97e6`, without
-   per-thread timers a tick thread sends the tick to each CPU with
+4. **macOS: the SMP tests fail; not tested by the CI. Windows: not verified.**
+   The SMP synthetic POSIX port did not build on macOS (CI of 2026-12-04:
+   `SIGRTMIN` and `::sigismember` in `os-decls.h` and `os-inlines.h`; its
+   non-Linux branch still called `timer_create()`). Since the port's `acd97e6`,
+   without per-thread timers a tick thread sends the tick to each CPU with
    `pthread_kill()` (`SIGUSR2`, the IPI `SIGVTALRM`), counting the ticks an
    ordinary signal absorbs. On Linux the generated code is unchanged, and the
-   macOS path, forced with `OS_USE_POSIX_TICK_THREAD`, passed the native
-   clang debug tests (20 of 20). On macOS Intel (CI of 2026-12-04) the native
-   tests build and start, and those that use only CPU 0 pass, but the
-   secondary CPUs never receive their tick or IPI: the signals are sent to the
-   right thread and are not blocked, yet macOS does not deliver them (two
-   diagnostic runs; details in `MACOS-NATIVE-TESTS.md`). The macOS runners are
-   commented out in the workflows until this is resolved, which needs a real
-   Mac or a standalone probe. Windows: not verified (libucontext).
+   macOS path, forced with `OS_USE_POSIX_TICK_THREAD`, passed the native clang
+   debug tests (20 of 20). On macOS Intel (CI of 2026-12-04) the native tests
+   build and start, and those that use only CPU 0 pass, but the secondary CPUs
+   never receive their tick or IPI: the signals are sent to the right thread and
+   are not blocked, yet macOS does not deliver them (two diagnostic runs;
+   details in `MACOS-NATIVE-TESTS.md`). The macOS runners are commented out in
+   the workflows until this is resolved, which needs a real Mac or a standalone
+   probe. Windows: not verified (libucontext).
 
 ## Problems found during the migration
 
-5. **`smp-pipeline-test-qemu` on `aarch32-rpi-zero-2w` stalls now and then
-   under QEMU** (about 1 run in 15 to 30, more under host load). Investigated
-   on 2026-12-03; the cause is a QEMU bug, not µOS++:
+5. **`smp-pipeline-test-qemu` on `aarch32-rpi-zero-2w` stalls now and then under
+   QEMU** (about 1 run in 15 to 30, more under host load). Investigated on
+   2026-12-03; the cause is a QEMU bug, not µOS++:
 
-   - The guest's clock almost stops (0.7 s of guest time in 25 s of host
-     time): the four cores re-arm their generic timer about 1 ms ahead and
-     wait in `WFI`, and QEMU's main loop stays asleep in `poll` instead of
-     firing the timers. Anything that wakes the main loop ends the stall (a
-     gdb connection; the test then passes). Under ctest it reaches the timeout.
+   - The guest's clock almost stops (0.7 s of guest time in 25 s of host time):
+     the four cores re-arm their generic timer about 1 ms ahead and wait in
+     `WFI`, and QEMU's main loop stays asleep in `poll` instead of firing the
+     timers. Anything that wakes the main loop ends the stall (a gdb connection;
+     the test then passes). Under ctest it reaches the timeout.
    - The guest is consistent: the tick count matches the hardware counter
      (CNTPCT) at every tick, and the clock's memory is never overwritten
      (checked with temporary instrumentation, since removed).
-   - Not caused by the migration: the `smp2` image of 2026-11-24 stalls the
-     same way (2 of 32 runs) under the same QEMU.
+   - Not caused by the migration: the `smp2` image of 2026-11-24 stalls the same
+     way (2 of 32 runs) under the same QEMU.
    - Not fixed in any QEMU: xPack 9.2.4 and 8.2.6 stall, and so do upstream
      v9.2.0 and today's master (11.1.92), built locally.
    - Masked by slirp: a QEMU built with slirp (the default when libslirp is
-     installed; the xPack builds have none) creates a default user-mode
-     network, which keeps waking the main loop. Master built with its default
-     features passed 160 of 160 runs; the same binary with `-nic none`
-     stalled (1 in 32), and so did master built without slirp (1 in 33).
-     A bisect between v9.2.0 and master was therefore meaningless.
+     installed; the xPack builds have none) creates a default user-mode network,
+     which keeps waking the main loop. Master built with its default features
+     passed 160 of 160 runs; the same binary with `-nic none` stalled (1 in 32),
+     and so did master built without slirp (1 in 33). A bisect between v9.2.0
+     and master was therefore meaningless.
    - No workaround on the command line: an unused monitor socket
-     (`-monitor unix:<path>,server,nowait`) still stalled (1 in 26 ctest
-     runs); gdb reading the guest every 5 s prevented it (0 of 96), which is
-     not usable under ctest.
+     (`-monitor unix:<path>,server,nowait`) still stalled (1 in 26 ctest runs);
+     gdb reading the guest every 5 s prevented it (0 of 96), which is not usable
+     under ctest.
 
-   Next, if worth it: find why the timer's re-arm does not wake QEMU's main
-   loop (`util/qemu-timer.c`, `util/main-loop.c`, `target/arm` gt timers),
-   and report it upstream (to be decided). The scripts and the local QEMU
-   builds are in this session's scratch folder, not kept.
+   Next, if worth it: find why the timer's re-arm does not wake QEMU's main loop
+   (`util/qemu-timer.c`, `util/main-loop.c`, `target/arm` gt timers), and report
+   it upstream (to be decided). The scripts and the local QEMU builds are in
+   this session's scratch folder, not kept.
 
    ```sh
    cd rtos/tests/build/aarch32-rpi-zero-2w-cmake-gcc-debug
@@ -135,19 +134,18 @@ most important first. Written on 2026-12-02.
 
 6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
    the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU
-   timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug,
-   58 of 60 checks (the same two), in the HOWTO run of `test-latest`.
+   timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug, 58 of
+   60 checks (the same two), in the HOWTO run of `test-latest`.
 
-7. **`smp-pipeline-test-host` crashes now and then on native clang release**:
-   a null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1,
-   from `clock::sleep_for()` in the pipeline's SD-writer or worker thread,
-   after 16 or 28 s of the 30 s run (2026-12-04: 2 of 8 full clang-release
-   runs here; 0 of 20 runs of the test alone). Not caused by the macOS
-   change: the port's generated code for Linux is identical before and after
-   it; seen with both tick mechanisms. Not seen in debug builds. Next: run it
-   in a loop under the full suite's load, with a debugger or core dumps, and
-   look at what `switch_stacks()` reads as null (a thread's context or the
-   next thread).
+7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
+   null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from
+   `clock::sleep_for()` in the pipeline's SD-writer or worker thread, after 16
+   or 28 s of the 30 s run (2026-12-04: 2 of 8 full clang-release runs here; 0
+   of 20 runs of the test alone). Not caused by the macOS change: the port's
+   generated code for Linux is identical before and after it; seen with both
+   tick mechanisms. Not seen in debug builds. Next: run it in a loop under the
+   full suite's load, with a debugger or core dumps, and look at what
+   `switch_stacks()` reads as null (a thread's context or the next thread).
 
 8. **`raspberrypi-pico`** runs `xpm link @xpack-3rd-party/raspberrypi-pico-sdk`,
    which has no submodule and no development link on this machine, so its
@@ -159,11 +157,10 @@ most important first. Written on 2026-12-02.
 
 9. **Remove the former names**, kept as aliases for one release: the
    `native-cmake-*` configurations, `test-native-cmake*`, `prepare`,
-   `link-deps`, `link-deps-all`, `test-<platform>-cmake`,
-   `build-<board>-cmake`, `test-cortex-cmake`, `test-smp-cmake`,
-   `test-qemu-riscv-cmake`, `test-synthetic-posix-cmake`,
-   `install-qemu-cortex-latest`, `test-qemu-cortex-latest`,
-   `run-qemu-cortex-latest`, `clean-cortex-cmake`,
+   `link-deps`, `link-deps-all`, `test-<platform>-cmake`, `build-<board>-cmake`,
+   `test-cortex-cmake`, `test-smp-cmake`, `test-qemu-riscv-cmake`,
+   `test-synthetic-posix-cmake`, `install-qemu-cortex-latest`,
+   `test-qemu-cortex-latest`, `run-qemu-cortex-latest`, `clean-cortex-cmake`,
    `clean-synthetic-posix-cmake`. `xpm run check-groups` must still report 0
    undefined names afterwards.
 

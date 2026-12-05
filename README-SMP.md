@@ -57,15 +57,25 @@ published on 2026-12-04: the kernel (`micro-os-plus-iii`, branch
 `smp-2026-11-27`), the five ports and the five device packages (branch `smp`).
 The device packages were made into repositories on 2026-12-02, with their
 history extracted from the `micro-os-plus-iii-smp2` superproject
-(`git subtree split`, which gave back their original commits). The
-third-party packages come from their public repositories.
+(`git subtree split`, which gave back their original commits). The third-party
+packages come from their public repositories.
 
-This suite is the `smp` branch of `dan-maio/micro-os-plus-iii-suite`, a fork
-of `micro-os-plus/micro-os-plus-iii-suite`: its `master` follows upstream,
-and `smp` is upstream's `master` plus the SMP commits (`ADD-SUBMODULES.md`,
-sections 10 and 13). `README.md` is upstream's; this file is the SMP's. Work on a submodule is done in it (or in its own
-clone next to this folder), pushed to its GitHub branch, and only then
-recorded here: never record a commit that is not pushed.
+This suite is the `smp` branch of `dan-maio/micro-os-plus-iii-suite`, a fork of
+`micro-os-plus/micro-os-plus-iii-suite`. The fork follows upstream's
+`development` branch: its `development` mirrors upstream's, and `smp` is
+upstream's `development` plus the SMP commits. Every working session starts with
+the working procedure of `HOWTO.md` section 3.2: update the fork's `development`
+from upstream's, merge it into `smp`, bring every submodule in recursively,
+verify (and if needed update) the configuration, build and test system, and only
+then run the tests. Every change to the JSON files, to xCDL and to xpm follows
+upstream's philosophy and implementation (section 3.2, step 4). The merge of
+2026-12-05 brought upstream's `tests/sources`, `helpers/top`, `helpers/tests`,
+`targets/devices/qemu-cortexm` and `targets/devices/stm32f411ret6-cubemx`
+submodules, which the SMP tests do not use yet, and upstream's maintenance
+scripts (`ADD-SUBMODULES.md`, sections 10 and 13). `README.md` is upstream's;
+this file is the SMP's. Work on a submodule is done in it (or in its own clone
+next to this folder), pushed to its GitHub branch, and only then recorded here:
+never record a commit that is not pushed.
 
 ## Getting started
 
@@ -87,12 +97,11 @@ The packages reach the build folders the suite's way:
 `xpm run xpm-link-submodules` registers every submodule with `xpm link` (a
 machine-wide `.link` entry in `~/.local/xPacks/`), and
 `xpm run link-dependencies --config <configuration>` (in `rtos/tests`) links a
-configuration's packages through those entries. The entries are global, so
-**one suite is active on a machine at a time**: the one where
-`xpm-link-submodules` ran last. To switch to another checkout (for example the
-upstream suite in `~/TMP/micro-os-plus-iii-suite`), run
-`xpm run xpm-link-submodules` at its root, then `link-dependencies` again for
-its configurations.
+configuration's packages through those entries. The entries are global, so **one
+suite is active on a machine at a time**: the one where `xpm-link-submodules`
+ran last. To switch to another checkout (for example the upstream suite in
+`~/TMP/micro-os-plus-iii-suite`), run `xpm run xpm-link-submodules` at its root,
+then `link-dependencies` again for its configurations.
 
 `rtos/tests/scripts/check-links.sh` guards the rule: it runs first in every
 `setup` and `build`, and fails when a build folder or a machine-wide link of a
@@ -106,21 +115,21 @@ The tests need the ports, the device packages and the third-party packages,
 which exist only as submodules of this repository, so the SMP workflows are
 here, in `.github/workflows/`:
 
-| Workflow | Trigger | Runs (in `rtos/tests`) |
-| --- | --- | --- |
-| `test-ci.yml` | push to `smp` | `install-ci`, `link-dependencies-ci`, `check-groups`, `check-links`, `test-ci` |
-| `test-pr.yml` | pull request to `smp` | the same with `-selected` |
-| `test-all.yml` | manual | the same with `-all` |
+| Workflow       | Trigger               | Runs (in `rtos/tests`)                                                         |
+| -------------- | --------------------- | ------------------------------------------------------------------------------ |
+| `test-ci.yml`  | push to `smp`         | `install-ci`, `link-dependencies-ci`, `check-groups`, `check-links`, `test-ci` |
+| `test-pr.yml`  | pull request to `smp` | the same with `-selected`                                                      |
+| `test-all.yml` | manual                | the same with `-all`                                                           |
 
-Each one checks out the submodules, runs `npm ci`, `xpm run xpm-link-submodules`,
-`npm --prefix rtos/tests ci` and `xpm install -C rtos/tests`, and deletes the
-xPacks download cache first, as the upstream suite's workflows do. They run on
-GNU/Linux (x64, Arm). The macOS runners (Intel, Arm) are kept in the
-workflows, commented out: on macOS the SMP tests of the synthetic POSIX port
-fail (the secondary CPUs never run a thread), and the Apple Silicon jobs were
-repeatedly cancelled by GitHub for lack of runners; see `MACOS-NATIVE-TESTS.md`.
-Windows is left out: the port is not verified there. The boards need the hardware and are never
-run by a workflow.
+Each one checks out the submodules, runs `npm ci`,
+`xpm run xpm-link-submodules`, `npm --prefix rtos/tests ci` and
+`xpm install -C rtos/tests`, and deletes the xPacks download cache first, as the
+upstream suite's workflows do. They run on GNU/Linux (x64, Arm). The macOS
+runners (Intel, Arm) are kept in the workflows, commented out: on macOS the SMP
+tests of the synthetic POSIX port fail (the secondary CPUs never run a thread),
+and the Apple Silicon jobs were repeatedly cancelled by GitHub for lack of
+runners; see `MACOS-NATIVE-TESTS.md`. Windows is left out: the port is not
+verified there. The boards need the hardware and are never run by a workflow.
 
 The workflows run on GitHub once this suite has a GitHub home; the SMP
 submodules already point there. The same steps run locally on a fresh clone:
@@ -142,9 +151,8 @@ xpm run test-ci -C rtos/tests
 Afterwards, run `xpm run xpm-link-submodules` in the checkout you work in, to
 make it the active suite again.
 
-The kernel's own workflows (`rtos/.github/workflows/`) are the upstream
-suite's, unchanged; they run only on its `xpack` and `xpack-development`
-branches.
+The kernel's own workflows (`rtos/.github/workflows/`) are the upstream suite's,
+unchanged; they run only on its `xpack` and `xpack-development` branches.
 
 ## Notes
 

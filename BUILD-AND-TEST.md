@@ -2212,9 +2212,8 @@ The runners are chosen per workflow: the PR and CI workflows use five
 four macOS, two Windows). All of them pin Node.js 24 and `xpm` 0.23.2.
 
 In the SMP fork, the suite has its own workflows (`.github/workflows/`), which
-run on GNU/Linux only (x64 and Arm); the macOS runners are kept there,
-commented out, because the native SMP tests fail on macOS (see
-`MACOS-NATIVE-TESTS.md`).
+run on GNU/Linux only (x64 and Arm); the macOS runners are kept there, commented
+out, because the native SMP tests fail on macOS (see `MACOS-NATIVE-TESTS.md`).
 
 Two details are worth copying into local practice:
 
@@ -4425,32 +4424,32 @@ All the steps were carried out, locally: nothing was pushed to GitHub. The
 kernel's commits are on `smp-2026-11-27` (5 + 4 commits after `432cc031`), the
 ports' and the devices' on `smp`, and each step has a commit in the SMP suite
 (`~/Work_SMP/micro-os-plus-iii-smp-suite`, branch `master`) that records the
-pointers. `~/Work_SMP/micro-os-plus-iii` is fast-forwarded to the kernel's
-last commit.
+pointers. `~/Work_SMP/micro-os-plus-iii` is fast-forwarded to the kernel's last
+commit.
 
-| Step | Kernel commit | Suite commit | As executed |
-| --- | --- | --- | --- |
-| 0 | — | — | `cmake-format` installed |
-| 1, 2 | — | `5915497`, `3df982c` | 18 submodules; ports and devices on `smp`, the kernel on `smp-2026-11-27`; local URLs (the device packages have no GitHub repository) |
-| 3 | `52a1a380` | `dedcdfc` | the kernel's `xcdl-package.jsonc`; `CMakeLists.txt`, `meson.build` generated |
-| 4 | `305b642b` | `0d15e4e` | the five ports and the five device packages, the same way |
-| 5a | `ebb14c8a` | `cfe3a69` | `synthetic-posix`, `setup`, `link-dependencies`; xpm 0.23.2; the former names as aliases |
-| 5b | `58665b35` | `b37396f` | the suite's third-party packages and versions |
-| 5c, 6 | `5ae8650f` | `7b229da` | the suite's common files and the platform contract of 10.4, for the 32 platforms |
-| 7 | `ef2a5251` | `9e5be59` | `xpm link` through `xpm-link-submodules`; `check-links` before every `setup` and `build` |
-| 8 | `7c4db2dd` | `f4aab9f` | the groups generated from the configuration lists; `check-groups` |
-| 9 | `3aea937e` | `ba25fbc` | the SMP workflows in the suite; the kernel's are the suite's |
-| 10 | this step | this step | version, `CHANGELOG.md`, `README-MAINTAINER.md`, this section |
+| Step  | Kernel commit | Suite commit         | As executed                                                                                                                           |
+| ----- | ------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | —             | —                    | `cmake-format` installed                                                                                                              |
+| 1, 2  | —             | `5915497`, `3df982c` | 18 submodules; ports and devices on `smp`, the kernel on `smp-2026-11-27`; local URLs (the device packages have no GitHub repository) |
+| 3     | `52a1a380`    | `dedcdfc`            | the kernel's `xcdl-package.jsonc`; `CMakeLists.txt`, `meson.build` generated                                                          |
+| 4     | `305b642b`    | `0d15e4e`            | the five ports and the five device packages, the same way                                                                             |
+| 5a    | `ebb14c8a`    | `cfe3a69`            | `synthetic-posix`, `setup`, `link-dependencies`; xpm 0.23.2; the former names as aliases                                              |
+| 5b    | `58665b35`    | `b37396f`            | the suite's third-party packages and versions                                                                                         |
+| 5c, 6 | `5ae8650f`    | `7b229da`            | the suite's common files and the platform contract of 10.4, for the 32 platforms                                                      |
+| 7     | `ef2a5251`    | `9e5be59`            | `xpm link` through `xpm-link-submodules`; `check-links` before every `setup` and `build`                                              |
+| 8     | `7c4db2dd`    | `f4aab9f`            | the groups generated from the configuration lists; `check-groups`                                                                     |
+| 9     | `3aea937e`    | `ba25fbc`            | the SMP workflows in the suite; the kernel's are the suite's                                                                          |
+| 10    | this step     | this step            | version, `CHANGELOG.md`, `README-MAINTAINER.md`, this section                                                                         |
 
 Where the execution differs from 24.4:
 
-- **build-helper.** No published build-helper reproduces the suite's
-  committed common files (its default branch is older, `xpack-development`
-  newer and changing every day). The files are therefore copied from the
-  suite (`rtos/tests` at `efefcc37`), byte for byte, and the build-helper is no
-  longer a dependency. The SMP additions are in `tests/cmake/uos-*.cmake` and
-  the platforms' own files, not in a new `rtos/tests/smp/` folder; the
-  generator does not own those names.
+- **build-helper.** No published build-helper reproduces the suite's committed
+  common files (its default branch is older, `xpack-development` newer and
+  changing every day). The files are therefore copied from the suite
+  (`rtos/tests` at `efefcc37`), byte for byte, and the build-helper is no longer
+  a dependency. The SMP additions are in `tests/cmake/uos-*.cmake` and the
+  platforms' own files, not in a new `rtos/tests/smp/` folder; the generator
+  does not own those names.
 - **The test applications** keep their hand-written `CMakeLists.txt`; the
   `xcdl-test.jsonc` per test application of Step 6 is **not done**, and the
   board tests are still built by `tests/board-tests/`.
@@ -4458,43 +4457,43 @@ Where the execution differs from 24.4:
   configurations, every compile and link command (`compile_commands.json`,
   `build.ninja`) and every CTest command, before and after: identical, apart
   from the build sub-folder names that the suite's `tests-main.cmake` uses.
-- **The groups** follow the suite's, plus `-boards` for the 15 boards that
-  need the hardware (only built). `install-all` and `link-dependencies-all`
-  now cover the `all` group, not every configuration.
+- **The groups** follow the suite's, plus `-boards` for the 15 boards that need
+  the hardware (only built). `install-all` and `link-dependencies-all` now cover
+  the `all` group, not every configuration.
 - **The workflows** of the SMP work are in the suite, not in the kernel: only
   the suite has the ports, the device packages and the third-party packages.
   They run on GNU/Linux and macOS, not on Windows (the synthetic POSIX port of
-  the SMP work is not verified there), and they can run on GitHub only after
-  the SMP repositories are published.
+  the SMP work is not verified there), and they can run on GitHub only after the
+  SMP repositories are published.
 
 Acceptance (24.5):
 
-| Test | Result |
-| --- | --- |
-| generated files | regenerated without a diff in Steps 3 and 4 |
-| native, debug and release | pass: system compiler, xPack GCC and clang (20 tests each) |
-| QEMU Cortex-M0, M3, M7F, 2×M33 | pass, debug and release |
-| QEMU RISC-V 32 and 64 | pass, debug and release (17 tests each) |
-| QEMU AArch32/AArch64 Pi Zero 2 W, Pi 3 B, Pi 4 B | pass, with the intermittent failures below |
-| every board platform | builds |
-| a board run by hand | **not repeated** after the migration |
-| `check-groups` | 0 undefined names in every group; catches an undefined one |
-| `check-links` | passes in the active checkout; failed, as intended, while the links pointed into `~/TMP` and the old Desktop checkout |
-| `target-lists` equivalence | the command comparison above |
-| `which-tools` | QEMU and the cross compiler from the configuration's `xpacks/.bin` |
-| a fresh clone | the steps of `test-ci.yml`, except the cache deletion: all pass (12 configurations, debug and release) |
+| Test                                             | Result                                                                                                                |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| generated files                                  | regenerated without a diff in Steps 3 and 4                                                                           |
+| native, debug and release                        | pass: system compiler, xPack GCC and clang (20 tests each)                                                            |
+| QEMU Cortex-M0, M3, M7F, 2×M33                   | pass, debug and release                                                                                               |
+| QEMU RISC-V 32 and 64                            | pass, debug and release (17 tests each)                                                                               |
+| QEMU AArch32/AArch64 Pi Zero 2 W, Pi 3 B, Pi 4 B | pass, with the intermittent failures below                                                                            |
+| every board platform                             | builds                                                                                                                |
+| a board run by hand                              | **not repeated** after the migration                                                                                  |
+| `check-groups`                                   | 0 undefined names in every group; catches an undefined one                                                            |
+| `check-links`                                    | passes in the active checkout; failed, as intended, while the links pointed into `~/TMP` and the old Desktop checkout |
+| `target-lists` equivalence                       | the command comparison above                                                                                          |
+| `which-tools`                                    | QEMU and the cross compiler from the configuration's `xpacks/.bin`                                                    |
+| a fresh clone                                    | the steps of `test-ci.yml`, except the cache deletion: all pass (12 configurations, debug and release)                |
 
 Findings during the work:
 
 1. The suite's `scripts/get-libraries-paths.mjs` needs `glob` 14; with the
-   `glob` 7 of the former tests project the native RPATH was empty and the
-   xPack clang builds could not start a test. The tests project now has the
-   suite's npm dependencies.
+   `glob` 7 of the former tests project the native RPATH was empty and the xPack
+   clang builds could not start a test. The tests project now has the suite's
+   npm dependencies.
 2. The CMSIS RTOS validator fails now and then under QEMU on the Pi 3 B and the
    Pi 4 B (message and mail queue checks), and `smp-pipeline-test-qemu` on the
-   AArch32 Pi Zero 2 W hangs now and then (2 of 3 runs at 1000 s, then a pass
-   in 30 s). The images are the same as before the migration; the hang is
-   worth its own investigation.
+   AArch32 Pi Zero 2 W hangs now and then (2 of 3 runs at 1000 s, then a pass in
+   30 s). The images are the same as before the migration; the hang is worth its
+   own investigation.
 3. `raspberrypi-pico` links `@xpack-3rd-party/raspberrypi-pico-sdk`, which has
    no submodule and no development link on this machine; the configuration
    builds with the installed release.
@@ -4509,75 +4508,74 @@ the workflows can run), and Windows.
 
 The plan of Chapter 24 was carried out on 2026-12-02 (section 24.8); the
 emulated tests passed that day, and the boards were run by hand on 2026-12-03.
-This chapter records what came out of the work and what it taught, step by
-step, so that the next migration of this kind, and the publishing still ahead,
-start from it. The list of what remains is `TODO.md` in the SMP suite.
+This chapter records what came out of the work and what it taught, step by step,
+so that the next migration of this kind, and the publishing still ahead, start
+from it. The list of what remains is `TODO.md` in the SMP suite.
 
 ### 25.1 What the work produced
 
-- **The SMP suite**, `~/Work_SMP/micro-os-plus-iii-smp-suite`, branch
-  `master`: a new repository, not a fork of this one. Its first commit
-  (`5915497`) copies this suite's tracked files at `5001966` and adds 18
-  submodules:
+- **The SMP suite**, `~/Work_SMP/micro-os-plus-iii-smp-suite`, branch `master`:
+  a new repository, not a fork of this one. Its first commit (`5915497`) copies
+  this suite's tracked files at `5001966` and adds 18 submodules:
 
-  | Group | Submodules | Source | Branch |
-  | --- | --- | --- | --- |
-  | the kernel | `rtos/` | `~/Work_SMP/micro-os-plus-iii` (fork `dan-maio/micro-os-plus-iii`) | `smp-2026-11-27` |
-  | the ports | `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}` | the local clones of the `dan-maio` forks | `smp` |
-  | the device packages | `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}` | local repositories only | `smp` |
-  | third party | the six packages of this suite, and lwIP | GitHub | this suite's commits; lwIP at `STABLE-2_2_1_RELEASE` |
+  | Group               | Submodules                                                              | Source                                                             | Branch                                               |
+  | ------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
+  | the kernel          | `rtos/`                                                                 | `~/Work_SMP/micro-os-plus-iii` (fork `dan-maio/micro-os-plus-iii`) | `smp-2026-11-27`                                     |
+  | the ports           | `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}` | the local clones of the `dan-maio` forks                           | `smp`                                                |
+  | the device packages | `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}`               | local repositories only                                            | `smp`                                                |
+  | third party         | the six packages of this suite, and lwIP                                | GitHub                                                             | this suite's commits; lwIP at `STABLE-2_2_1_RELEASE` |
 
-- **The five device packages became repositories.** In `smp2` they were
-  plain folders (`common/`, `aarch32/`, `cortexm/`); `git subtree split`
-  extracted each with the commits that touched it, back to 2026-10-06. Each
-  repository was set to its split result (08:57), cloned by the suite (08:59),
-  and pulled back the suite's Step 4 commit (09:54). The suite's copy and the
-  standalone repository are at the same commit.
+- **The five device packages became repositories.** In `smp2` they were plain
+  folders (`common/`, `aarch32/`, `cortexm/`); `git subtree split` extracted
+  each with the commits that touched it, back to 2026-10-06. Each repository was
+  set to its split result (08:57), cloned by the suite (08:59), and pulled back
+  the suite's Step 4 commit (09:54). The suite's copy and the standalone
+  repository are at the same commit.
 - **The kernel, the ports and the devices** have their `CMakeLists.txt` and
   `meson.build` generated from `xcdl-package.jsonc`; the tests project has the
   suite's names, groups, common files, links and workflows (Steps 3 to 10).
 - **Everything is local.** The kernel is ahead of `origin`, the ports' and
-  devices' commits are not pushed, the device packages and the SMP suite have
-  no GitHub repository, and the submodule URLs are local paths. The workflows
+  devices' commits are not pushed, the device packages and the SMP suite have no
+  GitHub repository, and the submodule URLs are local paths. The workflows
   cannot run until that changes.
 
 ### 25.2 Test results
 
 **Emulated and built, 2026-12-02** (the acceptance of 24.5, in 24.8): native
-debug and release with three compilers, QEMU Cortex-M0, M3, M7F, 2×M33,
-RISC-V 32 and 64, and the QEMU Pi platforms pass; every board platform
-builds; a fresh clone runs the CI steps (12 configurations, debug and release).
+debug and release with three compilers, QEMU Cortex-M0, M3, M7F, 2×M33, RISC-V
+32 and 64, and the QEMU Pi platforms pass; every board platform builds; a fresh
+clone runs the CI steps (12 configurations, debug and release).
 
 **The boards by hand, 2026-12-03**, debug builds, every hardware test of each
 board, the PC's side beside them:
 
-| Board | Tests passed | PC side |
-| --- | --- | --- |
-| `aarch64-rpi4b` | 21 | Ethernet TCP echo (CRC-32 equal), USB 16 MiB round trip |
-| `cortexm-pico2` | 21 | USB CDC and HID (`usb-host.py`, started by hand) |
-| `riscv-pico2` | 21 | USB CDC and HID (started by CTest) |
-| `aarch32-rpi-zero-2w` | 18 | Wi-Fi TCP echo, USB 1 MiB (`send_file.py`) |
-| `aarch64-rpi-zero-2w` | 18 | the same |
-| `aarch32-luckfox-lyra` | 21, over several runs | USB echo 1 MiB (`smp_test6`), USB to the SD card (`smp_test7`) |
-| `riscv-visionfive2-lite` | 26 | Ethernet and Wi-Fi RAM disk 2 MiB (SHA-256 equal), USB CDC 1 MiB, also through the eMMC |
-| `riscv-mangopi-mq-pro` | 18 | Wi-Fi RAM disk 2 MiB |
-| `riscv-milkv-duo` | 20 | USB CDC and HID |
-| `riscv-ch32v307-evt` | 9 | USB HS stream 1 MiB (1.7 MB/s each way) |
+| Board                    | Tests passed          | PC side                                                                                 |
+| ------------------------ | --------------------- | --------------------------------------------------------------------------------------- |
+| `aarch64-rpi4b`          | 21                    | Ethernet TCP echo (CRC-32 equal), USB 16 MiB round trip                                 |
+| `cortexm-pico2`          | 21                    | USB CDC and HID (`usb-host.py`, started by hand)                                        |
+| `riscv-pico2`            | 21                    | USB CDC and HID (started by CTest)                                                      |
+| `aarch32-rpi-zero-2w`    | 18                    | Wi-Fi TCP echo, USB 1 MiB (`send_file.py`)                                              |
+| `aarch64-rpi-zero-2w`    | 18                    | the same                                                                                |
+| `aarch32-luckfox-lyra`   | 21, over several runs | USB echo 1 MiB (`smp_test6`), USB to the SD card (`smp_test7`)                          |
+| `riscv-visionfive2-lite` | 26                    | Ethernet and Wi-Fi RAM disk 2 MiB (SHA-256 equal), USB CDC 1 MiB, also through the eMMC |
+| `riscv-mangopi-mq-pro`   | 18                    | Wi-Fi RAM disk 2 MiB                                                                    |
+| `riscv-milkv-duo`        | 20                    | USB CDC and HID                                                                         |
+| `riscv-ch32v307-evt`     | 9                     | USB HS stream 1 MiB (1.7 MB/s each way)                                                 |
 
-That is 193 hardware tests on 10 board configurations and four architectures,
-on 4, 3, 2 and 1 cores. Not run yet: the release builds, the Pi 3 B, and the
+That is 193 hardware tests on 10 board configurations and four architectures, on
+4, 3, 2 and 1 cores. Not run yet: the release builds, the Pi 3 B, and the
 remaining Cortex-M and Pico boards.
 
 **Problems found, and where they stand:**
 
-| Problem | Cause | Status |
-| --- | --- | --- |
-| `smp-pipeline-test-qemu` on the AArch32 Zero 2 W stalls about 1 run in 30 | QEMU: its main loop misses a wake-up while every vCPU waits in `WFI`; present in every QEMU tried, up to master 11.1.92; hidden by slirp's default network | `TODO.md` item 5; not reported upstream yet |
-| the CMSIS RTOS validator fails now and then under QEMU (Pi 3 B, Pi 4 B) | probably QEMU timing | a rerun passes; not investigated |
-| on the Lyra, in one full run, the 7 tests after `smp_test5` could not be loaded | not found: the board's debug state after `smp_test5` | each passes alone, and in the same order on a rerun |
-| `smp_test7` on the Lyra never completes a file that is a multiple of 512 bytes | its gadget queues a 64 KiB read and waits for a short packet | a test bug, open |
-| on the VisionFive 2 Lite's Wi-Fi the PC's first connection fails ("No route to host") | the first ARP exchange after the join is lost, in every run | the PC's client retries (`wifi_fs.py`, kernel `c39aa09b`); the cause is open |
-| the VisionFive 2 Lite's Ethernet links at 100 Mb/s | known: the link falls back to 100 Mb/s on the cable and switch port in use; the kernel's `c8636f93` (2026-11-29) made the GMAC work at 10/100 Mb/s for it | the 1000 Mb/s path not re-run since that change; needs a link that negotiates gigabit |
+| Problem                                                                               | Cause                                                                                                                                                      | Status                                                                                |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `smp-pipeline-test-qemu` on the AArch32 Zero 2 W stalls about 1 run in 30             | QEMU: its main loop misses a wake-up while every vCPU waits in `WFI`; present in every QEMU tried, up to master 11.1.92; hidden by slirp's default network | `TODO.md` item 5; not reported upstream yet                                           |
+| the CMSIS RTOS validator fails now and then under QEMU (Pi 3 B, Pi 4 B)               | probably QEMU timing                                                                                                                                       | a rerun passes; not investigated                                                      |
+| on the Lyra, in one full run, the 7 tests after `smp_test5` could not be loaded       | not found: the board's debug state after `smp_test5`                                                                                                       | each passes alone, and in the same order on a rerun                                   |
+| `smp_test7` on the Lyra never completes a file that is a multiple of 512 bytes        | its gadget queues a 64 KiB read and waits for a short packet                                                                                               | a test bug, open                                                                      |
+| on the VisionFive 2 Lite's Wi-Fi the PC's first connection fails ("No route to host") | the first ARP exchange after the join is lost, in every run                                                                                                | the PC's client retries (`wifi_fs.py`, kernel `c39aa09b`); the cause is open          |
+| the VisionFive 2 Lite's Ethernet links at 100 Mb/s                                    | known: the link falls back to 100 Mb/s on the cable and switch port in use; the kernel's `c8636f93` (2026-11-29) made the GMAC work at 10/100 Mb/s for it  | the 1000 Mb/s path not re-run since that change; needs a link that negotiates gigabit |
 
 ### 25.3 Lessons from the migration steps
 
@@ -4591,100 +4589,100 @@ remaining Cortex-M and Pico boards.
    configurations, before and after (`compile_commands.json`, `build.ninja`,
    `ctest -N -V`). Identical commands are a stronger statement than "the tests
    still pass".
-3. **Put local additions where the generator does not write.** The plan put
-   the SMP code in a new `rtos/tests/smp/` folder; the generator turned out
-   not to own the names `tests/cmake/uos-*.cmake` and the platforms' own
-   files, so they went there instead. Check which names a generator owns
-   before choosing a layout.
+3. **Put local additions where the generator does not write.** The plan put the
+   SMP code in a new `rtos/tests/smp/` folder; the generator turned out not to
+   own the names `tests/cmake/uos-*.cmake` and the platforms' own files, so they
+   went there instead. Check which names a generator owns before choosing a
+   layout.
 4. **A dependency's major version can silently change the build.** With the
    former tests project's `glob` 7, the suite's `get-libraries-paths.mjs`
    produced an empty RPATH and the xPack clang builds could not start a test.
    Take the reference project's npm dependencies with its scripts.
 5. **Links are machine-wide state.** `xpm link` registers one checkout per
-   package for the whole machine. `check-links` caught links still pointing
-   into `~/TMP` and into an old Desktop checkout: without it, one suite would
-   have built and tested the other's sources. Keep one active suite, and run
+   package for the whole machine. `check-links` caught links still pointing into
+   `~/TMP` and into an old Desktop checkout: without it, one suite would have
+   built and tested the other's sources. Keep one active suite, and run
    `xpm run xpm-link-submodules` again when switching.
-6. **Generate the lists, then check them.** The test groups generated from
-   the configuration lists, with `check-groups`, found a group named in
-   `CLAUDE.md` that never existed.
+6. **Generate the lists, then check them.** The test groups generated from the
+   configuration lists, with `check-groups`, found a group named in `CLAUDE.md`
+   that never existed.
 7. **Local submodule URLs work, at a price.** Git needs
    `-c protocol.file.allow=always`; a fresh clone works only on this machine;
    and each device package exists twice (the standalone repository and the
    suite's copy), which must be kept in step by hand. Publishing removes all
    three.
-8. **`git subtree split` keeps the history.** The device packages came out
-   of `smp2` with their original commits and dates, so nothing was lost by
-   turning folders into repositories.
+8. **`git subtree split` keeps the history.** The device packages came out of
+   `smp2` with their original commits and dates, so nothing was lost by turning
+   folders into repositories.
 
 ### 25.4 Lessons from the tests
 
 **Emulation**
 
 9. **An intermittent failure needs statistics, and a comparison.** The QEMU
-   stall happens about once in 30 runs: `ctest --repeat until-fail:30`, run
-   many times, was the only reliable measure, and running the `smp2` image of
+   stall happens about once in 30 runs: `ctest --repeat until-fail:30`, run many
+   times, was the only reliable measure, and running the `smp2` image of
    2026-11-24 under the same QEMU proved the migration was not the cause.
 10. **Compare QEMU builds feature for feature.** A locally built QEMU master
-    passed 160 of 160 runs and looked like a fix; it had slirp, which the
-    xPack builds do not, and its default network kept the main loop awake.
-    With `-nic none`, or built without slirp, it stalled too. The first
-    conclusion, "fixed upstream", was wrong, and so was the bisect built on
-    it.
+    passed 160 of 160 runs and looked like a fix; it had slirp, which the xPack
+    builds do not, and its default network kept the main loop awake. With
+    `-nic none`, or built without slirp, it stalled too. The first conclusion,
+    "fixed upstream", was wrong, and so was the bisect built on it.
 
 **Hardware: the harness**
 
-11. **A reset step must prove the reset happened.** The reset fixture passed
-    as soon as OpenOCD found the JTAG chain. With a probe whose USB link lost
+11. **A reset step must prove the reset happened.** The reset fixture passed as
+    soon as OpenOCD found the JTAG chain. With a probe whose USB link lost
     commands, the watchdog write was never done, the next test was loaded over
-    the running one, and it failed with a data abort that looked like a
-    kernel bug. The fixture now fails, after three tries, when OpenOCD reports
-    what only a failed session prints (kernel `202d7fd5`).
+    the running one, and it failed with a data abort that looked like a kernel
+    bug. The fixture now fails, after three tries, when OpenOCD reports what
+    only a failed session prints (kernel `202d7fd5`).
 12. **Validate a stricter check against every board's good logs.** The first
     version of that check rejected `Could not read DSCR register`, which every
     good Lyra reset prints: all its tests became "Not Run". It was checked
     against 58 good Pi logs only; the Lyra's log was the missing case (kernel
     `2629b3c0`).
-13. **Check the probe before a long run.** A few `init; shutdown` sessions
-    show a bad USB link at once. On the Zero 2 W the link failed in bursts
-    after the probe was moved to another hub, and only moving it back helped.
+13. **Check the probe before a long run.** A few `init; shutdown` sessions show
+    a bad USB link at once. On the Zero 2 W the link failed in bursts after the
+    probe was moved to another hub, and only moving it back helped.
 14. **Register the PC's side in CTest.** Where `HOST_COMMAND` is registered
     (VisionFive 2 Lite, MangoPi, Duo, CH32V307, the RISC-V Pico 2) the whole
     board ran in one pass. Where the PC's side was started by hand (the Lyra's
-    USB tests, the Cortex-M Pico 2) it was started against the wrong test,
-    with the wrong file, or too late.
+    USB tests, the Cortex-M Pico 2) it was started against the wrong test, with
+    the wrong file, or too late.
 15. **A network client should retry its first connection.** On a weak or
-    just-joined Wi-Fi link the first ARP exchange may be lost; one retry
-    turns a false failure into a pass.
+    just-joined Wi-Fi link the first ARP exchange may be lost; one retry turns a
+    false failure into a pass.
 
 **Hardware: what is not in Git**
 
-16. **Write down every prerequisite outside the repositories.** The runs
-    needed things no repository holds:
-    - the Wi-Fi firmware of the VisionFive 2 Lite (AIC8800) and of the
-      MangoPi (RTL8723D), without which the Wi-Fi tests are silently not built;
+16. **Write down every prerequisite outside the repositories.** The runs needed
+    things no repository holds:
+    - the Wi-Fi firmware of the VisionFive 2 Lite (AIC8800) and of the MangoPi
+      (RTL8723D), without which the Wi-Fi tests are silently not built;
     - the WCH OpenOCD (CH32V307) and the Raspberry Pi OpenOCD (the RP2350's
       RISC-V cores), not the xPack one;
     - the probe choice (`PROBE=cmsis-dap` on the Zero 2 W,
       `UOS_VF2_PROBE=picoprobe` on the VisionFive 2 Lite);
     - the Wi-Fi network, set at configure time;
-    - the wiring: the CH32V307's USB HS port P6, the MangoPi without its
-      microSD card, the Duo booted from its SD card.
+    - the wiring: the CH32V307's USB HS port P6, the MangoPi without its microSD
+      card, the Duo booted from its SD card.
 
     They are listed per board in `TODO.md` item 1.
+
 17. **Small tool details cost hours.** `python3 -I` drops the script's own
-    folder from `sys.path`, so a host script importing its sibling failed;
-    and the system CMake reconfiguring an xPack build folder fails on
-    `FindPython` (use `xpm run build`, or the cache's `CMAKE_COMMAND`).
-18. **USB transfer sizes matter.** A device that queues a long read
-    completes it only when it is full or a short packet arrives; a file
-    that is an exact multiple of the packet size needs a zero-length packet,
-    or the transfer never ends.
+    folder from `sys.path`, so a host script importing its sibling failed; and
+    the system CMake reconfiguring an xPack build folder fails on `FindPython`
+    (use `xpm run build`, or the cache's `CMAKE_COMMAND`).
+18. **USB transfer sizes matter.** A device that queues a long read completes it
+    only when it is full or a short packet arrives; a file that is an exact
+    multiple of the packet size needs a zero-length packet, or the transfer
+    never ends.
 
 ### 25.5 What remains
 
 In the order of `TODO.md`: the release builds and the remaining boards;
 publishing (the repositories, then GitHub URLs in `.gitmodules`, then the
-workflows can run); the `xcdl-test.jsonc` of the test applications; Windows;
-the QEMU stall (a report upstream to be decided); and the removal of the
-former names after one release.
+workflows can run); the `xcdl-test.jsonc` of the test applications; Windows; the
+QEMU stall (a report upstream to be decided); and the removal of the former
+names after one release.

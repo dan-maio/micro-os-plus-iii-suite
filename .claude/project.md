@@ -39,21 +39,26 @@ project; this suite is IIIe only.
 | `targets/architectures/riscv` | `micro-os-plus-iii-riscv` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
 | `targets/devices/qemu-cortexm` | `micro-os-plus-iii-devices-qemu-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm` | `micro-os-plus::iii-device-qemu-cortexm` | the Cortex-M devices emulated by QEMU (startup code, linker scripts); not yet used by the tests, which have their own copy in `rtos/tests/device-qemu-cortexm` |
 | `targets/devices/stm32f411ret6-cubemx` | `device-stm32f411ret6-cubemx-xpack` | `@micro-os-plus/device-stm32f411ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F411RET6 device (STM32CubeMX code and SVD file); not yet used by the tests |
+| `targets/devices/bcm283x`, `rk3506`, `rp2xxx`, `stm32f4`, `storage` | `dan-maio/micro-os-plus-iii-devices-<name>` (branch `smp`) | `@micro-os-plus/micro-os-plus-iii-devices-<name>` | - | the SMP device packages (Broadcom, Rockchip, Raspberry Pi RP2xxx, STM32F4, storage); used by the SMP tests |
 | `tests/sources` | `micro-os-plus-iii-tests` | `@micro-os-plus/micro-os-plus-iii--tests` | - | the test sources of the RTOS and of the ports |
 | `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
 | `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
 | `3rd-party/chan/chan-fatfs` | `chan-fatfs-xpack` | `@xpack-3rd-party/chan-fatfs` | `xpacks::chan-fatfs` | third party; used by the tests |
 | `3rd-party/libucontext/libucontext` | `libucontext-xpack` | `@xpack-3rd-party/libucontext` | `xpack-3rd-party::libucontext` | third party; used by the POSIX port |
 | `3rd-party/segger/segger-rtt` | `segger-rtt-xpack` | `@xpack-segger/rtt` | `segger::rtt` | third party; used by the tests |
+| `3rd-party/lwip/lwip` | `lwip-tcpip/lwip` | - | - | third party; lwIP at `STABLE-2_2_1_RELEASE`, used by the SMP network tests |
+| `helpers/top`, `helpers/tests` | `xpack/npm-packages-helper`, `micro-os-plus/build-helper-xpack` | - | - | upstream's maintenance helpers |
 | `3rd-party/segger/segger-system-view` | `segger-system-view-xpack` | `@xpack-segger/system-view` | `segger::system-view` | third party; used by the tests |
 
-The first nine rows are the µOS++ components, which are released by
-µOS++; the `3rd-party` rows are separate xPacks of third-party
+The rows before the `3rd-party` ones are the µOS++ components, which are
+released by µOS++ (in the SMP fork, the kernel, the ports and the SMP device
+packages come from `dan-maio`, on their SMP branches); the `3rd-party` rows are separate xPacks of third-party
 projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
 RTOS and of the ports for the exact usage.
 
-The `targets/devices` folder holds two submodules, and the
+The `targets/devices` folder holds seven submodules (upstream's two and the
+five SMP ones), and the
 `targets/platforms` folder is not yet populated, and is not a submodule
 (see "Layout of `targets/`").
 
