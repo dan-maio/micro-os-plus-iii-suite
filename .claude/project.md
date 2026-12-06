@@ -31,15 +31,15 @@ project; this suite is IIIe only.
 
 | Folder | Repository | npm package | CMake target | Status |
 | --- | --- | --- | --- | --- |
-| `rtos` | `micro-os-plus-iii` | `@micro-os-plus/micro-os-plus-iii` | `micro-os-plus::iii` | the portable RTOS; functional |
-| `targets/architectures/cortexm` | `micro-os-plus-iii-cortexm` | `@micro-os-plus/micro-os-plus-iii-cortexm` | `micro-os-plus::iii-cortexm` | Arm Cortex-M port; functional |
-| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-posix-arch` | `@micro-os-plus/micro-os-plus-iii-posix-arch` | `micro-os-plus::iii-posix-arch` | synthetic POSIX port (macOS and GNU/Linux); functional |
-| `targets/architectures/aarch32` | `micro-os-plus-iii-aarch32` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
-| `targets/architectures/aarch64` | `micro-os-plus-iii-aarch64` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
-| `targets/architectures/riscv` | `micro-os-plus-iii-riscv` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
+| `rtos` | `micro-os-plus-iii-rtos-xpack` | `@micro-os-plus/micro-os-plus-iii` | `micro-os-plus::iii` | the portable RTOS; functional |
+| `targets/architectures/cortexm` | `micro-os-plus-iii-architecture-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-cortexm` | `micro-os-plus::iii-cortexm` | Arm Cortex-M port; functional |
+| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-architecture-synthetic-posix-xpack` | `@micro-os-plus/micro-os-plus-iii-posix-arch` | `micro-os-plus::iii-posix-arch` | synthetic POSIX port (macOS and GNU/Linux); functional |
+| `targets/architectures/aarch32` | `micro-os-plus-iii-architecture-aarch32-xpack` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
+| `targets/architectures/aarch64` | `micro-os-plus-iii-architecture-aarch64-xpack` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
+| `targets/architectures/riscv` | `micro-os-plus-iii-architecture-riscv-xpack` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
 | `targets/devices/qemu-cortexm` | `micro-os-plus-iii-devices-qemu-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm` | `micro-os-plus::iii-device-qemu-cortexm` | the Cortex-M devices emulated by QEMU (startup code, linker scripts); not yet used by the tests, which have their own copy in `rtos/tests/device-qemu-cortexm` |
 | `targets/devices/stm32f411ret6-cubemx` | `device-stm32f411ret6-cubemx-xpack` | `@micro-os-plus/device-stm32f411ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F411RET6 device (STM32CubeMX code and SVD file); not yet used by the tests |
-| `tests/sources` | `micro-os-plus-iii-tests` | `@micro-os-plus/micro-os-plus-iii--tests` | - | the test sources of the RTOS and of the ports |
+| `tests/sources` | `micro-os-plus-iii-tests-xpack` | `@micro-os-plus/micro-os-plus-iii-tests` | - | the test sources of the RTOS and of the ports |
 | `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
 | `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
 | `3rd-party/chan/chan-fatfs` | `chan-fatfs-xpack` | `@xpack-3rd-party/chan-fatfs` | `xpacks::chan-fatfs` | third party; used by the tests |
@@ -58,10 +58,12 @@ The `targets/devices` folder holds two submodules, and the
 (see "Layout of `targets/`").
 
 The folder names of the submodules differ from the names of the
-repositories; in the other files of the project the repositories are
-named with the `-iii-` form (for example `micro-os-plus-iii-cortexm`;
-the device repository keeps the `-xpack` suffix of its name), and in
-this suite the paths are used.
+repositories, which have the `micro-os-plus-iii-` prefix and the `-xpack`
+suffix (for example `micro-os-plus-iii-architecture-cortexm-xpack`);
+the STM32 device repositories (`device-stm32*-cubemx-xpack`) and the
+helper `build-helper-xpack` are not renamed. The npm package names in the
+table are those declared by the `package.json` files of the submodules,
+and differ from the repository names. In this suite the paths are used.
 
 ## Repository layout
 
@@ -116,6 +118,14 @@ build for it. A definition that an application can also use goes in
   working in a submodule, read its `CLAUDE.md` (the rules of the suite
   do not replace them). A file under `rtos/` is governed by
   `rtos/CLAUDE.md`, not by this one.
+- For each task in a submodule (a commit, an issue, a review, a new
+  script, and so on), look for the skill of that task in the submodule
+  (`<submodule>/.claude/skills/` or `<submodule>/.github/skills/`, and
+  the `project.md` files beside them), read it, and follow it; the
+  skills of the suite apply only where the submodule has none, and
+  only for the rules that do not depend on the project. Say which
+  skill was used. Some submodules (for example `helpers/top`) have no
+  `CLAUDE.md` and no skills.
 - The suite records only the **commit** of each submodule. After the
   submodules are committed, the updated pointers are committed in the
   suite, separately (a commit that only moves pointers, with a subject

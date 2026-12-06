@@ -38,6 +38,18 @@
 	path = targets/devices/stm32f411ret6-cubemx
 	url = https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack.git
 	branch = xpack-development
+[submodule "targets/devices/stm32h533ret6-cubemx"]
+	path = targets/devices/stm32h533ret6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack.git
+	branch = xpack-development
+[submodule "targets/devices/stm32f767zit6-cubemx"]
+	path = targets/devices/stm32f767zit6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack.git
+	branch = xpack-development
+[submodule "targets/devices/stm32h745zit6-cubemx"]
+	path = targets/devices/stm32h745zit6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack.git
+	branch = xpack-development
 [submodule "3rd-party/chan/chan-fatfs"]
 	path = 3rd-party/chan/chan-fatfs
 	url = https://github.com/xpack-3rd-party/chan-fatfs-xpack.git
@@ -66,15 +78,3 @@
 	path = tests/sources
 	url = https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git
 	branch = xpack-development
-[submodule "targets/devices/stm32h533ret6-cubemx"]
-	path = targets/devices/stm32h533ret6-cubemx
-	url = https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack.git
-	branch = xpack
-[submodule "targets/devices/stm32f767zit6-cubemx"]
-	path = targets/devices/stm32f767zit6-cubemx
-	url = https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack.git
-	branch = xpack
-[submodule "targets/devices/stm32h745zit6-cubemx"]
-	path = targets/devices/stm32h745zit6-cubemx
-	url = https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack.git
-	branch = xpack
