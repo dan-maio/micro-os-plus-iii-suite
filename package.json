@@ -66,29 +66,15 @@
     },
     "actions": {
       "xpm-install": "xpm install",
-      "xpm-link-submodules": [
-        "xpm link -C rtos",
-        "xpm link -C targets/architectures/cortexm",
-        "xpm link -C targets/architectures/synthetic-posix",
-        "xpm link -C targets/architectures/aarch32",
-        "xpm link -C targets/architectures/aarch64",
-        "xpm link -C targets/architectures/riscv",
-        "xpm link -C targets/devices/qemu-cortexm",
-        "xpm link -C targets/devices/stm32f411ret6-cubemx",
-        "xpm link -C tests/sources",
-        "xpm link -C 3rd-party/arm/arm-cmsis-core",
-        "xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator",
-        "xpm link -C 3rd-party/chan/chan-fatfs",
-        "xpm link -C 3rd-party/libucontext/libucontext",
-        "xpm link -C 3rd-party/segger/segger-rtt",
-        "xpm link -C 3rd-party/segger/segger-system-view"
-      ],
+      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs xpm link",
+      "git-status-submodules": "node maintenance/scripts/foreach-submodule.mjs git status --short --branch",
       "git-submodule-readd": [
         "git rm -f rtos && rm -rf .git/modules/rtos && git submodule add -b <branch> <url> rtos",
         "git rm -f targets/architectures/cortexm && rm -rf .git/modules/targets/architectures/cortexm && git submodule add -b <branch> <url> targets/architectures/cortexm",
         "echo 'Add more git submodule readd commands as needed'"
       ],
       "xpm-link": "xpm link",
+      "foreach-submodule": "node maintenance/scripts/foreach-submodule.mjs",
       "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
       "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
       "jsonc-format": "node maintenance/scripts/jsonc-format.mjs --skip",
