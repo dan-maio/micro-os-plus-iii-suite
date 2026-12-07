@@ -69,6 +69,15 @@ a separate project. All submodules track the `xpack-development` branch.
     - `stm32f411ret6-cubemx` - the STM32F411RET6 device, with the
       STM32CubeMX code and the SVD file
       ([device-stm32f411ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack))
+    - `stm32f767zit6-cubemx` - the STM32F767ZIT6 device, with the
+      STM32CubeMX code and the SVD file
+      ([device-stm32f767zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack))
+    - `stm32h533ret6-cubemx` - the STM32H533RET6 device, with the
+      STM32CubeMX code and the SVD file
+      ([device-stm32h533ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack))
+    - `stm32h745zit6-cubemx` - the dual-core STM32H745ZIT6 device, with
+      the STM32CubeMX code and the SVD file
+      ([device-stm32h745zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack))
 - `tests/` - the tests of the µOS++ IIIe framework:
   - `sources` - the test sources
     ([micro-os-plus-iii-tests-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack))
@@ -117,6 +126,9 @@ xpm link -C targets/architectures/aarch64
 xpm link -C targets/architectures/riscv
 xpm link -C targets/devices/qemu-cortexm
 xpm link -C targets/devices/stm32f411ret6-cubemx
+xpm link -C targets/devices/stm32f767zit6-cubemx
+xpm link -C targets/devices/stm32h533ret6-cubemx
+xpm link -C targets/devices/stm32h745zit6-cubemx
 xpm link -C tests/sources
 xpm link -C 3rd-party/arm/arm-cmsis-core
 xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
