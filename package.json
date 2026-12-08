@@ -61,6 +61,7 @@
     "format-md": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --write \"*.md\"",
     "foreach-submodule": "node maintenance/scripts/foreach-submodule.mjs",
     "git-status-submodules": "node maintenance/scripts/foreach-submodule.mjs git status --short --branch",
+    "git-push-submodules": "node maintenance/scripts/foreach-submodule.mjs git push",
     "npm-run-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-install -- npm run npm-install",
     "npm-run-link-helper-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-link-helper -- npm run npm-link-helper",
     "npm-run-generate-top-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=generate-top-commons -- npm run generate-top-commons",
