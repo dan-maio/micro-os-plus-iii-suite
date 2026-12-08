@@ -93,7 +93,7 @@ the environments that µOS++ runs on, in three levels:
 | Folder | Holds | Relationship |
 | --- | --- | --- |
 | `architectures/` | the CPU and ISA support (Cortex-M, AArch32, AArch64, RISC-V, synthetic POSIX) | - |
-| `devices/` | the MCU and SoC definitions (STM32F411, Pico 2) | N devices to 1 architecture |
+| `devices/` | the MCU and SoC definitions (the Cortex-M devices emulated by QEMU, and the STM32F411RET6, STM32F767ZIT6, STM32H533RET6, and STM32H745ZIT6) | N devices to 1 architecture |
 | `platforms/` | the environments where a device runs: a board, an emulator, or a synthetic host | N platforms to 1 device |
 
 A build has exactly one platform, which is the only mandatory generic
@@ -104,6 +104,12 @@ specific names (for example `micro-os-plus::device-stm32f411re` and
 generic `micro-os-plus::architecture` is optional, and is defined by an
 architecture package only when portable code needs it. The RTOS must not
 depend on the generic names.
+
+At present, the STM32 device libraries, such as
+`micro-os-plus::device-stm32f411re`, are defined by the test platforms
+(in `micro-test-plus-xpack`, `tests/platforms/`), which link the
+`micro-os-plus::stm32cubemx-*` libraries of the device packages; the
+STM32 packages of `targets/devices` do not define them.
 
 The synthetic POSIX host has no device: its platform links the
 architecture directly.
