@@ -32,7 +32,7 @@
   "dependencies": {},
   "devDependencies": {
     "del-cli": "^8.0.1",
-    "glob": "^14.0.4",
+    "glob": "^15.0.0",
     "json": "^11.0.0",
     "json5": "^2.2.3",
     "jsonc-parser": "^3.3.1",
@@ -45,9 +45,13 @@
     "npm-link-helper": "npm link @xpack/npm-packages-helper",
     "npm-outdated": "npm outdated",
     "npm-ci": "npm ci",
-    "npm-pack": "npm pack",
+    "npm-pack": "npm pack --dry-run",
     "npm-link": "npm link",
     "git-log": "git log --pretty='%cd * %h %s' --date=short",
+    "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
+    "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
+    "jsonc-format": "node maintenance/scripts/jsonc-format.mjs --skip",
+    "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip",
     "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG.md",
     "git-submodule-update": "git submodule update --init --recursive",
     "git-submodule-urls": "git submodule foreach 'git remote get-url origin'",
@@ -55,6 +59,11 @@
     "update-submodules": "node maintenance/scripts/update-submodules.mjs",
     "format-md-check": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --check \"*.md\"",
     "format-md": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --write \"*.md\"",
+    "foreach-submodule": "node maintenance/scripts/foreach-submodule.mjs",
+    "git-status-submodules": "node maintenance/scripts/foreach-submodule.mjs git status --short --branch",
+    "npm-run-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-install -- npm run npm-install",
+    "npm-run-link-helper-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-link-helper -- npm run npm-link-helper",
+    "npm-run-generate-top-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=generate-top-commons -- npm run generate-top-commons",
     "deep-clean": "del-cli node_modules package-lock.json *.tgz",
     "postversion": "git push origin --all && git push origin --tags"
   },
@@ -65,19 +74,14 @@
     },
     "actions": {
       "xpm-install": "xpm install",
-      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs xpm link",
-      "git-status-submodules": "node maintenance/scripts/foreach-submodule.mjs git status --short --branch",
+      "xpm-link": "xpm link",
       "git-submodule-readd": [
         "git rm -f rtos && rm -rf .git/modules/rtos && git submodule add -b <branch> <url> rtos",
         "git rm -f targets/architectures/cortexm && rm -rf .git/modules/targets/architectures/cortexm && git submodule add -b <branch> <url> targets/architectures/cortexm",
         "echo 'Add more git submodule readd commands as needed'"
       ],
-      "xpm-link": "xpm link",
-      "foreach-submodule": "node maintenance/scripts/foreach-submodule.mjs",
-      "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
-      "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
-      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs --skip",
-      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip"
+      "xpm-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-property=xpack -- xpm install",
+      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-property=xpack -- xpm link"
     }
   },
   "engines": {
