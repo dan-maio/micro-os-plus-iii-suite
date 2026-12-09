@@ -1,3 +1,55 @@
+[submodule "helpers/top"]
+	path = helpers/top
+	url = https://github.com/xpack/npm-packages-helper.git
+	branch = master
+[submodule "helpers/tests"]
+	path = helpers/tests
+	url = https://github.com/micro-os-plus/build-helper-xpack.git
+	branch = master
+[submodule "rtos"]
+	path = rtos
+	url = https://github.com/dan-maio/micro-os-plus-iii.git
+	branch = smp-2026-11-27
+[submodule "targets/architectures/synthetic-posix"]
+	path = targets/architectures/synthetic-posix
+	url = https://github.com/dan-maio/micro-os-plus-iii-posix-arch.git
+	branch = smp
+[submodule "targets/architectures/cortexm"]
+	path = targets/architectures/cortexm
+	url = https://github.com/dan-maio/micro-os-plus-iii-cortexm.git
+	branch = smp
+[submodule "targets/architectures/aarch32"]
+	path = targets/architectures/aarch32
+	url = https://github.com/dan-maio/micro-os-plus-iii-aarch32.git
+	branch = smp
+[submodule "targets/architectures/aarch64"]
+	path = targets/architectures/aarch64
+	url = https://github.com/dan-maio/micro-os-plus-iii-aarch64.git
+	branch = smp
+[submodule "targets/architectures/riscv"]
+	path = targets/architectures/riscv
+	url = https://github.com/dan-maio/micro-os-plus-iii-riscv.git
+	branch = smp
+[submodule "targets/devices/qemu-cortexm"]
+	path = targets/devices/qemu-cortexm
+	url = https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack.git
+	branch = xpack-development
+[submodule "targets/devices/stm32f411ret6-cubemx"]
+	path = targets/devices/stm32f411ret6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack.git
+	branch = xpack-development
+[submodule "targets/devices/stm32h533ret6-cubemx"]
+	path = targets/devices/stm32h533ret6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack.git
+	branch = xpack-development
+[submodule "targets/devices/stm32f767zit6-cubemx"]
+	path = targets/devices/stm32f767zit6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack.git
+	branch = xpack-development
+[submodule "targets/devices/stm32h745zit6-cubemx"]
+	path = targets/devices/stm32h745zit6-cubemx
+	url = https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack.git
+	branch = xpack-development
 [submodule "3rd-party/chan/chan-fatfs"]
 	path = 3rd-party/chan/chan-fatfs
 	url = https://github.com/xpack-3rd-party/chan-fatfs-xpack.git
@@ -22,30 +74,10 @@
 	path = 3rd-party/arm/arm-cmsis-core
 	url = https://github.com/xpack-3rd-party/arm-cmsis-core-xpack.git
 	branch = xpack-development
-[submodule "rtos"]
-	path = rtos
-	url = https://github.com/dan-maio/micro-os-plus-iii.git
-	branch = smp-2026-11-27
-[submodule "targets/architectures/cortexm"]
-	path = targets/architectures/cortexm
-	url = https://github.com/dan-maio/micro-os-plus-iii-cortexm.git
-	branch = smp
-[submodule "targets/architectures/synthetic-posix"]
-	path = targets/architectures/synthetic-posix
-	url = https://github.com/dan-maio/micro-os-plus-iii-posix-arch.git
-	branch = smp
-[submodule "targets/architectures/aarch32"]
-	path = targets/architectures/aarch32
-	url = https://github.com/dan-maio/micro-os-plus-iii-aarch32.git
-	branch = smp
-[submodule "targets/architectures/aarch64"]
-	path = targets/architectures/aarch64
-	url = https://github.com/dan-maio/micro-os-plus-iii-aarch64.git
-	branch = smp
-[submodule "targets/architectures/riscv"]
-	path = targets/architectures/riscv
-	url = https://github.com/dan-maio/micro-os-plus-iii-riscv.git
-	branch = smp
+[submodule "tests/sources"]
+	path = tests/sources
+	url = https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git
+	branch = xpack-development
 [submodule "targets/devices/bcm283x"]
 	path = targets/devices/bcm283x
 	url = https://github.com/dan-maio/micro-os-plus-iii-devices-bcm283x.git
@@ -69,23 +101,3 @@
 [submodule "3rd-party/lwip/lwip"]
 	path = 3rd-party/lwip/lwip
 	url = https://github.com/lwip-tcpip/lwip.git
-[submodule "tests/sources"]
-	path = tests/sources
-	url = https://github.com/micro-os-plus/micro-os-plus-iii-tests.git
-	branch = xpack-development
-[submodule "targets/devices/qemu-cortexm"]
-	path = targets/devices/qemu-cortexm
-	url = https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack.git
-	branch = xpack-development
-[submodule "targets/devices/stm32f411ret6-cubemx"]
-	path = targets/devices/stm32f411ret6-cubemx
-	url = https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack.git
-	branch = xpack-development
-[submodule "helpers/top"]
-	path = helpers/top
-	url = https://github.com/xpack/npm-packages-helper.git
-	branch = master
-[submodule "helpers/tests"]
-	path = helpers/tests
-	url = https://github.com/micro-os-plus/build-helper-xpack.git
-	branch = master

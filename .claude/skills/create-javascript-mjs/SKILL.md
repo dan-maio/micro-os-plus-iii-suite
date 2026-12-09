@@ -1,6 +1,6 @@
 ---
 name: create-javascript-mjs
-description: 'Create a new ES module Node.js script (.mjs) from scratch in the µOS++ IIIe Suite project, following the conventions of the existing maintenance scripts (jsonc-format.mjs and xcdl-export.mjs). Use when the user asks to "add", "create", or "write" a new .mjs or Node.js script (not a conversion of an existing bash script; for that, use rewrite-bash-to-javascript).'
+description: 'Create a new ES module Node.js script (.mjs) from scratch in the µOS++ IIIe Suite project, following the conventions of the existing maintenance scripts (jsonc-format.mjs). Use when the user asks to "add", "create", or "write" a new .mjs or Node.js script (not a conversion of an existing bash script; for that, use rewrite-bash-to-javascript).'
 argument-hint: 'What the script must do, and where it goes, e.g. maintenance/scripts/<name>.mjs'
 ---
 
@@ -28,8 +28,7 @@ where they differ.
 ## Conventions
 
 The reference scripts are
-[jsonc-format.mjs](../../../maintenance/scripts/jsonc-format.mjs) and
-[xcdl-export.mjs](../../../maintenance/scripts/xcdl-export.mjs).
+[jsonc-format.mjs](../../../maintenance/scripts/jsonc-format.mjs).
 
 - **Module system**: ES modules with the `.mjs` extension, which
   enables ESM whatever the `"type"` of `package.json`. The minimum
@@ -46,7 +45,26 @@ The reference scripts are
   `path.dirname(...)`; never rely on the current folder.
 - **Arguments**: read them from `process.argv`; on missing or invalid
   arguments, print `Error: ...` and a `Usage: ...` line with
-  `console.error(...)`, then `process.exit(1)`.
+  `console.error(...)`, then return the status 1 from `main()`.
+- **Structure and exit status**: group the code that runs at the top
+  level in a `main()` arrow function, which returns the exit status
+  (0 on success, 1 for the expected errors, such as invalid arguments
+  or a failed command), and call it from a `try`/`catch` that sets
+  `process.exitCode`, to separate the unexpected exceptions (status 2)
+  from the expected errors:
+
+  ```js
+  try {
+    process.exitCode = main()
+  } catch (err) {
+    console.error(err.stderr?.trim() || err.message || err)
+    process.exitCode = 2
+  }
+  ```
+
+  Do not call `process.exit()` on the normal path, nor at the end of
+  the script, since it may truncate the output that is still pending
+  on a pipe; set `process.exitCode` and let Node.js exit.
 - **Style**: arrow functions instead of the `function` keyword;
   synchronous APIs (`readFileSync`, `execFileSync`, `spawnSync`) instead
   of async ones; `console.log`/`console.error` for output.
@@ -71,7 +89,7 @@ The reference scripts are
 Add or update the action under `xpack.actions` in the
 `package.json` of the folder that owns the script, invoking it directly
 with `node`, for example
-`"xcdl-export": "node maintenance/scripts/xcdl-export.mjs"`.
+`"jsonc-format": "node maintenance/scripts/jsonc-format.mjs"`.
 
 The scripts that carry a `DO NOT EDIT!` header are regenerated from
 their templates (see "Generated Files" in `.github/skills/project.md`);

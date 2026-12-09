@@ -43,28 +43,25 @@ Submodules with uncommitted changes or local commits are left untouched.
 
 The projects are grouped by role in a few top-level folders; the leaf
 folders listed below are Git submodules, each pointing to the repository of
-a separate project. All submodules track the `xpack-development` branch. In the SMP fork (branch `smp`), the kernel, the
-ports, five more device packages and lwIP come from other repositories; see
-`README-SMP.md`.
+a separate project. All submodules track the `xpack-development` branch.
 
 - `rtos/` - the µOS++ IIIe real-time operating system (RTOS), which is
   independent of the architecture
-  ([micro-os-plus-iii](https://github.com/micro-os-plus/micro-os-plus-iii))
+  ([micro-os-plus-iii-rtos-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-rtos-xpack))
 - `targets/` - the code specific to the hardware:
   - `architectures/` - the architecture ports; an application uses exactly
     one of them:
     - `cortexm` - Arm Cortex-M, functional
-      ([micro-os-plus-iii-cortexm](https://github.com/micro-os-plus/micro-os-plus-iii-cortexm))
+      ([micro-os-plus-iii-architecture-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-cortexm-xpack))
     - `synthetic-posix` - synthetic POSIX port, to run on the development
-      host (GNU/Linux; on macOS the SMP tests fail, see
-      `MACOS-NATIVE-TESTS.md`), functional
-      ([micro-os-plus-iii-posix-arch](https://github.com/micro-os-plus/micro-os-plus-iii-posix-arch))
+      host (macOS and GNU/Linux), functional
+      ([micro-os-plus-iii-architecture-synthetic-posix-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-synthetic-posix-xpack))
     - `aarch32` - placeholder, not yet implemented
-      ([micro-os-plus-iii-aarch32](https://github.com/micro-os-plus/micro-os-plus-iii-aarch32))
+      ([micro-os-plus-iii-architecture-aarch32-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-aarch32-xpack))
     - `aarch64` - placeholder, not yet implemented
-      ([micro-os-plus-iii-aarch64](https://github.com/micro-os-plus/micro-os-plus-iii-aarch64))
+      ([micro-os-plus-iii-architecture-aarch64-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-aarch64-xpack))
     - `riscv` - placeholder, not yet implemented
-      ([micro-os-plus-iii-riscv](https://github.com/micro-os-plus/micro-os-plus-iii-riscv))
+      ([micro-os-plus-iii-architecture-riscv-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-riscv-xpack))
   - `devices/` - the MCU and SoC definitions:
     - `qemu-cortexm` - the Cortex-M devices emulated by QEMU, with the
       startup code and the linker scripts
@@ -72,9 +69,18 @@ ports, five more device packages and lwIP come from other repositories; see
     - `stm32f411ret6-cubemx` - the STM32F411RET6 device, with the
       STM32CubeMX code and the SVD file
       ([device-stm32f411ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack))
+    - `stm32f767zit6-cubemx` - the STM32F767ZIT6 device, with the
+      STM32CubeMX code and the SVD file
+      ([device-stm32f767zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack))
+    - `stm32h533ret6-cubemx` - the STM32H533RET6 device, with the
+      STM32CubeMX code and the SVD file
+      ([device-stm32h533ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack))
+    - `stm32h745zit6-cubemx` - the dual-core STM32H745ZIT6 device, with
+      the STM32CubeMX code and the SVD file
+      ([device-stm32h745zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack))
 - `tests/` - the tests of the µOS++ IIIe framework:
   - `sources` - the test sources
-    ([micro-os-plus-iii-tests](https://github.com/micro-os-plus/micro-os-plus-iii-tests))
+    ([micro-os-plus-iii-tests-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack))
 - `3rd-party/` - the third-party projects, packaged as xPacks, used by the
   tests and by the ports:
   - `arm/arm-cmsis-core` -
@@ -120,6 +126,9 @@ xpm link -C targets/architectures/aarch64
 xpm link -C targets/architectures/riscv
 xpm link -C targets/devices/qemu-cortexm
 xpm link -C targets/devices/stm32f411ret6-cubemx
+xpm link -C targets/devices/stm32f767zit6-cubemx
+xpm link -C targets/devices/stm32h533ret6-cubemx
+xpm link -C targets/devices/stm32h745zit6-cubemx
 xpm link -C tests/sources
 xpm link -C 3rd-party/arm/arm-cmsis-core
 xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
@@ -205,8 +214,8 @@ For example, for a Cortex-M application:
 mkdir my-project && cd my-project
 xpm init
 xpm install --verbose --save \
-  github:micro-os-plus/micro-os-plus-iii \
-  github:micro-os-plus/micro-os-plus-iii-cortexm
+  github:micro-os-plus/micro-os-plus-iii-rtos-xpack \
+  github:micro-os-plus/micro-os-plus-iii-architecture-cortexm-xpack
 ```
 
 The packages are installed below the `xpacks` folder:

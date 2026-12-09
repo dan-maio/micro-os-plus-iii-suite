@@ -12,9 +12,11 @@ project. They extend `SKILL.md`, and take precedence where they differ.
 - A problem in the code, the tests, or the documentation of a component
   is opened in the repository of that component, with the rules of that
   repository (for the core, `rtos/.claude/skills/create-github-issue/`):
-  `micro-os-plus/micro-os-plus-iii` for `rtos/`,
-  `micro-os-plus/micro-os-plus-iii-cortexm` for the Cortex-M port,
-  `micro-os-plus/micro-os-plus-iii-posix-arch` for the POSIX port, and
+  `micro-os-plus/micro-os-plus-iii-rtos-xpack` for `rtos/`,
+  `micro-os-plus/micro-os-plus-iii-architecture-cortexm-xpack` for the
+  Cortex-M port,
+  `micro-os-plus/micro-os-plus-iii-architecture-synthetic-posix-xpack`
+  for the POSIX port, and
   similarly for the `aarch32`, `aarch64`, and `riscv` placeholders. Name
   the repository in the proposal before opening, and open it with
   `gh issue create --repo <owner>/<repository>`.
