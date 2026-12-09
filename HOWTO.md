@@ -318,6 +318,17 @@ minutes, with the same counts as above. The GitHub CI passed on GNU/Linux x64
 and Arm (12 configurations each); the macOS jobs, non-blocking, failed 9 of the
 14 native tests, as before (`MACOS-NATIVE-TESTS.md`).
 
+Later the same day, after the former action names were removed from `rtos/tests`
+(kernel `0f3054af`, documents `f80a5e11`; suite `b6cad90`), the whole procedure
+of sections 3 to 5 ran again in `~/Work_SMP` (`xpm-link-submodules`,
+`install-latest`, `link-dependencies-latest`, `check-groups`, `check-links`,
+`test-latest`): all 36 configurations passed at the first try, 482 tests, 0
+failed, in 57 minutes (the build folders existed), with the same counts. The new
+family action `test-qemu-cortex-cmake-all` passed alone too (8 configurations, 3
+tests each). The CI run of `b6cad90` passed on GNU/Linux x64 and Arm; both macOS
+jobs, non-blocking, stopped at native clang Debug with 5 of 14 passed,
+unchanged.
+
 ## 6. One configuration, step by step
 
 From `rtos/tests`, with `C` the configuration:

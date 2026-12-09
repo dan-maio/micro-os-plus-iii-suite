@@ -150,7 +150,9 @@ lessons in Chapter 25. What remains, most important first. Written on
    day (on `~/Work_SMP`, after the merge of upstream's `development`), all 36
    configurations passed the first time. On 2026-12-09, after the next merge,
    the same: all 36 passed the first time (482 tests), in a fresh clone in
-   `/tmp`, with the configurations run one at a time (no parallel load).
+   `/tmp`, with the configurations run one at a time (no parallel load); and
+   again in `~/Work_SMP` the same day, after the removal of the former action
+   names (suite `b6cad90`): all 36 passed the first time.
 
 7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
    null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from

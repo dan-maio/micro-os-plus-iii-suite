@@ -835,6 +835,13 @@ Tried on 2026-12-09 in `/tmp/micro-os-plus-iii-suite-merge`, with upstream's
   upstream has none, and the two family chains became upstream's
   `test-qemu-cortex-cmake-all` and `test-synthetic-posix-cmake-all`. The
   commands of this document do not use the removed names.
+- After that change (suite `b6cad90`), block C ran again in `~/Work_SMP`: all 36
+  configurations of `test-latest` passed (482 tests, 0 failed), in 57 minutes;
+  the CI run of `b6cad90` passed on GNU/Linux x64 and Arm, and both macOS jobs,
+  non-blocking, gave 5 of 14 native tests passed, as before.
+- `smp-merge-upstream.sh` (block B as a script) was tested in a scratch clone,
+  from `smp` before the merge (`31a398e`): all its checks ok, and the result
+  equal to the tested merge `02f364e` except `package-lock.json`.
 
 ## 8. Quick start: a fresh clone, with upstream and the dan-maio repositories integrated
 

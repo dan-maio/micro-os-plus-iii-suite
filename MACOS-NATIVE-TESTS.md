@@ -38,7 +38,10 @@ tested by the CI; since 2026-12-09 it is tested again, as non-blocking jobs
   test. Why macOS does not deliver them is not known.
 - Since 2026-12-09 the CI runs macOS again (Intel and Apple Silicon), as
   non-blocking jobs: their results are shown, but a failure there does not fail
-  the workflow run.
+  the workflow run. On that day both macOS jobs (`macos-26-intel` and
+  `macos-26`) gave the result of section 6 in two runs (suite `98f4f57`, and
+  `b6cad90` with the kernel's `0f3054af`): native clang Debug, 5 of 14 passed;
+  the GNU/Linux jobs passed.
 
 ## 2. Context
 
