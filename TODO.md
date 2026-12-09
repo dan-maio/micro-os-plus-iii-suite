@@ -166,14 +166,17 @@ lessons in Chapter 25. What remains, most important first. Written on
 
 ## In one release
 
-9. **Remove the former names**, kept as aliases for one release: the
-   `native-cmake-*` configurations, `test-native-cmake*`, `prepare`,
+9. **Remove the former names.** The former action names were removed on
+   2026-12-09, as upstream has none (53 actions: `test-native-cmake*`,
    `link-deps`, `link-deps-all`, `test-<platform>-cmake`, `build-<board>-cmake`,
    `test-cortex-cmake`, `test-smp-cmake`, `test-qemu-riscv-cmake`,
    `test-synthetic-posix-cmake`, `install-qemu-cortex-latest`,
    `test-qemu-cortex-latest`, `run-qemu-cortex-latest`, `clean-cortex-cmake`,
-   `clean-synthetic-posix-cmake`. `xpm run check-groups` must still report 0
-   undefined names afterwards.
+   `clean-synthetic-posix-cmake`, `clean-native-cmake`); the two family chains
+   became upstream's `test-qemu-cortex-cmake-all` and
+   `test-synthetic-posix-cmake-all` (`rtos/docs/tests/RUNNING-TESTS.md`). Left:
+   the `native-cmake-*` configurations and the `prepare` alias, and `link-deps`
+   in the README of the `riscv` and `cortexm` ports.
 
 ## Reminders
 
