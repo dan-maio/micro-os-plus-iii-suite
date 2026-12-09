@@ -329,6 +329,15 @@ tests each). The CI run of `b6cad90` passed on GNU/Linux x64 and Arm; both macOS
 jobs, non-blocking, stopped at native clang Debug with 5 of 14 passed,
 unchanged.
 
+A second full run in `~/Work_SMP` the same afternoon (suite `3818c54`, nothing
+changed in the code) hit the three known intermittent failures of `TODO.md`:
+`test-latest` stopped at native clang Release (item 7, passed on a rerun); the
+pair actions of the remaining platforms, run in order as described above, then
+failed one test on `aarch64-rpi4b` debug (the validator, item 6, passed in 2
+reruns) and one on `aarch64-rpi3b` release (`smp-pipeline-test-qemu` timed out,
+item 5). All the other configurations passed. The Pi 3 B pipeline test, run 10
+times alone, hung in 3: expect to rerun it.
+
 ## 6. One configuration, step by step
 
 From `rtos/tests`, with `C` the configuration:

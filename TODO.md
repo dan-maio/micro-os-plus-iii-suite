@@ -141,6 +141,20 @@ lessons in Chapter 25. What remains, most important first. Written on
    s) occurred on `aarch64-rpi-zero-2w` release (twice, in two runs of
    `test-latest`) and on `aarch32-rpi3b` debug; each passed on a rerun.
 
+   Much more often on `aarch64-rpi3b` release: on 2026-12-09 (suite `3818c54`,
+   in `~/Work_SMP`) it timed out in the second full run of the day, and again in
+   1 of 2 reruns of the test alone. Then 10 runs of the test alone, one at a
+   time, with no other load, each stopped after 150 s (a normal run takes 32 s):
+   7 passed, 3 hung, the guest's progress lines stopping at t = 11, 6 and 7 s.
+   The same picture as on the Zero 2 W (the output stops, nothing fails). The
+   first run of the same day passed it. This board is the best place to study
+   the stall: about 1 run in 3.
+
+   ```sh
+   cd rtos/tests/build/aarch64-rpi3b-cmake-gcc-release
+   PATH=$PWD/xpacks/.bin:$PATH ctest -R smp-pipeline-test-qemu --repeat until-fail:10
+   ```
+
 6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
    the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU
    timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug, 58 of
@@ -152,7 +166,9 @@ lessons in Chapter 25. What remains, most important first. Written on
    the same: all 36 passed the first time (482 tests), in a fresh clone in
    `/tmp`, with the configurations run one at a time (no parallel load); and
    again in `~/Work_SMP` the same day, after the removal of the former action
-   names (suite `b6cad90`): all 36 passed the first time.
+   names (suite `b6cad90`): all 36 passed the first time. In a second full run
+   of the same day (suite `3818c54`), `aarch64-rpi4b` debug failed 3 checks at
+   `RV_MsgQueue.c` line 188 (`TC_MsgFromThreadToISR`); it passed in 2 reruns.
 
 7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
    null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from
@@ -163,6 +179,9 @@ lessons in Chapter 25. What remains, most important first. Written on
    tick mechanisms. Not seen in debug builds. Next: run it in a loop under the
    full suite's load, with a debugger or core dumps, and look at what
    `switch_stacks()` reads as null (a thread's context or the next thread).
+   Again on 2026-12-09, in the second full run of the day (suite `3818c54`): the
+   SD-writer thread, from `sleep_for()`, after about 8 s; the configuration
+   passed 20 of 20 on a rerun.
 
 8. **`raspberrypi-pico`** runs `xpm link @xpack-3rd-party/raspberrypi-pico-sdk`,
    which has no submodule and no development link on this machine, so its
