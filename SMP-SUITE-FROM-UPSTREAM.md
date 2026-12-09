@@ -12,6 +12,10 @@ Written on 2026-12-09, from the repositories as they were on that day. The merge
 recipe of chapter 5 was tried on that day, in a scratch clone, against
 upstream's `development` at `b672fc4`.
 
+**Just the commands?** `SMP-SUITE-SIMPLE.md` has the two recipes, fresh clone
+and update, step by step, without the explanations. This document is the
+reference behind them.
+
 ## Contents
 
 1. [In short](#1-in-short)
@@ -658,6 +662,9 @@ Lines such as `Could not access submodule '…'` during the fetch are harmless:
 they name submodules that upstream added and that this clone does not have yet.
 
 #### Block B — merge, resolve, check
+
+The same block, with its checks, is the script `smp-merge-upstream.sh` at the
+root of the suite (`./smp-merge-upstream.sh`); it never commits.
 
 Run it as one block. Each command is explained by its comment.
 

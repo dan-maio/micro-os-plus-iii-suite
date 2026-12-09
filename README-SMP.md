@@ -90,6 +90,9 @@ record a commit that is not pushed.
 
 ## Getting started
 
+The two everyday procedures, a fresh clone and an update from upstream, are in
+`SMP-SUITE-SIMPLE.md`, step by step.
+
 ```sh
 git clone -b smp https://github.com/dan-maio/micro-os-plus-iii-suite.git
 cd micro-os-plus-iii-suite
