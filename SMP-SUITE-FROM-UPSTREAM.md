@@ -26,6 +26,7 @@ reference behind them.
 6. [Inadvertences found, and their fixes](#6-inadvertences-found-and-their-fixes)
 7. [Quick reference](#7-quick-reference)
 8. [Quick start: a fresh clone, with upstream and the dan-maio repositories integrated](#8-quick-start-a-fresh-clone-with-upstream-and-the-dan-maio-repositories-integrated)
+9. [When upstream is stable: integrating the SMP work into upstream](#9-when-upstream-is-stable-integrating-the-smp-work-into-upstream)
 
 ## 1. In short
 
@@ -1006,3 +1007,67 @@ xpm run check-links -C rtos/tests
 Then delete the fresh clone's folder. Without `xpm-link-submodules` here, builds
 in `~/Work_SMP` fail `check-links`, because the machine-wide links still point
 into the fresh clone.
+
+## 9. When upstream is stable: integrating the SMP work into upstream
+
+Written on 2026-12-09, as a plan: nothing in this chapter has been done.
+
+When upstream stops changing, keeping the `dan-maio` suite current is short: one
+last update (`SMP-SUITE-SIMPLE.md`, recipe B), after which
+`./smp-merge-upstream.sh` reports "Nothing to merge" every time.
+
+Bringing the SMP work **into** upstream is a different and larger task. The
+suite fork is only a test bench: the integration is made repository by
+repository, as pull requests to the `micro-os-plus` repositories, and the fork's
+`smp` branch then disappears.
+
+### 9.1 Ask upstream first
+
+- Open an issue in the upstream suite (`micro-os-plus/micro-os-plus-iii-suite`),
+  which takes the cross-project issues: propose the SMP work, the order of the
+  pull requests, and the naming.
+- The acceptance is the decision of the upstream maintainer. Without agreement,
+  the rest of this chapter is wasted work.
+
+### 9.2 Remove what blocks the acceptance, in the dan-maio repositories
+
+| What                                        | Why it blocks                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The macOS native tests fail (5 of 14 pass)  | Upstream's rules state that the POSIX port works on macOS and GNU/Linux. An SMP kernel that breaks macOS will not be accepted: fix it (`MACOS-NATIVE-TESTS.md`), or make SMP off by default on macOS.                                                                                              |
+| The single-core behaviour must not change   | The SMP changes alter the port contract. Without `OS_USE_SMP_SCHEDULER`, upstream's own tests (`tests/sources`, upstream's platforms) must pass with the SMP kernel.                                                                                                                               |
+| The port contract rule                      | Every contract change updates all the implemented ports (`cortexm`, `synthetic-posix`); each commit names the commits of the other repositories it needs; the releases go RTOS first, then the ports.                                                                                              |
+| The tests are not where upstream keeps them | Upstream keeps its test sources in `tests/sources` (`micro-os-plus-iii-tests-xpack`). The SMP tests, today all in `rtos/tests`, move there, with the platforms split as upstream does between `rtos/tests/platforms` and `targets/`.                                                               |
+| The test configurations differ              | Remove `inherit` (136 of the 165 configurations use it; upstream uses none) and the last former names (`native-cmake-*`, `prepare`). Propose `check-links` and `check-groups` to upstream, or drop them.                                                                                           |
+| The names differ                            | Upstream renamed its repositories (for example `micro-os-plus-iii-architecture-cortexm-xpack`); the `dan-maio` forks keep the former names, and the five device packages follow neither pattern. Their `package.json` files still name `micro-os-plus/...` as their repository (`TODO.md` item 2). |
+| The code conventions                        | Each repository is reviewed with its own skills (code review, Doxygen review): British English, the order of the includes, the pragmas, the licence headers.                                                                                                                                       |
+
+### 9.3 The pull requests, in upstream's release order
+
+1. **The kernel** (`micro-os-plus-iii-rtos-xpack`, branch `xpack-development`):
+   the SMP commits, in small steps. A plan exists in
+   `rtos/docs/smp-integration/GITHUB-PROGRESSIVE-PR-GUIDE.md`; it was written
+   before 2026-12-09 and needs a review.
+2. **The ports**: `cortexm` and `posix-arch`, their SMP code; `aarch32`,
+   `aarch64` and `riscv`, where upstream has only placeholders, the SMP work
+   supplies their whole content, which must be tested.
+3. **The five device packages** (`bcm283x`, `rk3506`, `rp2xxx`, `stm32f4`,
+   `storage`): new repositories under `micro-os-plus`, which upstream must
+   create.
+4. **The tests**: into `tests/sources`.
+5. **The suite**: the submodules pointed at the merged commits.
+
+### 9.4 After the merges
+
+- `.gitmodules` points back to the `micro-os-plus` repositories, and the `smp`
+  branch of the fork is no longer needed.
+- `smp-merge-upstream.sh` and the SMP documents at the root of the suite
+  (`README-SMP.md`, `HOWTO.md`, `TODO.md`, and the others) move into the
+  kernel's documentation, or are removed.
+- The `dan-maio` repositories become ordinary forks again.
+
+### 9.5 Assessment
+
+Sections 9.2 and 9.3 are weeks of work, not days. The two largest items are
+moving the tests to `tests/sources` and fixing macOS. Neither depends on
+upstream stopping its changes, so both could start now; a stable upstream only
+means no more merges in between.
