@@ -124,12 +124,14 @@ here, in `.github/workflows/`:
 Each one checks out the submodules, runs `npm ci`,
 `xpm run xpm-link-submodules`, `npm --prefix rtos/tests ci` and
 `xpm install -C rtos/tests`, and deletes the xPacks download cache first, as the
-upstream suite's workflows do. They run on GNU/Linux (x64, Arm). The macOS
-runners (Intel, Arm) are kept in the workflows, commented out: on macOS the SMP
-tests of the synthetic POSIX port fail (the secondary CPUs never run a thread),
-and the Apple Silicon jobs were repeatedly cancelled by GitHub for lack of
-runners; see `MACOS-NATIVE-TESTS.md`. Windows is left out: the port is not
-verified there. The boards need the hardware and are never run by a workflow.
+upstream suite's workflows do. They run on GNU/Linux (x64, Arm) and, since
+2026-12-09, again on macOS (Intel, Arm), where the jobs are non-blocking
+(`continue-on-error`): on macOS the SMP tests of the synthetic POSIX port still
+fail (the secondary CPUs never run a thread), so the macOS results are shown but
+do not decide the result of the run, and GitHub may cancel the Apple Silicon
+jobs for lack of runners; see `MACOS-NATIVE-TESTS.md`. Windows is left out: the
+port is not verified there. The boards need the hardware and are never run by a
+workflow.
 
 The workflows run on GitHub once this suite has a GitHub home; the SMP
 submodules already point there. The same steps run locally on a fresh clone:

@@ -66,7 +66,7 @@ lessons in Chapter 25. What remains, most important first. Written on
    `development` plus the SMP commits (`HOWTO.md` section 3.2). This
    `~/Work_SMP` folder is a clone of the fork (`origin`, with `upstream` as a
    second remote), and `smp` is pushed from it; the fork's workflows run on
-   Linux only (macOS commented out, item 4).
+   GNU/Linux, and on macOS as non-blocking jobs (item 4).
 
    Left: the device packages' `package.json`, which still name
    `micro-os-plus/micro-os-plus-iii-devices-*` as their repository.
@@ -78,21 +78,23 @@ lessons in Chapter 25. What remains, most important first. Written on
    (`rtos/tests/board-tests/`) keep their hand-written `CMakeLists.txt`. It
    works as it is; this is conformance with the suite.
 
-4. **macOS: the SMP tests fail; not tested by the CI. Windows: not verified.**
-   The SMP synthetic POSIX port did not build on macOS (CI of 2026-12-04:
-   `SIGRTMIN` and `::sigismember` in `os-decls.h` and `os-inlines.h`; its
-   non-Linux branch still called `timer_create()`). Since the port's `acd97e6`,
-   without per-thread timers a tick thread sends the tick to each CPU with
-   `pthread_kill()` (`SIGUSR2`, the IPI `SIGVTALRM`), counting the ticks an
-   ordinary signal absorbs. On Linux the generated code is unchanged, and the
-   macOS path, forced with `OS_USE_POSIX_TICK_THREAD`, passed the native clang
-   debug tests (20 of 20). On macOS Intel (CI of 2026-12-04) the native tests
-   build and start, and those that use only CPU 0 pass, but the secondary CPUs
-   never receive their tick or IPI: the signals are sent to the right thread and
-   are not blocked, yet macOS does not deliver them (two diagnostic runs;
-   details in `MACOS-NATIVE-TESTS.md`). The macOS runners are commented out in
-   the workflows until this is resolved, which needs a real Mac or a standalone
-   probe. Windows: not verified (libucontext).
+4. **macOS: the SMP tests fail; tested by the CI, non-blocking. Windows: not
+   verified.** The SMP synthetic POSIX port did not build on macOS (CI of
+   2026-12-04: `SIGRTMIN` and `::sigismember` in `os-decls.h` and
+   `os-inlines.h`; its non-Linux branch still called `timer_create()`). Since
+   the port's `acd97e6`, without per-thread timers a tick thread sends the tick
+   to each CPU with `pthread_kill()` (`SIGUSR2`, the IPI `SIGVTALRM`), counting
+   the ticks an ordinary signal absorbs. On Linux the generated code is
+   unchanged, and the macOS path, forced with `OS_USE_POSIX_TICK_THREAD`, passed
+   the native clang debug tests (20 of 20). On macOS Intel (CI of 2026-12-04)
+   the native tests build and start, and those that use only CPU 0 pass, but the
+   secondary CPUs never receive their tick or IPI: the signals are sent to the
+   right thread and are not blocked, yet macOS does not deliver them (two
+   diagnostic runs; details in `MACOS-NATIVE-TESTS.md`). Finding the cause needs
+   a real Mac or a standalone probe. Since 2026-12-09 the macOS runners run
+   again in the workflows, as non-blocking jobs (`continue-on-error`), so that
+   the fault stays visible without failing the runs; they become blocking once
+   it is fixed. Windows: not verified (libucontext).
 
 ## Problems found during the migration
 

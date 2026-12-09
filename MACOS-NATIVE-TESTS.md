@@ -3,8 +3,9 @@
 The state of the native (synthetic POSIX) tests of the µOS++ IIIe SMP suite on
 macOS, as run by the GitHub CI: what was done, what works, what fails, and what
 remains open. Written on 2026-12-04, for the `smp` branch of
-`dan-maio/micro-os-plus-iii-suite`. Since that date macOS is no longer tested by
-the CI (section 2); the fault in section 7 is unresolved.
+`dan-maio/micro-os-plus-iii-suite`. From that date to 2026-12-09 macOS was not
+tested by the CI; since 2026-12-09 it is tested again, as non-blocking jobs
+(section 2). The fault in section 7 is unresolved.
 
 ## Contents
 
@@ -35,8 +36,9 @@ the CI (section 2); the fault in section 7 is unresolved.
   signals are sent to the right host thread, without error, and are not blocked,
   yet macOS never delivers them; the CPUs stay in `sigsuspend()` for the whole
   test. Why macOS does not deliver them is not known.
-- macOS is no longer tested by the CI: the macOS runners are kept in the
-  workflows, commented out.
+- Since 2026-12-09 the CI runs macOS again (Intel and Apple Silicon), as
+  non-blocking jobs: their results are shown, but a failure there does not fail
+  the workflow run.
 
 ## 2. Context
 
@@ -53,8 +55,14 @@ and `test-all` workflows.
 On 2026-12-04 all the macOS runners were commented out in the workflows, and
 macOS is no longer tested by the CI: GitHub cancelled the Apple Silicon jobs
 three times without running them, for lack of runners, and the SMP tests fail on
-Intel (section 7). The runners stay in the workflows as comments, to be enabled
-again when the fault is resolved.
+Intel (section 7). The runners stayed in the workflows as comments.
+
+On 2026-12-09 they were enabled again (`macos-26-intel` and `macos-26` in
+`test-ci` and `test-pr`, and also `macos-15` in `test-all`), with
+`continue-on-error: ${{ startsWith(matrix.os, 'macos') }}` on the job: the macOS
+jobs run and show the state of the fault on every push, but they do not fail the
+run. The GNU/Linux jobs alone decide the result. Once the fault is fixed, the
+`continue-on-error` line is removed, and macOS becomes blocking.
 
 On macOS the CI builds the native platform with clang only (as upstream does;
 there is no native GCC configuration on macOS), plus the QEMU Cortex-M
@@ -275,5 +283,7 @@ which of these conditions prevents the delivery.
    (section 8, "What remains"), on a real Mac or with a small standalone program
    on a macOS runner.
 2. Fix the port, verify it on GNU/Linux and on macOS.
-3. Enable the macOS runners in the workflows again.
-4. Update `TODO.md` (item 4), `README-SMP.md`, `HOWTO.md` and this document.
+3. Make the macOS jobs blocking: remove their `continue-on-error` line from the
+   three workflows (enabled as non-blocking on 2026-12-09).
+4. Update `TODO.md` (item 4), `README-SMP.md`, `HOWTO.md`, `BUILD-AND-TEST.md`
+   and this document.

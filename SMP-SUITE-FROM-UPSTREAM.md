@@ -142,7 +142,8 @@ In the `smp` branch:
   package, so that `xpm` could find them.
 - Files of the SMP suite: three CI workflows in `.github/workflows/` (on push,
   on pull request and manual; GNU/Linux only, macOS commented out because the
-  POSIX SMP tests fail there), `README-SMP.md`, `TODO.md`, `BUILD-AND-TEST`,
+  POSIX SMP tests fail there; macOS was enabled again on 2026-12-09, as
+  non-blocking jobs), `README-SMP.md`, `TODO.md`, `BUILD-AND-TEST`,
   `ADD-SUBMODULES`, `HOWTO` and `MACOS-NATIVE-TESTS`, each as `.md` and `.pdf`.
 
 ### Step 5 — Test, then publish
@@ -436,8 +437,9 @@ these conflicts, and the same kinds will come back at most merges:
 The whole resolution, as commands:
 
 ```sh
-# 1. Upstream's version of the four files.
-git checkout --theirs -- .gitmodules package.json README.md .claude/project.md
+# 1. Upstream's version of the four files (whether they conflicted or not).
+git checkout upstream/development -- \
+  .gitmodules package.json README.md .claude/project.md
 
 # 2. Put the SMP entries back into .gitmodules.
 set_sm() {  # <path> <url> <branch>
@@ -614,39 +616,203 @@ Found on 2026-12-09, while writing this document.
 
 ## 7. Quick reference
 
-**Clone the SMP suite:**
+| Section | Use it to                                                          | Where                                | Publishes? |
+| ------- | ------------------------------------------------------------------ | ------------------------------------ | ---------- |
+| 7.1     | try upstream's latest `development` on the SMP suite, from scratch | a new folder, for example in `/tmp`  | no         |
+| 7.2     | take upstream's latest `development` into `smp` for real           | `~/Work_SMP/micro-os-plus-iii-suite` | yes        |
+| 7.3     | remember the rules                                                 | —                                    | —          |
+
+The explanations of each step are in sections 5.1 to 5.9.
+
+### 7.1 Start fresh: clone, merge, test
+
+What you need: `git`, `node`, `npm`, and `xpm` 0.23.2 or later
+(`npm install --global xpm`). `xpm` installs the compilers and QEMU itself.
+
+The whole procedure in four blocks:
+
+| Block | What it does                                               | Time     |
+| ----- | ---------------------------------------------------------- | -------- |
+| A     | clone the published `smp`, fetch upstream                  | minutes  |
+| B     | merge upstream's `development`, resolve, check             | a minute |
+| C     | install, link and test                                     | hours    |
+| D     | commit locally; give the active suite back to `~/Work_SMP` | a minute |
+
+#### Block A — get the sources
 
 ```sh
+SUITE=/tmp/micro-os-plus-iii-suite-merge
 git clone -b smp --recurse-submodules \
-  https://github.com/dan-maio/micro-os-plus-iii-suite.git
-cd micro-os-plus-iii-suite
+  https://github.com/dan-maio/micro-os-plus-iii-suite.git "$SUITE"
+cd "$SUITE"
 git remote add upstream https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
-npm install && npm --prefix rtos/tests install
-xpm run xpm-link-submodules
+git fetch upstream
+git log --oneline smp..upstream/development
 ```
 
-**Every working session:**
+The last command lists upstream's commits that `smp` does not have yet. If it
+lists nothing, there is nothing to merge: go to block C to test, or stop.
+
+Lines such as `Could not access submodule '…'` during the fetch are harmless:
+they name submodules that upstream added and that this clone does not have yet.
+
+#### Block B — merge, resolve, check
+
+Run it as one block. Each command is explained by its comment.
 
 ```sh
+# 1. Merge without committing. Git stops with conflicts: that is expected.
+git merge --no-commit upstream/development
+
+# 2. Take upstream's version of its four files.
+git checkout upstream/development -- \
+  .gitmodules package.json README.md .claude/project.md
+
+# 3. Put the SMP repositories back into .gitmodules.
+sm() { git config -f .gitmodules "submodule.$1.$2" "$3"; }
+G=https://github.com/dan-maio
+sm rtos url    "$G/micro-os-plus-iii.git"
+sm rtos branch smp-2026-11-27
+for p in cortexm:cortexm synthetic-posix:posix-arch aarch32:aarch32 \
+         aarch64:aarch64 riscv:riscv; do
+  sm "targets/architectures/${p%%:*}" url "$G/micro-os-plus-iii-${p##*:}.git"
+  sm "targets/architectures/${p%%:*}" branch smp
+done
+for d in bcm283x rk3506 rp2xxx stm32f4 storage; do
+  sm "targets/devices/$d" path   "targets/devices/$d"
+  sm "targets/devices/$d" url    "$G/micro-os-plus-iii-devices-$d.git"
+  sm "targets/devices/$d" branch smp
+done
+sm 3rd-party/lwip/lwip path 3rd-party/lwip/lwip
+sm 3rd-party/lwip/lwip url  https://github.com/lwip-tcpip/lwip.git
+
+# 4. Keep the SMP kernel and ports at the commits smp had.
+for p in rtos targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}; do
+  git update-index --cacheinfo 160000,"$(git rev-parse HEAD:$p)","$p"
+done
+git add .gitmodules package.json README.md .claude/project.md
+
+# 5. Bring every submodule in.
+git submodule sync --recursive
+git submodule update --init --recursive
+
+# 6. Checks.
+git diff --name-only --diff-filter=U                       # (a)
+diff <(git show HEAD:.gitmodules | git config -f - --list | sort) \
+     <(git config -f .gitmodules --list | sort)            # (b)
+git submodule status | grep -v '^ '                        # (c)
+```
+
+What the checks must show:
+
+- **(a)** nothing: no conflict is left.
+- **(b)** only lines starting with `>` (upstream's additions). A line starting
+  with `<` that names `dan-maio` or lwIP means an SMP entry was lost: compare
+  with step 3.
+- **(c)** nothing: every submodule is at its recorded commit.
+
+If step 1 reports a conflict in a file not handled by steps 2 to 4, resolve it
+by the rule of section 5.3: upstream's version for upstream's files, the SMP
+version for the SMP pointers and files.
+
+Upstream's newer third-party packages come in without a conflict.
+`git diff --cached --stat HEAD -- 3rd-party` shows which; the tests of block C
+decide whether they are kept (section 5.5).
+
+#### Block C — install, link, test
+
+```sh
+npm install
+npm --prefix rtos/tests install
+xpm run xpm-link-submodules          # this clone becomes the active suite
+cd rtos/tests
+xpm install
+xpm run install-latest
+xpm run link-dependencies-latest
+xpm run check-groups
+xpm run check-links
+xpm run test-latest > ../../test-latest.log 2>&1
+grep -E 'tests passed|\*\*\*Failed|\*\*\*Timeout' ../../test-latest.log
+cd ../..
+```
+
+- Run the commands one after another, never in parallel with another
+  `xpm install` on the same machine: two parallel downloads of the same package
+  corrupt the shared xPack store.
+- `check-links` must end with
+  `all links point into <this folder> or into the store`.
+- `test-latest` runs 36 configurations (native GCC and clang, and every QEMU
+  platform, in Debug and Release) and takes hours. Every line printed by the
+  `grep` must say `100% tests passed`. A QEMU test that fails only under heavy
+  load is rerun alone (`TODO.md` items 5 and 6).
+
+#### Block D — commit, and give the machine back
+
+```sh
+git add package-lock.json            # updated by npm install
+git commit                           # the merge commit
+cd ~/Work_SMP/micro-os-plus-iii-suite
+xpm run xpm-link-submodules          # ~/Work_SMP is the active suite again
+```
+
+- Commit only when block C passed. Other changes (fixes, workflows, documents)
+  go in separate commits after the merge.
+- The commit stays in this clone. To publish it from here,
+  `git push origin smp`; `~/Work_SMP` then needs
+  `git pull --ff-only origin smp`. Usually the merge is simply done again, for
+  real, as in 7.2.
+- The last command matters: until it runs, builds in `~/Work_SMP` fail
+  `check-links`, because the machine-wide links point into this clone.
+
+### 7.2 The real update, in `~/Work_SMP`
+
+The same as 7.1, with three differences: no clone, the fork's mirror branches
+are brought up to date first, and the result is pushed.
+
+```sh
+cd ~/Work_SMP/micro-os-plus-iii-suite
+
+# Before: the fork's development and master follow upstream (fast-forwards).
 git fetch upstream && git fetch origin
 git push origin upstream/development:refs/heads/development
 git push origin upstream/master:refs/heads/master
-git switch smp && git pull --ff-only origin smp
-git merge --no-commit upstream/development     # resolve as in section 5.3
-git submodule sync --recursive && git submodule update --init --recursive
-npm install && npm --prefix rtos/tests install && xpm run xpm-link-submodules
-cd rtos/tests && xpm install && xpm run install-latest \
-  && xpm run link-dependencies-latest && xpm run check-groups \
-  && xpm run check-links && xpm run test-latest && cd ../..
-git commit && git push origin smp
+
+# smp up to date and clean.
+git switch smp
+git pull --ff-only origin smp
+git status --short                   # must print nothing
 ```
 
-**The rules:**
+Then blocks B and C of 7.1, and of block D only the first two lines
+(`git add package-lock.json`, `git commit`); this folder stays the active suite.
+Finally:
 
-- `master` and `development` of the fork: mirrors of upstream, never edited.
-- `smp`: upstream plus the SMP pointers and files; it only ever **merges**
-  upstream, never rebases or force-pushes.
-- Upstream's files are upstream's; SMP notes go in the SMP documents.
-- Commit and push inside a submodule first; record its new pointer in the suite
-  in a separate commit.
-- One active suite per machine: `xpm run xpm-link-submodules` decides which.
+```sh
+git push origin smp
+gh run list -R dan-maio/micro-os-plus-iii-suite -b smp -L 3   # the CI result
+```
+
+### 7.3 The rules
+
+- The fork's `master` and `development` mirror upstream; never commit to them.
+- `smp` takes upstream only by merging; never rebase it, never force-push it.
+- Upstream's files stay as upstream has them; SMP notes go in the SMP documents.
+- A change to a submodule is committed and pushed in the submodule first; its
+  new pointer is then committed in the suite, alone.
+- One active suite per machine: the last folder where
+  `xpm run xpm-link-submodules` ran.
+- Never two `xpm install` at the same time on one machine.
+
+### 7.4 Status of this procedure
+
+Tried on 2026-12-09 in `/tmp/micro-os-plus-iii-suite-merge`, with upstream's
+`development` at `b672fc4`:
+
+- Blocks A and B: run. At the time, step 2 was
+  `git checkout --theirs -- <files>` and step 3 used the `set_sm` helper of
+  section 5.3. Steps 2 and 3 as written here were then checked separately:
+  applied to upstream's `.gitmodules`, they give exactly the same file.
+- Block C: run; all 36 configurations of `test-latest` passed (482 tests, 0
+  failed; the network and USB tests are skipped under QEMU), in 77 minutes.
+- Block D: the return of the active suite to `~/Work_SMP` was run; the commit
+  waits for approval. Section 7.2 was not yet run.

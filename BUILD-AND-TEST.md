@@ -2212,8 +2212,9 @@ The runners are chosen per workflow: the PR and CI workflows use five
 four macOS, two Windows). All of them pin Node.js 24 and `xpm` 0.23.2.
 
 In the SMP fork, the suite has its own workflows (`.github/workflows/`), which
-run on GNU/Linux only (x64 and Arm); the macOS runners are kept there, commented
-out, because the native SMP tests fail on macOS (see `MACOS-NATIVE-TESTS.md`).
+run on GNU/Linux (x64 and Arm) and on macOS (Intel and Arm). The macOS jobs are
+non-blocking (`continue-on-error`), because the native SMP tests still fail on
+macOS (see `MACOS-NATIVE-TESTS.md`).
 
 Two details are worth copying into local practice:
 
