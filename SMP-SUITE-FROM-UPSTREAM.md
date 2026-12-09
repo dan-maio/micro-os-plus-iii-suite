@@ -21,7 +21,7 @@ upstream's `development` at `b672fc4`.
 5. [Keeping it up to date with upstream, step by step](#5-keeping-it-up-to-date-with-upstream-step-by-step)
 6. [Inadvertences found, and their fixes](#6-inadvertences-found-and-their-fixes)
 7. [Quick reference](#7-quick-reference)
-8. [Quick start: a fresh clone of the SMP suite, as published](#8-quick-start-a-fresh-clone-of-the-smp-suite-as-published)
+8. [Quick start: a fresh clone, with upstream and the dan-maio repositories integrated](#8-quick-start-a-fresh-clone-with-upstream-and-the-dan-maio-repositories-integrated)
 
 ## 1. In short
 
@@ -822,95 +822,174 @@ Tried on 2026-12-09 in `/tmp/micro-os-plus-iii-suite-merge`, with upstream's
   `git pull --ff-only origin smp`. The GitHub CI passed on GNU/Linux x64 and Arm
   (12 configurations each).
 
-## 8. Quick start: a fresh clone of the SMP suite, as published
+## 8. Quick start: a fresh clone, with upstream and the dan-maio repositories integrated
 
-This chapter only uses the SMP suite as it is on GitHub: clone it, set it up,
-and test it. Nothing is merged from upstream, nothing is changed, and nothing is
-pushed. To take upstream's newer work, use chapter 7.
+This chapter makes the `dan-maio` suite current, from a fresh clone, in one
+pass:
 
-| Step | What it does                                   | Time             |
-| ---- | ---------------------------------------------- | ---------------- |
-| 1    | clone the suite with all its submodules        | minutes          |
-| 2    | set up the suite's tools and links             | a minute         |
-| 3    | install and link the test configurations       | minutes          |
-| 4    | run the tests                                  | minutes to hours |
-| 5    | if it is a second clone: give the machine back | a minute         |
+1. it takes the newest work of the upstream suite
+   (`micro-os-plus/micro-os-plus-iii-suite`, branch `development`);
+2. it takes the newest commit of every `dan-maio` repository of the SMP work:
+   the kernel with its tests (`rtos`, whose `rtos/tests` holds all the test
+   applications and platforms), the five ports and the five device packages;
+3. it tests the result, and publishes it as the new `smp` of
+   `dan-maio/micro-os-plus-iii-suite`.
 
-What you need: `git`, `node`, `npm`, and `xpm` 0.23.2 or later
-(`npm install --global xpm`). `xpm` installs the compilers and QEMU itself.
+| Step | What it does                                                    | Time     |
+| ---- | --------------------------------------------------------------- | -------- |
+| 8.1  | clone the `dan-maio` suite, fetch upstream                      | minutes  |
+| 8.2  | bring the fork's `development` and `master` level with upstream | seconds  |
+| 8.3  | merge upstream's `development` into `smp`                       | a minute |
+| 8.4  | bring every `dan-maio` repository to its newest commit          | a minute |
+| 8.5  | install, link and test                                          | hours    |
+| 8.6  | commit and push `smp`                                           | a minute |
+| 8.7  | update the usual clone, `~/Work_SMP`                            | minutes  |
 
-### 8.1 Clone
+What you need: `git`, `node`, `npm`, `xpm` 0.23.2 or later
+(`npm install --global xpm`), and `gh` for 8.6. `xpm` installs the compilers and
+QEMU itself. Steps 8.2 and 8.6 write to GitHub: they need push rights on
+`dan-maio/micro-os-plus-iii-suite`.
+
+The `dan-maio` repositories integrated in step 8.4:
+
+| Folder                                  | Repository                                   | Branch           |
+| --------------------------------------- | -------------------------------------------- | ---------------- |
+| `rtos` (kernel and `rtos/tests`)        | `dan-maio/micro-os-plus-iii`                 | `smp-2026-11-27` |
+| `targets/architectures/cortexm`         | `dan-maio/micro-os-plus-iii-cortexm`         | `smp`            |
+| `targets/architectures/synthetic-posix` | `dan-maio/micro-os-plus-iii-posix-arch`      | `smp`            |
+| `targets/architectures/aarch32`         | `dan-maio/micro-os-plus-iii-aarch32`         | `smp`            |
+| `targets/architectures/aarch64`         | `dan-maio/micro-os-plus-iii-aarch64`         | `smp`            |
+| `targets/architectures/riscv`           | `dan-maio/micro-os-plus-iii-riscv`           | `smp`            |
+| `targets/devices/bcm283x`               | `dan-maio/micro-os-plus-iii-devices-bcm283x` | `smp`            |
+| `targets/devices/rk3506`                | `dan-maio/micro-os-plus-iii-devices-rk3506`  | `smp`            |
+| `targets/devices/rp2xxx`                | `dan-maio/micro-os-plus-iii-devices-rp2xxx`  | `smp`            |
+| `targets/devices/stm32f4`               | `dan-maio/micro-os-plus-iii-devices-stm32f4` | `smp`            |
+| `targets/devices/storage`               | `dan-maio/micro-os-plus-iii-devices-storage` | `smp`            |
+
+To only use the published suite, without integrating anything, run 8.1, then
+8.5, and skip the rest.
+
+### 8.1 Clone the dan-maio suite, fetch upstream
 
 ```sh
+SUITE=/tmp/micro-os-plus-iii-suite-fresh       # any new folder
 git clone -b smp --recurse-submodules \
-  https://github.com/dan-maio/micro-os-plus-iii-suite.git
-cd micro-os-plus-iii-suite
-git submodule status | grep -v '^ ' || echo "all submodules at their recorded commits"
+  https://github.com/dan-maio/micro-os-plus-iii-suite.git "$SUITE"
+cd "$SUITE"
+git remote add upstream https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+git fetch upstream
 ```
 
-- `-b smp` is needed: the fork's default branch is `master`, which is upstream's
-  suite without the SMP work.
-- The last command must print `all submodules at their recorded commits`.
+`-b smp` is needed: the fork's default branch is `master`, upstream's suite
+without the SMP work. Lines such as `Could not access submodule '…'` during the
+fetch are harmless.
 
-### 8.2 Set up the suite
+### 8.2 Bring the fork's development and master level with upstream
+
+```sh
+git push origin upstream/development:refs/heads/development
+git push origin upstream/master:refs/heads/master
+```
+
+Both are fast-forwards: the fork's `development` and `master` only mirror
+upstream. If one is refused, someone committed to it: find out what before going
+on.
+
+### 8.3 Merge upstream's development into smp
+
+```sh
+git log --oneline smp..upstream/development    # empty: nothing to merge, go to 8.4
+git merge --no-commit upstream/development
+```
+
+If the merge stops with conflicts, resolve them with block B of section 7.1
+(steps 2 to 6): upstream's version of its own files, the `dan-maio` entries put
+back into `.gitmodules`, the SMP kernel and ports kept. Its check (a) must print
+nothing before going on.
+
+### 8.4 Bring every dan-maio repository to its newest commit
+
+```sh
+SMP_PATHS="rtos targets/architectures/cortexm targets/architectures/synthetic-posix
+  targets/architectures/aarch32 targets/architectures/aarch64 targets/architectures/riscv
+  targets/devices/bcm283x targets/devices/rk3506 targets/devices/rp2xxx
+  targets/devices/stm32f4 targets/devices/storage"
+
+node maintenance/scripts/update-submodules.mjs --dry-run $SMP_PATHS   # what would move
+node maintenance/scripts/update-submodules.mjs $SMP_PATHS             # move them
+git submodule update --init --recursive
+git diff --submodule=log -- $SMP_PATHS                                # the new commits
+```
+
+- The script follows the branch that `.gitmodules` names for each folder (the
+  table above), switches each folder to that branch and fast-forwards it. It
+  reports each one as `current` or `outdated`; on 2026-12-09 all eleven were
+  `current`.
+- Only these eleven folders are named: the third-party packages and lwIP stay
+  where upstream and the suite put them.
+- A repository with uncommitted changes or unpushed commits is left untouched
+  and reported: push its work first (in its own clone), then run the script
+  again.
+
+### 8.5 Install, link and test
 
 ```sh
 npm install
 npm --prefix rtos/tests install
-xpm run xpm-link-submodules
-```
-
-`xpm run xpm-link-submodules` registers every package of this clone with `xpm`,
-machine-wide: from now on this clone is **the active suite** on the machine
-(step 8.5).
-
-### 8.3 Install and link the test configurations
-
-```sh
+xpm run xpm-link-submodules        # this clone becomes the active suite
 cd rtos/tests
 xpm install
-xpm run install-ci
-xpm run link-dependencies-ci
+xpm run install-latest
+xpm run link-dependencies-latest
 xpm run check-groups
-xpm run check-links
+xpm run check-links                # must end: "all links point into <this folder> or into the store"
+xpm run test-latest > ../../test-latest.log 2>&1
+grep -E 'tests passed|\*\*\*Failed|\*\*\*Timeout' ../../test-latest.log
+cd ../..
 ```
 
-- `check-links` must end with
-  `all links point into <this folder> or into the store`.
-- `ci` is the group the GitHub CI runs. For more configurations, use `latest`
-  (native and every QEMU platform) instead of `ci` in the two commands above.
+- `test-latest` runs 36 configurations (native GCC and clang, and every QEMU
+  platform, Debug and Release) and takes over an hour. Every line of the `grep`
+  must say `100% tests passed`. For a quicker check, use `ci` instead of
+  `latest` in `install-`, `link-dependencies-` and `test-` (12 configurations,
+  minutes).
 - Run the commands one after another, never at the same time as another
-  `xpm install` on the same machine.
+  `xpm install` on the machine.
+- The boards are tested as in `HOWTO.md` chapters 7 and 8.
 
-### 8.4 Test
+### 8.6 Commit and push smp
 
-Still in `rtos/tests`, choose one:
+Only when 8.5 passed. One commit per kind of change:
 
 ```sh
-xpm run test-ci                                  # 12 configurations, minutes
-xpm run test-latest                              # 36 configurations, hours; needs install-latest
-xpm run test --config qemu-cortex-m0-cmake-gcc-debug   # one configuration
+# The merge of 8.3, if there was one.
+git add package-lock.json
+git commit                         # "Merge upstream development into smp"
+
+# The new dan-maio commits of 8.4, if any moved.
+git add $SMP_PATHS
+git commit                         # "update submodules": for each folder, old..new and the subjects
+
+git push origin smp
+gh run list -R dan-maio/micro-os-plus-iii-suite -b smp -L 1    # the CI run
 ```
 
-Each configuration ends with a line
-`100% tests passed, 0 tests failed out of N`. The network and USB tests are
-skipped under QEMU. The tests on the boards are described in `HOWTO.md` chapters
-7 and 8.
+The CI decides on GNU/Linux x64 and Arm; the macOS jobs run but do not decide
+(section 5.8).
 
-The results of 2026-12-09, for `smp` at `98f4f57`: `test-latest` 36 of 36
-configurations (482 tests, 0 failed); the GitHub CI on GNU/Linux x64 and Arm, 12
-of 12 each.
-
-### 8.5 Give the machine back (only for a second clone)
-
-If another clone of the suite is normally used on this machine (for example
-`~/Work_SMP/micro-os-plus-iii-suite`), make it the active suite again when done:
+### 8.7 Update the usual clone, ~/Work_SMP
 
 ```sh
 cd ~/Work_SMP/micro-os-plus-iii-suite
-xpm run xpm-link-submodules
+git pull --ff-only origin smp
+git submodule sync --recursive
+git submodule update --init --recursive
+npm install
+npm --prefix rtos/tests install
+xpm run xpm-link-submodules        # ~/Work_SMP is the active suite again
+xpm run check-links -C rtos/tests
 ```
 
-Without this, its builds fail `check-links`, because the machine-wide links
-still point into the fresh clone. To delete the fresh clone, delete its folder
-after this step.
+Then delete the fresh clone's folder. Without `xpm-link-submodules` here, builds
+in `~/Work_SMP` fail `check-links`, because the machine-wide links still point
+into the fresh clone.
