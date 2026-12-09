@@ -21,6 +21,7 @@ upstream's `development` at `b672fc4`.
 5. [Keeping it up to date with upstream, step by step](#5-keeping-it-up-to-date-with-upstream-step-by-step)
 6. [Inadvertences found, and their fixes](#6-inadvertences-found-and-their-fixes)
 7. [Quick reference](#7-quick-reference)
+8. [Quick start: a fresh clone of the SMP suite, as published](#8-quick-start-a-fresh-clone-of-the-smp-suite-as-published)
 
 ## 1. In short
 
@@ -814,5 +815,102 @@ Tried on 2026-12-09 in `/tmp/micro-os-plus-iii-suite-merge`, with upstream's
   applied to upstream's `.gitmodules`, they give exactly the same file.
 - Block C: run; all 36 configurations of `test-latest` passed (482 tests, 0
   failed; the network and USB tests are skipped under QEMU), in 77 minutes.
-- Block D: the return of the active suite to `~/Work_SMP` was run; the commit
-  waits for approval. Section 7.2 was not yet run.
+- Block D: run; the merge was committed in that clone (`02f364e`) and pushed to
+  `smp`, with the workflows and documents (`98f4f57`).
+- Afterwards: the fork's `development` and `master` were brought level with
+  upstream (`b672fc4`), and `~/Work_SMP` took the new `smp` with
+  `git pull --ff-only origin smp`. The GitHub CI passed on GNU/Linux x64 and Arm
+  (12 configurations each).
+
+## 8. Quick start: a fresh clone of the SMP suite, as published
+
+This chapter only uses the SMP suite as it is on GitHub: clone it, set it up,
+and test it. Nothing is merged from upstream, nothing is changed, and nothing is
+pushed. To take upstream's newer work, use chapter 7.
+
+| Step | What it does                                   | Time             |
+| ---- | ---------------------------------------------- | ---------------- |
+| 1    | clone the suite with all its submodules        | minutes          |
+| 2    | set up the suite's tools and links             | a minute         |
+| 3    | install and link the test configurations       | minutes          |
+| 4    | run the tests                                  | minutes to hours |
+| 5    | if it is a second clone: give the machine back | a minute         |
+
+What you need: `git`, `node`, `npm`, and `xpm` 0.23.2 or later
+(`npm install --global xpm`). `xpm` installs the compilers and QEMU itself.
+
+### 8.1 Clone
+
+```sh
+git clone -b smp --recurse-submodules \
+  https://github.com/dan-maio/micro-os-plus-iii-suite.git
+cd micro-os-plus-iii-suite
+git submodule status | grep -v '^ ' || echo "all submodules at their recorded commits"
+```
+
+- `-b smp` is needed: the fork's default branch is `master`, which is upstream's
+  suite without the SMP work.
+- The last command must print `all submodules at their recorded commits`.
+
+### 8.2 Set up the suite
+
+```sh
+npm install
+npm --prefix rtos/tests install
+xpm run xpm-link-submodules
+```
+
+`xpm run xpm-link-submodules` registers every package of this clone with `xpm`,
+machine-wide: from now on this clone is **the active suite** on the machine
+(step 8.5).
+
+### 8.3 Install and link the test configurations
+
+```sh
+cd rtos/tests
+xpm install
+xpm run install-ci
+xpm run link-dependencies-ci
+xpm run check-groups
+xpm run check-links
+```
+
+- `check-links` must end with
+  `all links point into <this folder> or into the store`.
+- `ci` is the group the GitHub CI runs. For more configurations, use `latest`
+  (native and every QEMU platform) instead of `ci` in the two commands above.
+- Run the commands one after another, never at the same time as another
+  `xpm install` on the same machine.
+
+### 8.4 Test
+
+Still in `rtos/tests`, choose one:
+
+```sh
+xpm run test-ci                                  # 12 configurations, minutes
+xpm run test-latest                              # 36 configurations, hours; needs install-latest
+xpm run test --config qemu-cortex-m0-cmake-gcc-debug   # one configuration
+```
+
+Each configuration ends with a line
+`100% tests passed, 0 tests failed out of N`. The network and USB tests are
+skipped under QEMU. The tests on the boards are described in `HOWTO.md` chapters
+7 and 8.
+
+The results of 2026-12-09, for `smp` at `98f4f57`: `test-latest` 36 of 36
+configurations (482 tests, 0 failed); the GitHub CI on GNU/Linux x64 and Arm, 12
+of 12 each.
+
+### 8.5 Give the machine back (only for a second clone)
+
+If another clone of the suite is normally used on this machine (for example
+`~/Work_SMP/micro-os-plus-iii-suite`), make it the active suite again when done:
+
+```sh
+cd ~/Work_SMP/micro-os-plus-iii-suite
+xpm run xpm-link-submodules
+```
+
+Without this, its builds fail `check-links`, because the machine-wide links
+still point into the fresh clone. To delete the fresh clone, delete its folder
+after this step.
