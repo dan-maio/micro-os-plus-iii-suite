@@ -16,6 +16,15 @@ GitHub), and phases 2 to 5 were run as a trial in `/tmp`, with success:
 section 13. Sections 2 to 9 describe the state before that, as the analysis was
 written.
 
+**Update, 2026-12-09:** the suite is now the `smp` branch of the fork
+`dan-maio/micro-os-plus-iii-suite`, cloned as
+`~/Work_SMP/micro-os-plus-iii-suite`; `~/Work_SMP/micro-os-plus-iii-smp-suite`
+is the earlier local suite, and the names in this document refer to it. With
+upstream's `package.json` of 2026-12-09, the five
+`xpm link -C targets/devices/<name>` lines are no longer added: upstream's
+`xpm-link-submodules` links every submodule with an `xpack` section. The current
+procedure is `SMP-SUITE-FROM-UPSTREAM.md`.
+
 ## Contents
 
 1. [The verdict](#1-the-verdict)

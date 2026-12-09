@@ -27,15 +27,15 @@ order, and to give the same result on any GNU/Linux machine. Written on
 The suite is a superproject without code of its own. Its submodules, each fixed
 at one commit:
 
-| Folder                                                                  | Repository                                                                     | Branch              |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
-| `rtos`                                                                  | `dan-maio/micro-os-plus-iii` (the kernel and its tests)                        | `smp-2026-11-27`    |
-| `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}` | `dan-maio/micro-os-plus-iii-{cortexm,posix-arch,aarch32,aarch64,riscv}`        | `smp`               |
-| `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}`               | `dan-maio/micro-os-plus-iii-devices-<name>`                                    | `smp`               |
-| `targets/devices/{qemu-cortexm,stm32f411ret6-cubemx}`                   | upstream's device packages (not yet used by the tests)                         | `xpack-development` |
-| `tests/sources`                                                         | upstream's test sources (not used by the SMP tests, which are in `rtos/tests`) | `xpack-development` |
-| `helpers/{top,tests}`                                                   | upstream's maintenance helpers (`npm-packages-helper`, `build-helper-xpack`)   | `master`            |
-| `3rd-party/*`                                                           | the `xpack-3rd-party` and `xpack-segger` xPacks, and lwIP                      | as recorded         |
+| Folder                                                                             | Repository                                                                     | Branch              |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
+| `rtos`                                                                             | `dan-maio/micro-os-plus-iii` (the kernel and its tests)                        | `smp-2026-11-27`    |
+| `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}`            | `dan-maio/micro-os-plus-iii-{cortexm,posix-arch,aarch32,aarch64,riscv}`        | `smp`               |
+| `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}`                          | `dan-maio/micro-os-plus-iii-devices-<name>`                                    | `smp`               |
+| `targets/devices/{qemu-cortexm,stm32{f411ret6,f767zit6,h533ret6,h745zit6}-cubemx}` | upstream's device packages (not yet used by the tests)                         | `xpack-development` |
+| `tests/sources`                                                                    | upstream's test sources (not used by the SMP tests, which are in `rtos/tests`) | `xpack-development` |
+| `helpers/{top,tests}`                                                              | upstream's maintenance helpers (`npm-packages-helper`, `build-helper-xpack`)   | `master`            |
+| `3rd-party/*`                                                                      | the `xpack-3rd-party` and `xpack-segger` xPacks, and lwIP                      | as recorded         |
 
 All the tests live in `rtos/tests`. A test configuration is named
 `<platform>-cmake-<toolchain>-<debug|release>` (for example
@@ -138,12 +138,16 @@ git -C 3rd-party/lwip/lwip checkout -q STABLE-2_2_1_RELEASE
 git add 3rd-party/lwip/lwip       # record the tag's commit, not lwIP's master
 ```
 
-Then, in `package.json`, add the five lines
-`"xpm link -C targets/devices/<name>"` (`bcm283x`, `rk3506`, `rp2xxx`,
-`stm32f4`, `storage`) to the `xpm-link-submodules` action, and continue with
-section 4. To get exactly the published `smp`, set each SMP submodule to the
-commit `smp` records (`git submodule status` in a clone of it, then
-`git -C <path> checkout <commit>` and `git add <path>`).
+With upstream's `package.json` of 2026-12-09 or later, nothing else is needed:
+its `xpm-link-submodules` action is one line
+(`foreach-submodule.mjs --has-property=xpack -- xpm link`) that links every
+submodule with an `xpack` section, the five SMP device packages included. Only
+with an older upstream, whose action is a list of `xpm link -C` lines, add the
+five lines `"xpm link -C targets/devices/<name>"` (`bcm283x`, `rk3506`,
+`rp2xxx`, `stm32f4`, `storage`). Then continue with section 4. To get exactly
+the published `smp`, set each SMP submodule to the commit `smp` records
+(`git submodule status` in a clone of it, then `git -C <path> checkout <commit>`
+and `git add <path>`).
 
 Without the `git add`, a later `git submodule update` puts lwIP back on the
 commit recorded when it was added (lwIP's `master`). Run on 2026-12-05 in `/tmp`
@@ -174,9 +178,11 @@ Every working session starts the same way, in this order:
    git merge upstream/development
    ```
 
-   The conflicts, when there are any, are in `.gitmodules`, `package.json` and
-   the `rtos` pointer: keep the SMP entries and add upstream's new ones (both
-   sides), and keep the SMP kernel for `rtos` and the SMP ports.
+   The conflicts, when there are any, are in `.gitmodules`, `package.json`,
+   `README.md`, `.claude/project.md`, and the `rtos` and port pointers: take
+   upstream's version of its four files, put the SMP entries back into
+   `.gitmodules`, and keep the SMP kernel and ports. The commands are block B of
+   `SMP-SUITE-FROM-UPSTREAM.md` section 7.1, used for the merge of 2026-12-09.
 
 3. **Bring every submodule in, recursively, in the local folder** (the kernel,
    the ports, the devices, and whatever upstream added):
@@ -304,6 +310,13 @@ configurations, on the Pi 3 B and the Zero 2 W, and stopped `test-latest` at
 example `xpm run test-aarch32-rpi3b-cmake-gcc`, which runs debug, then release),
 then run the pair actions of the platforms that `test-latest` did not reach, in
 the order of the list above.
+
+On 2026-12-09, after the merge of upstream's `development` (`b672fc4`), a fresh
+clone in `/tmp` passed all 36 configurations of `test-latest` at the first try:
+482 tests, 0 failed (the network and USB tests are skipped under QEMU), in 77
+minutes, with the same counts as above. The GitHub CI passed on GNU/Linux x64
+and Arm (12 configurations each); the macOS jobs, non-blocking, failed 9 of the
+14 native tests, as before (`MACOS-NATIVE-TESTS.md`).
 
 ## 6. One configuration, step by step
 

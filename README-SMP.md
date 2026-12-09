@@ -14,26 +14,29 @@ Chapter 24 is the plan this repository implements.
 
 ## The submodules
 
-| Path                                      | Project                                                                                                          | Branch                                              |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `rtos/`                                   | `micro-os-plus-iii`, the SMP kernel; the tests are in `rtos/tests/`                                              | `smp-2026-11-27`                                    |
-| `targets/architectures/cortexm/`          | `micro-os-plus-iii-cortexm`                                                                                      | `smp`                                               |
-| `targets/architectures/synthetic-posix/`  | `micro-os-plus-iii-posix-arch`                                                                                   | `smp`                                               |
-| `targets/architectures/aarch32/`          | `micro-os-plus-iii-aarch32`                                                                                      | `smp`                                               |
-| `targets/architectures/aarch64/`          | `micro-os-plus-iii-aarch64`                                                                                      | `smp`                                               |
-| `targets/architectures/riscv/`            | `micro-os-plus-iii-riscv`                                                                                        | `smp`                                               |
-| `targets/devices/bcm283x/`                | `micro-os-plus-iii-devices-bcm283x`                                                                              | `smp`                                               |
-| `targets/devices/rk3506/`                 | `micro-os-plus-iii-devices-rk3506`                                                                               | `smp`                                               |
-| `targets/devices/rp2xxx/`                 | `micro-os-plus-iii-devices-rp2xxx`                                                                               | `smp`                                               |
-| `targets/devices/stm32f4/`                | `micro-os-plus-iii-devices-stm32f4`                                                                              | `smp`                                               |
-| `targets/devices/storage/`                | `micro-os-plus-iii-devices-storage`                                                                              | `smp`                                               |
-| `3rd-party/arm/arm-cmsis-core/`           | `arm-cmsis-core-xpack`                                                                                           | `xpack-development`, at the upstream suite's commit |
-| `3rd-party/arm/arm-cmsis-rtos-validator/` | `arm-cmsis-rtos-validator-xpack`                                                                                 | the same                                            |
-| `3rd-party/chan/chan-fatfs/`              | `chan-fatfs-xpack`                                                                                               | the same                                            |
-| `3rd-party/libucontext/libucontext/`      | `libucontext-xpack`                                                                                              | the same                                            |
-| `3rd-party/segger/segger-rtt/`            | `segger-rtt-xpack`                                                                                               | the same                                            |
-| `3rd-party/segger/segger-system-view/`    | `segger-system-view-xpack`                                                                                       | the same                                            |
-| `3rd-party/lwip/lwip/`                    | lwIP, at `STABLE-2_2_1_RELEASE`; the kernel's `tests/third_party/lwip/` is an identical subset of it (154 files) | `master`                                            |
+| Path                                                                                                  | Project                                                                                                          | Branch                                              |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `rtos/`                                                                                               | `micro-os-plus-iii`, the SMP kernel; the tests are in `rtos/tests/`                                              | `smp-2026-11-27`                                    |
+| `targets/architectures/cortexm/`                                                                      | `micro-os-plus-iii-cortexm`                                                                                      | `smp`                                               |
+| `targets/architectures/synthetic-posix/`                                                              | `micro-os-plus-iii-posix-arch`                                                                                   | `smp`                                               |
+| `targets/architectures/aarch32/`                                                                      | `micro-os-plus-iii-aarch32`                                                                                      | `smp`                                               |
+| `targets/architectures/aarch64/`                                                                      | `micro-os-plus-iii-aarch64`                                                                                      | `smp`                                               |
+| `targets/architectures/riscv/`                                                                        | `micro-os-plus-iii-riscv`                                                                                        | `smp`                                               |
+| `targets/devices/bcm283x/`                                                                            | `micro-os-plus-iii-devices-bcm283x`                                                                              | `smp`                                               |
+| `targets/devices/rk3506/`                                                                             | `micro-os-plus-iii-devices-rk3506`                                                                               | `smp`                                               |
+| `targets/devices/rp2xxx/`                                                                             | `micro-os-plus-iii-devices-rp2xxx`                                                                               | `smp`                                               |
+| `targets/devices/stm32f4/`                                                                            | `micro-os-plus-iii-devices-stm32f4`                                                                              | `smp`                                               |
+| `targets/devices/storage/`                                                                            | `micro-os-plus-iii-devices-storage`                                                                              | `smp`                                               |
+| `3rd-party/arm/arm-cmsis-core/`                                                                       | `arm-cmsis-core-xpack`                                                                                           | `xpack-development`, at the upstream suite's commit |
+| `3rd-party/arm/arm-cmsis-rtos-validator/`                                                             | `arm-cmsis-rtos-validator-xpack`                                                                                 | the same                                            |
+| `3rd-party/chan/chan-fatfs/`                                                                          | `chan-fatfs-xpack`                                                                                               | the same                                            |
+| `3rd-party/libucontext/libucontext/`                                                                  | `libucontext-xpack`                                                                                              | the same                                            |
+| `3rd-party/segger/segger-rtt/`                                                                        | `segger-rtt-xpack`                                                                                               | the same                                            |
+| `3rd-party/segger/segger-system-view/`                                                                | `segger-system-view-xpack`                                                                                       | the same                                            |
+| `3rd-party/lwip/lwip/`                                                                                | lwIP, at `STABLE-2_2_1_RELEASE`; the kernel's `tests/third_party/lwip/` is an identical subset of it (154 files) | `master`                                            |
+| `targets/devices/qemu-cortexm/`, `targets/devices/stm32{f411ret6,f767zit6,h533ret6,h745zit6}-cubemx/` | upstream's device packages; not yet used by the SMP tests                                                        | `xpack-development`                                 |
+| `tests/sources/`                                                                                      | upstream's test sources (`micro-os-plus-iii-tests-xpack`); the SMP tests are in `rtos/tests/`                    | `xpack-development`                                 |
+| `helpers/top/`, `helpers/tests/`                                                                      | upstream's maintenance helpers                                                                                   | `master`                                            |
 
 ### The submodule rule
 
@@ -72,10 +75,18 @@ upstream's philosophy and implementation (section 3.2, step 4). The merge of
 2026-12-05 brought upstream's `tests/sources`, `helpers/top`, `helpers/tests`,
 `targets/devices/qemu-cortexm` and `targets/devices/stm32f411ret6-cubemx`
 submodules, which the SMP tests do not use yet, and upstream's maintenance
-scripts (`ADD-SUBMODULES.md`, sections 10 and 13). `README.md` is upstream's;
-this file is the SMP's. Work on a submodule is done in it (or in its own clone
-next to this folder), pushed to its GitHub branch, and only then recorded here:
-never record a commit that is not pushed.
+scripts (`ADD-SUBMODULES.md`, sections 10 and 13). The merge of 2026-12-09
+(upstream's `b672fc4`, `SMP-SUITE-FROM-UPSTREAM.md` chapter 5) brought
+upstream's renamed repositories (`micro-os-plus-iii-rtos-xpack`,
+`micro-os-plus-iii-architecture-<name>-xpack`, `micro-os-plus-iii-tests-xpack`;
+the SMP entries keep their `dan-maio` repositories), three more STM32 device
+submodules, the `foreach-submodule` script, and the one-line
+`xpm-link-submodules` action, which links every submodule with an `xpack`
+section, the five SMP device packages included, so the SMP no longer adds lines
+to it. `README.md` and `.claude/project.md` are upstream's, unchanged; this file
+is the SMP's. Work on a submodule is done in it (or in its own clone next to
+this folder), pushed to its GitHub branch, and only then recorded here: never
+record a commit that is not pushed.
 
 ## Getting started
 

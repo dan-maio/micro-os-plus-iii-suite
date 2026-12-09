@@ -63,7 +63,9 @@ lessons in Chapter 25. What remains, most important first. Written on
    The suite's GitHub home is the fork `dan-maio/micro-os-plus-iii-suite`,
    branch `smp`. Since 2026-12-05 the fork follows upstream's `development`
    branch: its `development` mirrors upstream's, and `smp` is upstream's
-   `development` plus the SMP commits (`HOWTO.md` section 3.2). This
+   `development` plus the SMP commits (`HOWTO.md` section 3.2); upstream's
+   `development` was merged again on 2026-12-09 (`b672fc4`, merge `02f364e`),
+   and the fork's `development` and `master` were brought level with it. This
    `~/Work_SMP` folder is a clone of the fork (`origin`, with `upstream` as a
    second remote), and `smp` is pushed from it; the fork's workflows run on
    GNU/Linux, and on macOS as non-blocking jobs (item 4).
@@ -146,7 +148,9 @@ lessons in Chapter 25. What remains, most important first. Written on
    `aarch32-rpi3b` debug (in two runs) and `aarch64-rpi3b` debug, each time
    `RV_MailQueue.c` line 238; each passed on a rerun. In a third run of the same
    day (on `~/Work_SMP`, after the merge of upstream's `development`), all 36
-   configurations passed the first time.
+   configurations passed the first time. On 2026-12-09, after the next merge,
+   the same: all 36 passed the first time (482 tests), in a fresh clone in
+   `/tmp`, with the configurations run one at a time (no parallel load).
 
 7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
    null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from

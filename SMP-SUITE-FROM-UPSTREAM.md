@@ -821,6 +821,12 @@ Tried on 2026-12-09 in `/tmp/micro-os-plus-iii-suite-merge`, with upstream's
   upstream (`b672fc4`), and `~/Work_SMP` took the new `smp` with
   `git pull --ff-only origin smp`. The GitHub CI passed on GNU/Linux x64 and Arm
   (12 configurations each).
+- Then, the same day, the kernel's `rtos/tests/package.json` was brought closer
+  to upstream's (kernel `0f3054af`, suite `798d502` and `42d69c5`): the 53
+  former action names (aliases and hand-written chains) were removed, as
+  upstream has none, and the two family chains became upstream's
+  `test-qemu-cortex-cmake-all` and `test-synthetic-posix-cmake-all`. The
+  commands of this document do not use the removed names.
 
 ## 8. Quick start: a fresh clone, with upstream and the dan-maio repositories integrated
 

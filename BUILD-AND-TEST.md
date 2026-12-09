@@ -4163,6 +4163,14 @@ which is outside the repository and therefore outside version control.
 
 ## 24. Plan: configure, build, and test `~/Work_SMP` the way the suite does
 
+**Note, 2026-12-09:** chapters 24 and 25 record the work of 2026-12-02 to
+2026-12-04, on the earlier local suite `~/Work_SMP/micro-os-plus-iii-smp-suite`.
+The suite is now the `smp` branch of the fork `dan-maio/micro-os-plus-iii-suite`
+(`~/Work_SMP/micro-os-plus-iii-suite`), merged with upstream's `development`;
+the former action names they mention (`link-deps`, `test-<platform>-cmake`, …)
+were removed on 2026-12-09 (`rtos/docs/tests/RUNNING-TESTS.md` §3 lists their
+replacements). The current procedure is `SMP-SUITE-FROM-UPSTREAM.md`.
+
 This chapter is a plan. Nothing in it has been done, and no file of `~/Work_SMP`
 was changed to write it.
 
