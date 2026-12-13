@@ -17,6 +17,9 @@ order, and to give the same result on any GNU/Linux machine. Written on
 > and adapt it, unless you want to see or rebuild what the SMP work changes
 > (section 3.1). Upstream's later changes reach the SMP suite by merging
 > (section 3.2), not by cloning upstream again.
+>
+> Every command used to make and use `~/Work_SMP`, one by one, from an empty
+> folder: [`superproject_commands.md`](superproject_commands.md).
 
 ## Contents
 
