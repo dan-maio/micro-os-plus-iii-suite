@@ -6,6 +6,18 @@ and the hardware tests, board by board. The steps are meant to be followed in
 order, and to give the same result on any GNU/Linux machine. Written on
 2026-12-04, for the `smp` branch of `dan-maio/micro-os-plus-iii-suite`.
 
+> **Start here: one clone, from `dan-maio`.** The SMP suite is used by cloning
+> **`dan-maio/micro-os-plus-iii-suite`**, branch **`smp`**, with its
+> submodules (section 3). That one command fetches all 30 submodules from the
+> right places (the SMP kernel and ports from `dan-maio`, the rest from
+> upstream and third parties) at the recorded commits: nothing has to be
+> adapted by hand. Then section 4 (one-time setup) and section 5 (tests).
+>
+> Do **not** start from upstream's suite (`micro-os-plus/micro-os-plus-iii-suite`)
+> and adapt it, unless you want to see or rebuild what the SMP work changes
+> (section 3.1). Upstream's later changes reach the SMP suite by merging
+> (section 3.2), not by cloning upstream again.
+
 ## Contents
 
 1. [What you get](#1-what-you-get)
@@ -185,6 +197,20 @@ toolchains, QEMU, the xPack OpenOCD) is installed per configuration by
 
 ## 3. Clone
 
+There are two ways to get the suite. **Use the first one**; the second exists
+only to understand or rebuild the SMP changes.
+
+|                       | 3: clone `dan-maio`'s suite (the normal way)        | 3.1: clone upstream's suite, then adapt it                                      |
+| --------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Clone from            | `dan-maio/micro-os-plus-iii-suite`, branch `smp`    | `micro-os-plus/micro-os-plus-iii-suite`, branch `development`                   |
+| Commands              | one `git clone`                                     | the clone, then about 15 commands                                               |
+| What has to be done   | nothing: `.gitmodules` already points to `dan-maio` | replace 6 submodules, add 7, set each SMP submodule to the commit `smp` records |
+| Result                | the published `smp`, exactly                        | the same suite, once the commits are set by hand                                |
+| Use it for            | everyday work and all the tests                     | seeing exactly what the SMP work changes; rebuilding `smp` if it were lost      |
+| Upstream's later work | merged into `smp` (section 3.2)                     | the same                                                                        |
+
+The normal way:
+
 ```sh
 cd ~/Work_SMP                     # any parent folder
 git clone -b smp --recurse-submodules \
@@ -214,8 +240,12 @@ git submodule status
 
 ### 3.1 The same suite, built from upstream's suite
 
-The `smp` branch can also be rebuilt from upstream's own suite, which shows
-exactly what the SMP work adds. In an empty folder:
+**Not needed to use the suite** (that is section 3). This is the other way: start
+from upstream's suite and turn it into the SMP suite by hand. It shows exactly
+what the SMP work changes, and rebuilds `smp` if the fork were ever lost. The
+changes are: the kernel (`rtos`) and the five architecture ports replaced by the
+`dan-maio` forks, the six SMP device packages and lwIP added (section 1 has the
+full list). In an empty folder:
 
 ```sh
 git clone -b development --recurse-submodules \
@@ -259,8 +289,8 @@ and `git add <path>`).
 
 Without the `git add`, a later `git submodule update` puts lwIP back on the
 commit recorded when it was added (lwIP's `master`). Run on 2026-12-05 in `/tmp`
-(then from upstream's `master`, `a887105`): all 18 submodules at the commits of
-the published `smp`, the setup of section 4 and `check-links` passed; the
+(then from upstream's `master`, `a887105`, when the suite had 18 submodules;
+it has 30 since): all 18 submodules at the commits of the published `smp`, the setup of section 4 and `check-links` passed; the
 configurations tested (native, every QEMU Cortex-M platform, AArch32, and the
 Zero 2 W under AArch64) all passed, except the two known intermittent QEMU
 failures (`TODO.md` items 5 and 6). The run was stopped before the other AArch64
