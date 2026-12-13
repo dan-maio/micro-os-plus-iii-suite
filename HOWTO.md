@@ -507,6 +507,24 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
     `make -C platforms/aarch64-rpi4b/tests/usb_big_test/host`, then run
     `platforms/aarch64-rpi4b/tests/usb_big_test/host/usb_test_host --big` when
     the test waits for the PC.
+- **The board's address without its console:** `eth-tcp-server` prints it only
+  on the UART console. When your terminal holds the console, find it on the
+  LAN while the test starts: ping every address of the subnet once, then look
+  for a Raspberry Pi MAC (`dc:a6:32`, `e4:5f:01`, `d8:3a:dd`, `2c:cf:67`; or
+  `02:52:50:49:34:42`, the test's own address when the firmware gives none):
+
+  ```sh
+  for i in $(seq 1 254); do ping -c1 -W1 192.168.1.$i >/dev/null & done; wait
+  ip neigh | grep -iE 'dc:a6:32|e4:5f:01|d8:3a:dd|2c:cf:67|02:52:50:49:34:42'
+  ```
+
+  The test waits 60 s for the client after it is ready.
+
+- 2026-12-13, in the suite after the merge of upstream's `cae61f0`, debug
+  build: 22 of 22. `usb_big_test` with `usb_test_host --big 8388608` started
+  when `1d6b:0104` appeared (8 MiB, echo identical, CRC checked on the SD
+  card); `eth-tcp-server` on a rerun, the client started once the board's
+  address was found on the LAN as above; every reset fixture passed.
 - More: `rtos/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
