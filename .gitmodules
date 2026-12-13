@@ -101,3 +101,7 @@
 [submodule "3rd-party/lwip/lwip"]
 	path = 3rd-party/lwip/lwip
 	url = https://github.com/lwip-tcpip/lwip.git
+[submodule "targets/devices/esp32"]
+	path = targets/devices/esp32
+	url = https://github.com/dan-maio/micro-os-plus-iii-devices-esp32.git
+	branch = smp

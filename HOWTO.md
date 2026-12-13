@@ -31,7 +31,7 @@ at one commit:
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
 | `rtos`                                                                             | `dan-maio/micro-os-plus-iii` (the kernel and its tests)                        | `smp-2026-11-27`    |
 | `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}`            | `dan-maio/micro-os-plus-iii-{cortexm,posix-arch,aarch32,aarch64,riscv}`        | `smp`               |
-| `targets/devices/{bcm283x,rk3506,rp2xxx,stm32f4,storage}`                          | `dan-maio/micro-os-plus-iii-devices-<name>`                                    | `smp`               |
+| `targets/devices/{bcm283x,esp32,rk3506,rp2xxx,stm32f4,storage}`                    | `dan-maio/micro-os-plus-iii-devices-<name>`                                    | `smp`               |
 | `targets/devices/{qemu-cortexm,stm32{f411ret6,f767zit6,h533ret6,h745zit6}-cubemx}` | upstream's device packages (not yet used by the tests)                         | `xpack-development` |
 | `tests/sources`                                                                    | upstream's test sources (not used by the SMP tests, which are in `rtos/tests`) | `xpack-development` |
 | `helpers/{top,tests}`                                                              | upstream's maintenance helpers (`npm-packages-helper`, `build-helper-xpack`)   | `master`            |
@@ -72,8 +72,9 @@ toolchains, QEMU, the xPack OpenOCD) is installed per configuration by
 | `xfel`                                            | the MangoPi MQ-Pro only                                                             |
 | the Raspberry Pi OpenOCD fork                     | the RISC-V Pico 2 boards only (8.7)                                                 |
 | the WCH OpenOCD fork                              | the CH32V307 only (8.10)                                                            |
+| Espressif's OpenOCD (`openocd-esp32`)             | the ESP32-C6 only (8.12)                                                            |
 | the Wi-Fi firmware files                          | the VisionFive 2 Lite and MangoPi Wi-Fi tests only (8.8, 8.9)                       |
-| an access point's SSID and passphrase             | the Wi-Fi tests only; given at configure time, never committed                      |
+| an access point's SSID and passphrase             | the Wi-Fi tests only; given at configure time (the ESP32-C6: in a header), never committed |
 
 ## 3. Clone
 
@@ -127,8 +128,8 @@ for p in cortexm:cortexm synthetic-posix:posix-arch aarch32:aarch32 \
     "https://github.com/dan-maio/micro-os-plus-iii-${p##*:}.git" smp
 done
 
-# add the five SMP device packages, and lwIP at its release tag
-for d in bcm283x rk3506 rp2xxx stm32f4 storage; do
+# add the six SMP device packages, and lwIP at its release tag
+for d in bcm283x esp32 rk3506 rp2xxx stm32f4 storage; do
   git submodule add -q -b smp \
     "https://github.com/dan-maio/micro-os-plus-iii-devices-$d.git" \
     "targets/devices/$d"
@@ -141,10 +142,10 @@ git add 3rd-party/lwip/lwip       # record the tag's commit, not lwIP's master
 With upstream's `package.json` of 2026-12-09 or later, nothing else is needed:
 its `xpm-link-submodules` action is one line
 (`foreach-submodule.mjs --has-property=xpack -- xpm link`) that links every
-submodule with an `xpack` section, the five SMP device packages included. Only
+submodule with an `xpack` section, the six SMP device packages included. Only
 with an older upstream, whose action is a list of `xpm link -C` lines, add the
-five lines `"xpm link -C targets/devices/<name>"` (`bcm283x`, `rk3506`,
-`rp2xxx`, `stm32f4`, `storage`). Then continue with section 4. To get exactly
+six lines `"xpm link -C targets/devices/<name>"` (`bcm283x`, `esp32`,
+`rk3506`, `rp2xxx`, `stm32f4`, `storage`). Then continue with section 4. To get exactly
 the published `smp`, set each SMP submodule to the commit `smp` records
 (`git submodule status` in a clone of it, then `git -C <path> checkout <commit>`
 and `git add <path>`).
@@ -431,6 +432,7 @@ Some tests need a program on the PC during the run.
 | `UOS_VF2_PROBE`                    | `-D`        | the VisionFive 2 Lite probe: `daplink` (default) or `picoprobe`            |
 | `UOS_RISCV_PICO_OPENOCD`           | `-D`        | the Raspberry Pi OpenOCD, for the RISC-V Pico 2 boards                     |
 | `UOS_RISCV_WCH_OPENOCD`            | `-D`        | the WCH OpenOCD, for the CH32V307                                          |
+| `UOS_ESP_OPENOCD`                  | `-D`        | Espressif's OpenOCD, for the ESP32-C6 (default: under `~/.espressif`)      |
 | `WIFI_TEST_SSID`, `WIFI_TEST_PASS` | `-D`        | the access point, for the Wi-Fi tests                                      |
 | `UOS_MQPRO_RESET`                  | environment | `1`: `xfel reset` after a MangoPi test (normally not)                      |
 
@@ -592,6 +594,29 @@ needs no board.
   `usb-cdc-stream`.
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`; the host side is started by
   CTest.
+
+### 8.12 WeAct ESP32-C6-A (`riscv-esp32c6-weact`, 20 tests)
+
+- **Board:** its **USB** connector (the ESP32-C6's own USB Serial/JTAG, not
+  the "UART" one) to the PC; it is both the probe and the console
+  (`/dev/ttyACM0`). Flash below 0x400000 (the original firmware) is never
+  written.
+- **Needs** Espressif's OpenOCD (`openocd-esp32`, installed by ESP-IDF under
+  `~/.espressif/tools`, found there, or set `UOS_ESP_OPENOCD`); the xPack
+  OpenOCD has no ESP32-C6 target. No ESP-IDF installation is needed to build:
+  the chip support and the ESP-IDF files it uses are in the device package
+  `targets/devices/esp32`.
+- **Wi-Fi:** the network's name and password go in
+  `platforms/riscv-esp32c6-weact/tests/wifi-scan/wifi-credentials.h`, which
+  Git ignores (copy `wifi-credentials.h.example`); without it, `wifi-scan`
+  and `wifi-echo` fail with "no network configured". For `wifi-echo` the PC
+  must be on the same LAN; CTest starts the host side.
+- **Run:** `ctest --test-dir build/<C> -L hwd -V`.
+- **By you, during the run:** `fs-test` asks whether to delete its files
+  (`y` or `n` on `/dev/ttyACM0`); with no answer within 60 s the files are
+  kept.
+- More: `platforms/riscv-esp32c6-weact/README.md`, and the package's
+  `docs/ESP32-C6.md`.
 
 ## 9. Working on the sources
 

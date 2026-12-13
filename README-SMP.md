@@ -23,6 +23,7 @@ Chapter 24 is the plan this repository implements.
 | `targets/architectures/aarch64/`                                                                      | `micro-os-plus-iii-aarch64`                                                                                      | `smp`                                               |
 | `targets/architectures/riscv/`                                                                        | `micro-os-plus-iii-riscv`                                                                                        | `smp`                                               |
 | `targets/devices/bcm283x/`                                                                            | `micro-os-plus-iii-devices-bcm283x`                                                                              | `smp`                                               |
+| `targets/devices/esp32/`                                                                              | `micro-os-plus-iii-devices-esp32`                                                                                | `smp`                                               |
 | `targets/devices/rk3506/`                                                                             | `micro-os-plus-iii-devices-rk3506`                                                                               | `smp`                                               |
 | `targets/devices/rp2xxx/`                                                                             | `micro-os-plus-iii-devices-rp2xxx`                                                                               | `smp`                                               |
 | `targets/devices/stm32f4/`                                                                            | `micro-os-plus-iii-devices-stm32f4`                                                                              | `smp`                                               |
@@ -57,10 +58,11 @@ Chapter 24 is the plan this repository implements.
 
 The SMP submodules point at their GitHub repositories, under `dan-maio`,
 published on 2026-12-04: the kernel (`micro-os-plus-iii`, branch
-`smp-2026-11-27`), the five ports and the five device packages (branch `smp`).
+`smp-2026-11-27`), the five ports and the device packages (branch `smp`).
 The device packages were made into repositories on 2026-12-02, with their
 history extracted from the `micro-os-plus-iii-smp2` superproject
-(`git subtree split`, which gave back their original commits). The third-party
+(`git subtree split`, which gave back their original commits); `esp32` was
+added on 2026-12-13, from the WeAct ESP32-C6-A board work. The third-party
 packages come from their public repositories.
 
 This suite is the `smp` branch of `dan-maio/micro-os-plus-iii-suite`, a fork of
@@ -82,7 +84,7 @@ upstream's renamed repositories (`micro-os-plus-iii-rtos-xpack`,
 the SMP entries keep their `dan-maio` repositories), three more STM32 device
 submodules, the `foreach-submodule` script, and the one-line
 `xpm-link-submodules` action, which links every submodule with an `xpack`
-section, the five SMP device packages included, so the SMP no longer adds lines
+section, the SMP device packages included, so the SMP no longer adds lines
 to it. `README.md` and `.claude/project.md` are upstream's, unchanged; this file
 is the SMP's. Work on a submodule is done in it (or in its own clone next to
 this folder), pushed to its GitHub branch, and only then recorded here: never
