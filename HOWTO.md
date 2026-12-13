@@ -570,16 +570,41 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   (256 KiB echoed, stream on the SD card).
 - More: `rtos/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
-### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b`, `aarch64-rpi3b`, 15 tests)
+### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
 
 As the Zero 2 W (8.2): same probes and SD-card rule (`arm_64bit=1` for
-`aarch64-rpi3b`). No USB or network test: none needs the PC.
+`aarch64-rpi3b`). No USB gadget test: the BCM2837's DWC2 port is wired to
+the on-board LAN9514 hub, so `usb_test` is built for QEMU only.
+
+`aarch64-rpi3b` has two Ethernet tests, as the Pi 4 B (8.1), on its own
+`net/src/`: a polled DWC2 USB host, the SMSC LAN9514 driver (hub port 1,
+`0424:ec00`) and the Pi 4 B's lwIP glue. They need a cable to a network
+with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
+
+- `eth-net`: link, DHCP, a ping to the gateway, the log on the SD card.
+- `eth-tcp-server`: a TCP echo server on port 7, waiting 60 s
+  (`ETH_TCP_WAIT_S`) for the host client. The address is printed on the
+  UART only; otherwise find the board by its MAC (`b8:27:eb:...`, from the
+  firmware) with a ping sweep and `ip neigh`, then run
+  `rtos/tests/platforms/aarch64-rpi3b/tests/eth-tcp-server/eth-tcp-host.py <address>`.
+- Under QEMU, `eth-net` brings up the USB host and enumerates what it finds
+  (QEMU's `raspi3b` has the DWC2 host but no LAN9514), then reports SKIP.
+- The board's MAC address comes from the firmware through the mailbox, and
+  needs the mailbox fix in `micro-os-plus-iii-devices-bcm283x` `b23ac6f`.
+  Before it, a timed-out USB power-on call left its reply in the mailbox and
+  the MAC query read it, so the board used the local address
+  `02:52:50:49:33:42`.
 
 - 2026-12-13, `aarch64-rpi3b`, in the suite after the merge of upstream's
   `cae61f0`, debug build, `PROBE=olimex` (Olimex ARM-USB-OCD, `15ba:0003`):
   15 of 15 at the first try (30 CTest cases with the reset fixtures), the
   first hardware run of the Pi 3 B after the migration. `aarch32-rpi3b` was
   not run on hardware.
+- 2026-12-13, `aarch64-rpi3b`, debug build, `PROBE=olimex`, after the
+  Ethernet tests were added (kernel `c2b17c75`, bcm283x `b23ac6f`): 17 of 17
+  (34 CTest cases), `eth-tcp-server` served by `eth-tcp-host.py`
+  (256 KiB echoed identical, 3 to 5.5 Mbit/s each way). QEMU:
+  `aarch64-rpi3b` 26 of 26, `aarch32-rpi3b` 24 of 24.
 
 ### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 21 tests)
 
