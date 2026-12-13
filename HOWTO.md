@@ -614,6 +614,13 @@ the migration.
   `cortexm-pico2-rp2350b-psram`, `cortexm-nucleof411`, `cortexm-weactf411`,
   `cortexm-weactf412`) run the same way, with the probe of
   `rtos/docs/tests/RUNNING-TESTS.md` §7.2.
+- 2026-12-13, `cortexm-weactf411`, in the suite after the merge of upstream's
+  `cae61f0`, debug build, with a WCH-Link in its Arm (CMSIS-DAP) mode
+  (`1a86:8011`, accepted by the platform's `openocd.cfg`): 5 of 5 at the first
+  try, `spi-pipeline` (the board's SPI NOR flash, through its flat file
+  system) included; `rtos-apis`, `mutex-stress` and `cmsis-os-validator` run
+  the kernel's SMP scheduler on its one Cortex-M4F. The board's console is
+  USART1 (PA9/PA10); CTest reads the verdict over semihosting.
 
 ### 8.6 The same boards under QEMU
 
