@@ -663,9 +663,28 @@ needs no board.
 - **Loader:** `xfel` (no OpenOCD).
 - **Firmware,** for the Wi-Fi tests (not in Git): `rtw8723d_fw.bin` (Realtek
   RTL8723D, linux-firmware's `rtw88/rtw8723d_fw.bin`) into
-  `platforms/riscv-mangopi-mq-pro/wifi/src/third_party/rtw88/`.
+  `platforms/riscv-mangopi-mq-pro/wifi/src/third_party/rtw88/`. Most
+  distributions ship it compressed:
+  `zstd -d /usr/lib/firmware/rtw88/rtw8723d_fw.bin.zst -o <that folder>/rtw8723d_fw.bin`
+  (28884 bytes).
 - **Configure** with `-D WIFI_TEST_SSID=… -D WIFI_TEST_PASS=…`, then build.
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`.
+- **The SD card tests** (`sd_test`, `smp-mat-sdcard-test`, `smp-num-test`,
+  `smp-pipeline-test`) need a card in the slot, and the board put in FEL from
+  the card's own image (the platform's `README.md`). With a JTAG adapter in
+  the microSD slot (an SD card sniffer wired to JTAG) there is no card: the
+  four fail at once with `storage: SD init FAILED (errno 5)`, and the other
+  18 run in FEL with `xfel` as usual.
+- The Wi-Fi settings can be read from the credentials file as in section 8.2;
+  the bare `cmake` then stops with "`riscv-none-elf-g++` is not a full path
+  and was not found in the PATH" (the toolchain is on the `PATH` only inside
+  `xpm`), but the two settings are already in the cache, and
+  `xpm run setup --config <C>` then configures the build.
+- 2026-12-13, in the suite after the merge of upstream's `cae61f0`, debug
+  build, with a JTAG adapter in the microSD slot: 18 of 18 at the first try,
+  `wifi-net` and `wifi-ram-disk` included (CTest started the PC side of
+  `wifi-ram-disk`, which found the board by its beacon); the four SD card
+  tests failed for want of a card, as above.
 
 ### 8.10 Milk-V Duo (`riscv-milkv-duo`, 21 tests)
 
