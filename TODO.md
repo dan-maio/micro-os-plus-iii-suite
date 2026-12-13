@@ -277,6 +277,16 @@ unavailable`: another program had just opened it, most likely ModemManager,
     low-speed devices (keyboards, mice) are skipped. Needed for a USB host
     test with such devices; a USB 2.0 stick would work as it is.
 
+16. **Merge upstream into the kernel and port forks.** The suite merge keeps
+    the kernel and the five ports at the SMP commits, so upstream's changes to
+    them arrive only by merging upstream's `xpack-development` into each fork.
+    On 2026-12-13: the kernel lacks 165 upstream commits (shared history since
+    2026-10-01; 24 patches missing, 103 diverged), including fixes #144 to
+    #162; `cortexm` 30 (its review fixes #1 to #12, Armv8-M stack limits);
+    `synthetic-posix` 26 (fixes #3 to #6); `aarch32`, `aarch64` and `riscv` 1
+    each. Do it in a separate branch per fork, then QEMU everywhere and the
+    boards. HOWTO section 1.1 has the table.
+
 ## Reminders
 
 - One suite is active on a machine at a time: the machine-wide `xpm link`

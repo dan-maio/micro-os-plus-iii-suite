@@ -24,21 +24,125 @@ order, and to give the same result on any GNU/Linux machine. Written on
 
 ## 1. What you get
 
-The suite is a superproject without code of its own. Its submodules, each fixed
-at one commit:
+The suite is a superproject without code of its own: one git repository whose
+submodules are 30 other git repositories, each fixed at one commit. Cloned with
+its submodules (section 3), it gives 31 git repositories in one folder, and
+nothing else is needed to build and test. This section says where each one
+comes from, which ones are the SMP work, and how far they follow upstream
+µOS++ (the `micro-os-plus` organisation on GitHub).
 
-| Folder                                                                             | Repository                                                                                    | Branch              |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------- |
-| `rtos`                                                                             | `dan-maio/micro-os-plus-iii` (the kernel and its tests)                                       | `smp-2026-11-27`    |
-| `targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}`            | `dan-maio/micro-os-plus-iii-{cortexm,posix-arch,aarch32,aarch64,riscv}`                       | `smp`               |
-| `targets/devices/{bcm283x,esp32,rk3506,rp2xxx,stm32f4,storage}`                    | `dan-maio/micro-os-plus-iii-devices-<name>`                                                   | `smp`               |
-| `targets/devices/{qemu-cortexm,stm32{f411ret6,f767zit6,h533ret6,h745zit6}-cubemx}` | upstream's device packages (not yet used by the tests)                                        | `xpack-development` |
-| `tests/sources`                                                                    | upstream's test sources (not used by the SMP tests, which are in `rtos/tests`)                | `xpack-development` |
-| `helpers/{top,tests}`                                                              | upstream's maintenance helpers (`npm-packages-helper`, `build-helper-xpack`)                  | `master`            |
-| `helpers/website`                                                                  | upstream's website template (`docusaurus-template-liquid`)                                    | `master`            |
-| `libraries/micro-test-plus`                                                        | upstream's µTest++ (not used by the SMP tests)                                                | `xpack-development` |
-| `targets/devices/raspberrypi`, `3rd-party/raspberrypi/pico-sdk`                    | upstream's Raspberry Pi device package and the Pico SDK xPack (not yet used by the SMP tests) | `xpack-development` |
-| `3rd-party/*`                                                                      | the `xpack-3rd-party` and `xpack-segger` xPacks, and lwIP                                     | as recorded         |
+There are four kinds:
+
+- **The SMP forks** (1.1): the suite, the kernel and the five architecture
+  ports. They are GitHub forks of upstream's repositories, under `dan-maio`,
+  with the SMP work on their own branches.
+- **The SMP device packages** (1.2): six repositories of the SMP suite's own,
+  under `dan-maio`, not forks; upstream has no counterpart.
+- **Upstream µOS++ repositories** (1.3) and **third-party repositories** (1.4):
+  used unchanged, at the commit upstream's suite records (lwIP is the only
+  addition).
+
+The states below are those of 2026-12-13 (suite `smp` after the Pi 3 B
+Ethernet work).
+
+### 1.1 The SMP forks (7)
+
+| Folder                                  | Repository (`dan-maio`)        | Branch           | Upstream parent (`micro-os-plus`)                      |
+| --------------------------------------- | ------------------------------ | ---------------- | ------------------------------------------------------ |
+| `.` (the suite)                         | `micro-os-plus-iii-suite`      | `smp`            | `micro-os-plus-iii-suite`                              |
+| `rtos`                                  | `micro-os-plus-iii`            | `smp-2026-11-27` | `micro-os-plus-iii-rtos-xpack`                         |
+| `targets/architectures/aarch32`         | `micro-os-plus-iii-aarch32`    | `smp`            | `micro-os-plus-iii-architecture-aarch32-xpack`         |
+| `targets/architectures/aarch64`         | `micro-os-plus-iii-aarch64`    | `smp`            | `micro-os-plus-iii-architecture-aarch64-xpack`         |
+| `targets/architectures/cortexm`         | `micro-os-plus-iii-cortexm`    | `smp`            | `micro-os-plus-iii-architecture-cortexm-xpack`         |
+| `targets/architectures/riscv`           | `micro-os-plus-iii-riscv`      | `smp`            | `micro-os-plus-iii-architecture-riscv-xpack`           |
+| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-posix-arch` | `smp`            | `micro-os-plus-iii-architecture-synthetic-posix-xpack` |
+
+- `rtos` is the **SMP kernel** and all the tests the SMP suite runs
+  (`rtos/tests`). The repository is `dan-maio/micro-os-plus-iii`; the SMP work
+  is on its branch `smp-2026-11-27`, not in a repository named `-smp`. The
+  older `dan-maio` repositories `micro-os-plus-iii-smp2`, `-smp-riscv`,
+  `-smp-rust` and `-smp-zig` are not used by the suite (`micro-os-plus-iii-smp2`
+  is the one the suite's history was extracted from).
+- Upstream renamed its repositories (the kernel is now
+  `micro-os-plus-iii-rtos-xpack`, the ports
+  `micro-os-plus-iii-architecture-<name>-xpack`); GitHub still redirects the
+  former names.
+- **How they follow upstream.** The suite itself follows upstream's
+  `development` by merging (section 3.2); on 2026-12-13 it contains all of
+  upstream's `development` (`cae61f0`) and `master`. But the merge keeps the six
+  code forks at the SMP commits: upstream's changes to the kernel and the ports
+  reach the SMP suite only when each fork merges upstream's `xpack-development`
+  on its own. That has not been done for the kernel since 2026-10-01:
+
+  | Fork                          | Upstream commits not in it   | Shared history since | Of those, patch missing / code diverged |
+  | ----------------------------- | ---------------------------- | -------------------- | --------------------------------------- |
+  | kernel (`rtos`)               | 165 (37 more already ported) | 2026-10-01           | 24 / 103 (1 present)                    |
+  | `cortexm`                     | 30                           | 2025-09-24           | 9 / 21                                  |
+  | `synthetic-posix`             | 26                           | 2025-08-24           | 6 / 20                                  |
+  | `aarch32`, `aarch64`, `riscv` | 1 each (`package.json`)      | 2026-09-23           | trivial                                 |
+
+  Among the missing ones are kernel fixes (#144 to #162: `flags_wait()`,
+  `condvar`, `kill()`, mutex failure paths, consumed wake-ups, deferred
+  reschedule, element alignment, FPU barriers, `argc`/`argv`), the Cortex-M
+  port's review fixes (#1 to #12, Armv8-M stack limits) and the POSIX port's
+  (#3 to #6). See `TODO.md` item 16.
+
+### 1.2 The SMP device packages (6)
+
+| Folder                    | Repository (`dan-maio`)             | Branch | For                                     |
+| ------------------------- | ----------------------------------- | ------ | --------------------------------------- |
+| `targets/devices/bcm283x` | `micro-os-plus-iii-devices-bcm283x` | `smp`  | Raspberry Pi Zero 2 W, 3 B, 4 B         |
+| `targets/devices/esp32`   | `micro-os-plus-iii-devices-esp32`   | `smp`  | ESP32-C6                                |
+| `targets/devices/rk3506`  | `micro-os-plus-iii-devices-rk3506`  | `smp`  | Luckfox Lyra                            |
+| `targets/devices/rp2xxx`  | `micro-os-plus-iii-devices-rp2xxx`  | `smp`  | RP2040 and RP2350 (Pico, Pico 2)        |
+| `targets/devices/stm32f4` | `micro-os-plus-iii-devices-stm32f4` | `smp`  | STM32F411xE and STM32F412Rx             |
+| `targets/devices/storage` | `micro-os-plus-iii-devices-storage` | `smp`  | the SD card as a POSIX I/O block device |
+
+They are not GitHub forks and exist only in the SMP suite: there is nothing
+upstream to follow.
+
+### 1.3 Upstream µOS++ repositories, unchanged (9)
+
+| Folder                                                                     | Repository                                                   | Branch              |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------- |
+| `tests/sources`                                                            | `micro-os-plus/micro-os-plus-iii-tests-xpack`                | `xpack-development` |
+| `libraries/micro-test-plus`                                                | `micro-os-plus/micro-test-plus-xpack`                        | `xpack-development` |
+| `helpers/tests`                                                            | `micro-os-plus/build-helper-xpack`                           | `master`            |
+| `targets/devices/qemu-cortexm`                                             | `micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack` | `xpack-development` |
+| `targets/devices/raspberrypi`                                              | `micro-os-plus/micro-os-plus-iii-devices-raspberrypi-xpack`  | `xpack-development` |
+| `targets/devices/stm32{f411ret6,f767zit6,h533ret6,h745zit6}-cubemx` (four) | `micro-os-plus/device-<name>-cubemx-xpack`                   | `xpack-development` |
+
+Each is at exactly the commit upstream's suite records. `tests/sources`
+(upstream's test sources, at the newest commit of its branch) and µTest++ are
+not used by the SMP tests, which are in `rtos/tests`; the device packages here
+are not yet used by the SMP tests either.
+
+### 1.4 Third-party repositories, unchanged (10)
+
+| Folder                                                     | Repository                                              | Branch                     |
+| ---------------------------------------------------------- | ------------------------------------------------------- | -------------------------- |
+| `3rd-party/arm/arm-cmsis-core`, `arm-cmsis-rtos-validator` | `xpack-3rd-party/arm-cmsis-{core,rtos-validator}-xpack` | `xpack-development`        |
+| `3rd-party/chan/chan-fatfs`                                | `xpack-3rd-party/chan-fatfs-xpack`                      | `xpack-development`        |
+| `3rd-party/libucontext/libucontext`                        | `xpack-3rd-party/libucontext-xpack`                     | `xpack-development`        |
+| `3rd-party/raspberrypi/pico-sdk`                           | `xpack-3rd-party/raspberrypi-pico-sdk-xpack`            | `xpack-development`        |
+| `3rd-party/segger/segger-rtt`, `segger-system-view`        | `xpack-3rd-party/segger-{rtt,system-view}-xpack`        | `xpack-development`        |
+| `3rd-party/lwip/lwip`                                      | `lwip-tcpip/lwip` (the lwIP project)                    | a pinned commit, no branch |
+| `helpers/top`                                              | `xpack/npm-packages-helper`                             | `master`                   |
+| `helpers/website`                                          | `xpack/docusaurus-template-liquid`                      | `master`                   |
+
+All at the commit upstream's suite records, except lwIP, which upstream's
+suite does not have: the SMP suite adds it for the Wi-Fi and Ethernet tests.
+
+### 1.5 In short
+
+| Kind                        | How many | Changed by the SMP work | Follows upstream                                                     |
+| --------------------------- | -------- | ----------------------- | -------------------------------------------------------------------- |
+| SMP forks                   | 7        | yes                     | the suite by merging; the six code forks only when merged one by one |
+| SMP device packages         | 6        | yes (their own)         | nothing to follow                                                    |
+| upstream µOS++, third-party | 19       | no                      | the commits upstream's suite records                                 |
+
+To see it for yourself: `git config -f .gitmodules --get-regexp url` lists
+every submodule's repository, and `git submodule status` the recorded commits.
 
 All the tests live in `rtos/tests`. A test configuration is named
 `<platform>-cmake-<toolchain>-<debug|release>` (for example
