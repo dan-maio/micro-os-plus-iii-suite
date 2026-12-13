@@ -685,6 +685,10 @@ needs no board.
   `wifi-net` and `wifi-ram-disk` included (CTest started the PC side of
   `wifi-ram-disk`, which found the board by its beacon); the four SD card
   tests failed for want of a card, as above.
+- The same day, with a card in the slot (no JTAG adapter), again only `xfel`:
+  22 of 22 at the first try. Each SD card test mounted the card's FAT volume
+  (a 512 MiB window at LBA 65536 of a 60906 MiB card) and kept its files in
+  `/sd/tests/`; `sd_test` skips its `seed.bin` comparison on a boot card.
 
 ### 8.10 Milk-V Duo (`riscv-milkv-duo`, 21 tests)
 
