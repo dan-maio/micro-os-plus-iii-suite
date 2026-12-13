@@ -571,12 +571,18 @@ needs no board.
 - **Configure** with `-D WIFI_TEST_SSID=… -D WIFI_TEST_PASS=…`, then build.
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`.
 
-### 8.10 Milk-V Duo (`riscv-milkv-duo`, 20 tests)
+### 8.10 Milk-V Duo (`riscv-milkv-duo`, 21 tests)
 
 - **Board:** booted from its SD card with the minimal `fip.bin`.
 - **Probe:** the Sipeed probe, through the xPack OpenOCD (the attach is
   retried).
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`.
+- `amp-c906l-test` starts the CV1800B's second C906 and exchanges messages
+  with it in both directions; it holds the second core in reset again at
+  its end.
+- The console is UART4, header pins 4 (TX) and 5 (RX), 115200 baud; pins 16
+  and 17 are the JTAG's. After a lost JTAG link (OpenOCD reports all ones,
+  or `dmcontrol=0x0`) the Duo and the probe need a power cycle by hand.
 
 ### 8.11 CH32V307V-EVT (`riscv-ch32v307-evt`, 9 tests)
 
