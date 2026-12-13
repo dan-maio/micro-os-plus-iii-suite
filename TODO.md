@@ -155,6 +155,11 @@ lessons in Chapter 25. What remains, most important first. Written on
    PATH=$PWD/xpacks/.bin:$PATH ctest -R smp-pipeline-test-qemu --repeat until-fail:10
    ```
 
+   Again on 2026-12-13, after the merge of upstream's `development` (`cae61f0`),
+   in a fresh clone in `~/Work_SMP`: `aarch32-rpi3b` debug, the guest's progress
+   lines stopping at t = 29 s of 30, then the 1000 s timeout; it passed in 2
+   reruns of the test alone (30.5 s each).
+
 6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
    the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU
    timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug, 58 of
@@ -169,6 +174,11 @@ lessons in Chapter 25. What remains, most important first. Written on
    names (suite `b6cad90`): all 36 passed the first time. In a second full run
    of the same day (suite `3818c54`), `aarch64-rpi4b` debug failed 3 checks at
    `RV_MsgQueue.c` line 188 (`TC_MsgFromThreadToISR`); it passed in 2 reruns.
+   On 2026-12-13, after the merge of upstream's `development` (`cae61f0`), in
+   a fresh clone in `~/Work_SMP`: `aarch32-rpi3b` debug (59 of 60, `RV_MsgQueue.c`
+   line 188; it passed in 2 reruns) and `aarch64-rpi4b` debug (58 of 60,
+   `RV_MailQueue.c` line 238 and `RV_MsgQueue.c` line 188; it passed in 3
+   reruns).
 
 7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
    null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from
@@ -182,26 +192,50 @@ lessons in Chapter 25. What remains, most important first. Written on
    Again on 2026-12-09, in the second full run of the day (suite `3818c54`): the
    SD-writer thread, from `sleep_for()`, after about 8 s; the configuration
    passed 20 of 20 on a rerun.
+   Again on 2026-12-13, after the merge of upstream's `cae61f0`, and for the
+   first time in a debug build: native xPack GCC debug, run while a board's
+   hardware tests ran on the same PC. The SD-writer thread, from `sleep_for()`
+   (`smp-pipeline-test/main.cpp` line 394), `critical_section::enter()`,
+   `reschedule()`, `switch_stacks()`, a null read on CPU 3 after about 7 s. A
+   new clue: the crash report lists the same thread, `sdwrt1`, as the current
+   thread of CPU 2 and of CPU 3, which points to the hand-over of a thread
+   between two CPUs in the POSIX port's `switch_stacks()`, rather than to the
+   test.
 
 8. **`raspberrypi-pico`** runs `xpm link @xpack-3rd-party/raspberrypi-pico-sdk`,
    which has no submodule and no development link on this machine, so its
    `link-dependencies` fails on that line. The configuration builds with the
    installed release. Either add the Pico SDK as a submodule
-   (`3rd-party/raspberrypi/...`) or remove that link command.
+   (`3rd-party/raspberrypi/...`) or remove that link command. The merge of
+   2026-12-13 (upstream's `cae61f0`) brought upstream's
+   `3rd-party/raspberrypi/pico-sdk` submodule, which `xpm-link-submodules`
+   links: check whether `link-dependencies` of `raspberrypi-pico` now passes,
+   and close this item if it does.
+
+9. **The USB CDC host script gives up when the new tty is busy.** On
+   2026-12-13, on the Milk-V Duo (`smp-test-usb-cdc-acm`), the host script
+   (`rtos/tests/platforms/riscv-pico2/usb-host.py cdc`, started by
+   `cmake/uos-hwd-host.py`) found `/dev/ttyACM1` as soon as the board's device
+   enumerated, and failed to open it with `[Errno 11] Resource temporarily
+unavailable`: another program had just opened it, most likely ModemManager,
+   which probes every new `ttyACM` device. The test failed on the PC side
+   while the board waited for its line; the same script run by hand a minute
+   later passed, and so did the test rerun alone. Fix: retry the open for a
+   few seconds on `EAGAIN` and `EBUSY` before giving up.
 
 ## In one release
 
-9. **Remove the former names.** The former action names were removed on
-   2026-12-09, as upstream has none (53 actions: `test-native-cmake*`,
-   `link-deps`, `link-deps-all`, `test-<platform>-cmake`, `build-<board>-cmake`,
-   `test-cortex-cmake`, `test-smp-cmake`, `test-qemu-riscv-cmake`,
-   `test-synthetic-posix-cmake`, `install-qemu-cortex-latest`,
-   `test-qemu-cortex-latest`, `run-qemu-cortex-latest`, `clean-cortex-cmake`,
-   `clean-synthetic-posix-cmake`, `clean-native-cmake`); the two family chains
-   became upstream's `test-qemu-cortex-cmake-all` and
-   `test-synthetic-posix-cmake-all` (`rtos/docs/tests/RUNNING-TESTS.md`). Left:
-   the `native-cmake-*` configurations and the `prepare` alias, and `link-deps`
-   in the README of the `riscv` and `cortexm` ports.
+10. **Remove the former names.** The former action names were removed on
+    2026-12-09, as upstream has none (53 actions: `test-native-cmake*`,
+    `link-deps`, `link-deps-all`, `test-<platform>-cmake`, `build-<board>-cmake`,
+    `test-cortex-cmake`, `test-smp-cmake`, `test-qemu-riscv-cmake`,
+    `test-synthetic-posix-cmake`, `install-qemu-cortex-latest`,
+    `test-qemu-cortex-latest`, `run-qemu-cortex-latest`, `clean-cortex-cmake`,
+    `clean-synthetic-posix-cmake`, `clean-native-cmake`); the two family chains
+    became upstream's `test-qemu-cortex-cmake-all` and
+    `test-synthetic-posix-cmake-all` (`rtos/docs/tests/RUNNING-TESTS.md`). Left:
+    the `native-cmake-*` configurations and the `prepare` alias, and `link-deps`
+    in the README of the `riscv` and `cortexm` ports.
 
 ## Reminders
 

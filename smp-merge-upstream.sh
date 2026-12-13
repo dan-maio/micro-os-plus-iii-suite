@@ -67,7 +67,7 @@ for p in cortexm:cortexm synthetic-posix:posix-arch aarch32:aarch32 \
   sm "targets/architectures/${p%%:*}" url "$G/micro-os-plus-iii-${p##*:}.git"
   sm "targets/architectures/${p%%:*}" branch smp
 done
-for d in bcm283x rk3506 rp2xxx stm32f4 storage; do
+for d in bcm283x esp32 rk3506 rp2xxx stm32f4 storage; do
   sm "targets/devices/$d" path "targets/devices/$d"
   sm "targets/devices/$d" url "$G/micro-os-plus-iii-devices-$d.git"
   sm "targets/devices/$d" branch smp

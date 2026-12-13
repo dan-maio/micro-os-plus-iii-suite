@@ -85,7 +85,14 @@ the SMP entries keep their `dan-maio` repositories), three more STM32 device
 submodules, the `foreach-submodule` script, and the one-line
 `xpm-link-submodules` action, which links every submodule with an `xpack`
 section, the SMP device packages included, so the SMP no longer adds lines
-to it. `README.md` and `.claude/project.md` are upstream's, unchanged; this file
+to it. The merge of 2026-12-13 (upstream's `cae61f0`) brought upstream's
+µTest++ (`libraries/micro-test-plus`), its Raspberry Pi device package and
+the Pico SDK xPack (`targets/devices/raspberrypi`,
+`3rd-party/raspberrypi/pico-sdk`), the website helper (`helpers/website`),
+none of them used by the SMP tests yet, newer third-party and helper
+commits, and three renamed npm scripts (`install-submodules`,
+`link-helper-submodules`, `generate-top-commons-submodules`). `README.md`
+and `.claude/project.md` are upstream's, unchanged; this file
 is the SMP's. Work on a submodule is done in it (or in its own clone next to
 this folder), pushed to its GitHub branch, and only then recorded here: never
 record a commit that is not pushed.
