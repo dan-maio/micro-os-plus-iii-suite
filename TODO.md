@@ -160,7 +160,10 @@ lessons in Chapter 25. What remains, most important first. Written on
    Again on 2026-12-13, after the merge of upstream's `development` (`cae61f0`),
    in a fresh clone in `~/Work_SMP`: `aarch32-rpi3b` debug, the guest's progress
    lines stopping at t = 29 s of 30, then the 1000 s timeout; it passed in 2
-   reruns of the test alone (30.5 s each).
+   reruns of the test alone (30.5 s each). The same day the test passed on
+   the real boards, every time: the Pi 3 B in AArch64 (33.7 s), the Zero 2 W
+   in AArch32 (38.2 s), the Pi 4 B, the Lyra and the MangoPi; the stall is
+   QEMU's alone.
 
 6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
    the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU

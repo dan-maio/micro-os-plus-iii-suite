@@ -570,10 +570,16 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   (256 KiB echoed, stream on the SD card).
 - More: `rtos/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
-### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b`, `aarch64-rpi3b`)
+### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b`, `aarch64-rpi3b`, 15 tests)
 
-As the Zero 2 W (8.2): same probes and SD-card rule. Not run on hardware after
-the migration.
+As the Zero 2 W (8.2): same probes and SD-card rule (`arm_64bit=1` for
+`aarch64-rpi3b`). No USB or network test: none needs the PC.
+
+- 2026-12-13, `aarch64-rpi3b`, in the suite after the merge of upstream's
+  `cae61f0`, debug build, `PROBE=olimex` (Olimex ARM-USB-OCD, `15ba:0003`):
+  15 of 15 at the first try (30 CTest cases with the reset fixtures), the
+  first hardware run of the Pi 3 B after the migration. `aarch32-rpi3b` was
+  not run on hardware.
 
 ### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 21 tests)
 
