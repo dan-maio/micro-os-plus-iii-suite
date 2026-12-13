@@ -510,12 +510,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
 - **The board's address without its console:** `eth-tcp-server` prints it only
   on the UART console. When your terminal holds the console, find it on the
   LAN while the test starts: ping every address of the subnet once, then look
-  for a Raspberry Pi MAC (`dc:a6:32`, `e4:5f:01`, `d8:3a:dd`, `2c:cf:67`; or
+  for a Raspberry Pi MAC (`dc:a6:32`, `e4:5f:01`, `d8:3a:dd`, `2c:cf:67`,
+  `88:a2:9e`, `b8:27:eb`, `28:cd:c1`; or
   `02:52:50:49:34:42`, the test's own address when the firmware gives none):
 
   ```sh
   for i in $(seq 1 254); do ping -c1 -W1 192.168.1.$i >/dev/null & done; wait
-  ip neigh | grep -iE 'dc:a6:32|e4:5f:01|d8:3a:dd|2c:cf:67|02:52:50:49:34:42'
+  ip neigh | grep -iE 'dc:a6:32|e4:5f:01|d8:3a:dd|2c:cf:67|88:a2:9e|b8:27:eb|28:cd:c1|02:52:50:49:34:42'
   ```
 
   The test waits 60 s for the client after it is ready.
@@ -545,6 +546,28 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
 - **By you:** `usb_test`:
   `python3 platforms/<platform>/tests/usb_test/send_file.py`; `wifi-tcp-server`:
   `python3 platforms/<platform>/tests/wifi-tcp-server/wifi-tcp-host.py`.
+- The Wi-Fi settings can come from the ESP32-C6's git-ignored credentials file
+  (section 8.12), so that they never appear in a command; then configure with
+  `setup` (a bare `cmake` with the build folder's tools first on the `PATH`
+  failed in CMake's `FindPython`):
+
+  ```sh
+  F=platforms/riscv-esp32c6-weact/tests/wifi-scan/wifi-credentials.h
+  S=$(sed -n 's/^#define WIFI_SSID *"\(.*\)"/\1/p' $F)
+  P=$(sed -n 's/^#define WIFI_PASSWORD *"\(.*\)"/\1/p' $F)
+  cmake -S . -B build/<C> -D WIFI_TEST_SSID="$S" -D WIFI_TEST_PASS="$P"
+  unset S P
+  xpm run setup --config <C> && xpm run build --config <C>
+  ```
+
+- **Finding the board for `wifi-tcp-server`** without its console: as in
+  section 8.1; the Zero 2 W's Wi-Fi uses the Raspberry Pi prefix `88:a2:9e`.
+- 2026-12-13, `aarch32-rpi-zero-2w`, in the suite after the merge of
+  upstream's `cae61f0`, debug build, `PROBE=cmsis-dap`: 18 of 18 at the first
+  try (36 CTest cases with the reset fixtures). `usb_test` with
+  `send_file.py <file> --get --terminate` started when `1d6b:0104` appeared
+  (64 KiB, read back identical); `wifi-tcp-server` with `wifi-tcp-host.py`
+  (256 KiB echoed, stream on the SD card).
 - More: `rtos/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b`, `aarch64-rpi3b`)
