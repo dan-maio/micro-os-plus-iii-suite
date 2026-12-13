@@ -325,7 +325,8 @@ On 2026-12-05 the commands of sections 3 to 5, run in a fresh clone of `smp`
 M3, M4F and M7F 3; 2×Cortex-M33 and `pico2-1cpu` 4; `cortexm-pico` and
 `cortexm-pico2` 6; `cortexm-pico2-rp2350b-psram` 3; the Zero 2 W 26 (AArch32 and
 AArch64); the Pi 3 B 24 (AArch32 and AArch64); the Pi 4 B 32; RISC-V 32 and 64
-bits 17. `test-latest` stops at the first failing configuration. The two known
+bits 17. Since 2026-12-13 `aarch64-rpi3b` has 26 (its two Ethernet tests,
+section 8.3). `test-latest` stops at the first failing configuration. The two known
 intermittent QEMU failures (`TODO.md` items 5 and 6) failed 4 tests in 3
 configurations, on the Pi 3 B and the Zero 2 W, and stopped `test-latest` at
 `aarch32-rpi3b`; in that case rerun the configuration with its pair action (for

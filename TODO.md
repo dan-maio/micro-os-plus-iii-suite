@@ -16,6 +16,7 @@ lessons in Chapter 25. What remains, most important first. Written on
    | Board                    | Tests | Notes                                                                                                                                                                                                                                                           |
    | ------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
    | `aarch64-rpi4b`          | 21    | `eth-tcp-server` with `eth-tcp-host.py` (board at `192.168.1.191`), `usb_big_test` with `usb_test_host --big`                                                                                                                                                   |
+   | `aarch64-rpi3b`          | 17    | 2026-12-13, `PROBE=olimex`; `eth-tcp-server` with `eth-tcp-host.py` (the board found by its MAC, `b8:27:eb:...`)                                                                                                                                                |
    | `cortexm-pico2`          | 21    | the two USB tests with `platforms/riscv-pico2/usb-host.py`, run by hand: CTest does not start it on this platform                                                                                                                                               |
    | `riscv-pico2`            | 21    | needs the Raspberry Pi OpenOCD (`UOS_RISCV_PICO_OPENOCD`; not found on this machine, built from source for the run)                                                                                                                                             |
    | `aarch32-rpi-zero-2w`    | 18    | `PROBE=cmsis-dap`; Wi-Fi tests need `WIFI_TEST_SSID`/`WIFI_TEST_PASS` at configure time; `usb_test` with `send_file.py`                                                                                                                                         |
@@ -26,8 +27,8 @@ lessons in Chapter 25. What remains, most important first. Written on
    | `riscv-milkv-duo`        | 20    | booted from its SD card (fip.bin)                                                                                                                                                                                                                               |
    | `riscv-ch32v307-evt`     | 9     | `usb-cdc-stream` needs a data cable from the board's P6 (USB HS) to the PC                                                                                                                                                                                      |
 
-   Left: the release builds, and the boards not run yet (`aarch32-rpi3b`,
-   `aarch64-rpi3b`, the other Cortex-M and RISC-V Pico boards). Run
+   Left: the release builds, and the boards not run yet (`aarch32-rpi3b`, the
+   other Cortex-M and RISC-V Pico boards). Run
    `send_file.py` as `python3 send_file.py`, not `python3 -I`: it imports
    `host_xfer.py` from its own folder.
 
@@ -252,6 +253,29 @@ unavailable`: another program had just opened it, most likely ModemManager,
     `test-synthetic-posix-cmake-all` (`rtos/docs/tests/RUNNING-TESTS.md`). Left:
     the `native-cmake-*` configurations and the `prepare` alias, and `link-deps`
     in the README of the `riscv` and `cortexm` ports.
+
+12. **The Pi 3 B Ethernet on AArch32.** `aarch64-rpi3b` has `eth-net` and
+    `eth-tcp-server` since 2026-12-13 (kernel `c2b17c75`); `aarch32-rpi3b` has
+    neither. The `net/src/` sources should build for AArch32 with the cache
+    maintenance in `usb_host.cpp` done through CP15, as the bcm283x gadget
+    driver does.
+13. **The Pi 3 B's USB power-on call times out.** On 2026-12-13 the aliased
+    `SET_POWER_STATE` (USB, wait for the domain) of
+    `micro-os-plus-iii-devices-bcm283x` timed out and its retry got no answer
+    either (`g_last_alias` 0, `g_last_code` 0, read through OpenOCD). USB
+    works because the firmware leaves the domain on. Worth a longer wait for
+    that call. Before the mailbox fix `b23ac6f`, the late reply also answered
+    the next call (the Ethernet MAC query).
+14. **The Zero 2 W's `led.hpp` talks to the mailbox on its own.** Its
+    `set_state()` rings the property channel with a lock of its own, not the
+    one in `mailbox.cpp`. Since `b23ac6f` a call drains stale replies before
+    it rings, so an LED call running at the same time on another core can
+    lose its reply (it returns false). Better: let `led.hpp` call
+    `mailbox::property_call()`.
+15. **The Pi 3 B's USB host does no split transactions.** `usb_host.cpp`
+    enumerates only high-speed devices behind the LAN9514's hub; full- and
+    low-speed devices (keyboards, mice) are skipped. Needed for a USB host
+    test with such devices; a USB 2.0 stick would work as it is.
 
 ## Reminders
 
