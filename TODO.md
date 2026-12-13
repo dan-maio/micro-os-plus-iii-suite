@@ -36,7 +36,9 @@ lessons in Chapter 25. What remains, most important first. Written on
    image), then a reset did not reach the board; each passed run alone, and
    `smp_test5` then `smp_test7` passed in a row. `smp_test7`'s gadget queues a
    64 KiB read after the header: a file that is a multiple of 512 bytes never
-   completes it (no short packet).
+   completes it (no short packet). On 2026-12-13 (suite after the merge of
+   upstream's `cae61f0`) only `smp_test5` failed so, at the same address; it
+   passed alone, and every test after it passed in the full run.
 
    On the VisionFive 2 Lite's Wi-Fi the PC's first TCP connection, right after
    the board's beacon, failed with "No route to host" in both runs (an ARP
@@ -223,9 +225,20 @@ unavailable`: another program had just opened it, most likely ModemManager,
    later passed, and so did the test rerun alone. Fix: retry the open for a
    few seconds on `EAGAIN` and `EBUSY` before giving up.
 
+10. **Lyra tests that pass without their PC side.** On 2026-12-13
+    `smp_test6` reported `RESULT: PASS` in a full run in which its host tool
+    (`usb_test_host --big`, 1 MiB) lost the device after its first read
+    (`LIBUSB_ERROR_IO`, then `LIBUSB_ERROR_NO_DEVICE`) and sent nothing; rerun
+    alone, with the tool started 5 s after `2207:0019` appeared, the transfer
+    passed (1 MiB echoed identical, in 91 s), but the board's verdict came at
+    75 s, before the transfer ended. `smp_test_int3` and `smp_test_int4`
+    passed too with no `kbd_forward` started by the run. The verdict of these
+    tests should require their PC side (the bytes received and their CRC, the
+    keystrokes counted), or report SKIP without it.
+
 ## In one release
 
-10. **Remove the former names.** The former action names were removed on
+11. **Remove the former names.** The former action names were removed on
     2026-12-09, as upstream has none (53 actions: `test-native-cmake*`,
     `link-deps`, `link-deps-all`, `test-<platform>-cmake`, `build-<board>-cmake`,
     `test-cortex-cmake`, `test-smp-cmake`, `test-qemu-riscv-cmake`,

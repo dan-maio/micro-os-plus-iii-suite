@@ -597,6 +597,14 @@ the migration.
     **not** a multiple of 512 bytes (for example 8000 bytes of text), then type
     `y` on the console;
   - `smp_test_int3`, `smp_test_int4`: `kbd_forward`.
+- 2026-12-13, in the suite after the merge of upstream's `cae61f0`, debug
+  build: 21 of 21, `smp_test5` and `smp_test6` on a rerun alone (`smp_test5`
+  failed while loading, as above; `smp_test6`'s host tool lost the device in
+  the full run and passed alone when started 5 s after `2207:0019` appeared,
+  1 MiB echoed identical); `smp_test7` with an 8000-byte text file and `y` on
+  the console. `smp_test6`, `smp_test_int3` and `smp_test_int4` report PASS
+  even without their PC side (`TODO.md` item 10): check the host tool's own
+  result.
 
 ### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 21 tests)
 
