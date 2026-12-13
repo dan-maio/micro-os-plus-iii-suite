@@ -81,11 +81,14 @@
   "npm.exclude": [
     "**/xpacks/**",
     "**/build/**",
+    "**/tests/**",
     "**/tmp/**"
   ],
   "xpack.exclude": [
     "**/xpacks/**",
     "**/build/**",
+    "**/tests/!(sources)",
+    "**/tests/!(sources)/**",
     "**/tmp/**"
   ],
   "files.watcherExclude": {

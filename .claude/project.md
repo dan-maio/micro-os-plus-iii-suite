@@ -38,33 +38,37 @@ project; this suite is IIIe only.
 | `targets/architectures/aarch64` | `micro-os-plus-iii-architecture-aarch64-xpack` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
 | `targets/architectures/riscv` | `micro-os-plus-iii-architecture-riscv-xpack` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
 | `targets/devices/qemu-cortexm` | `micro-os-plus-iii-devices-qemu-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm` | `micro-os-plus::iii-device-qemu-cortexm` | the Cortex-M devices emulated by QEMU (startup code, linker scripts); not yet used by the tests, which have their own copy in `rtos/tests/device-qemu-cortexm` |
-| `targets/devices/stm32f411ret6-cubemx` | `device-stm32f411ret6-cubemx-xpack` | `@micro-os-plus/device-stm32f411ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F411RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, and by the `nucleo-f411re` platform of `rtos/tests` |
-| `targets/devices/stm32f767zit6-cubemx` | `device-stm32f767zit6-cubemx-xpack` | `@micro-os-plus/device-stm32f767zit6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F767ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests; the `nucleo-f767zi` platform of `rtos/tests` still has its own copy |
-| `targets/devices/stm32h533ret6-cubemx` | `device-stm32h533ret6-cubemx-xpack` | `@micro-os-plus/device-stm32h533ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32H533RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests; `rtos/tests` has no `nucleo-h533re` platform yet |
-| `targets/devices/stm32h745zit6-cubemx` | `device-stm32h745zit6-cubemx-xpack` | `@micro-os-plus/device-stm32h745zit6-cubemx` | `micro-os-plus::stm32cubemx-cm7-*` and `micro-os-plus::stm32cubemx-cm4-*` (`cmsis`, `application`, `drivers`, `startup`) | the dual-core STM32H745ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests; the `nucleo-h745zi` platform of `rtos/tests` still has its own copy |
+| `targets/devices/stm32f411ret6-cubemx` | `device-stm32f411ret6-cubemx-xpack` | `@micro-os-plus/device-stm32f411ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F411RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-f411re-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-f411re` |
+| `targets/devices/stm32f767zit6-cubemx` | `device-stm32f767zit6-cubemx-xpack` | `@micro-os-plus/device-stm32f767zit6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F767ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-f767zi-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-f767zi` |
+| `targets/devices/stm32h533ret6-cubemx` | `device-stm32h533ret6-cubemx-xpack` | `@micro-os-plus/device-stm32h533ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32H533RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-h533re-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-h533re` |
+| `targets/devices/stm32h745zit6-cubemx` | `device-stm32h745zit6-cubemx-xpack` | `@micro-os-plus/device-stm32h745zit6-cubemx` | `micro-os-plus::stm32cubemx-cm7-*` and `micro-os-plus::stm32cubemx-cm4-*` (`cmsis`, `application`, `drivers`, `startup`) | the dual-core STM32H745ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-h745zi-cm7-cubemx*` and `nucleo-h745zi-cm4-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-h745zi-cm7` and `nucleo-h745zi-cm4` |
+| `targets/devices/raspberrypi` | `micro-os-plus-iii-devices-raspberrypi-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-raspberrypi` | `micro-os-plus::iii-device-raspberrypi-rp2040` and `micro-os-plus::iii-device-raspberrypi-rp2350-arm` | the Raspberry Pi devices; the RP2040 and the Arm cores of the RP2350 are ported (used by the `raspberry-pi-pico` and `raspberry-pi-pico-2-arm` platforms of `rtos/tests`, not by the `-sdk` ones); the RISC-V sources of the RP2350 are updated to µOS++ IIIe, but are not built |
 | `tests/sources` | `micro-os-plus-iii-tests-xpack` | `@micro-os-plus/micro-os-plus-iii-tests` | - | the test sources of the RTOS and of the ports |
+| `libraries/micro-test-plus` | `micro-test-plus-xpack` | `@micro-os-plus/micro-test-plus` | `micro-os-plus::micro-test-plus` | the µTest++ testing framework, shared with µOS++ IVe; not yet used by the IIIe tests, which are to be migrated to it |
 | `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
 | `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
 | `3rd-party/chan/chan-fatfs` | `chan-fatfs-xpack` | `@xpack-3rd-party/chan-fatfs` | `xpacks::chan-fatfs` | third party; used by the tests |
 | `3rd-party/libucontext/libucontext` | `libucontext-xpack` | `@xpack-3rd-party/libucontext` | `xpack-3rd-party::libucontext` | third party; used by the POSIX port |
+| `3rd-party/raspberrypi/pico-sdk` | `raspberrypi-pico-sdk-xpack` | `@xpack-3rd-party/raspberrypi-pico-sdk` | - | third party; the Raspberry Pi Pico SDK; `targets/devices/raspberrypi` uses only its header files (the CMSIS stub and the register definitions); the `raspberry-pi-pico-sdk` and `raspberry-pi-pico-2-arm-sdk` platforms of `rtos/tests` also use its libraries (startup, linker script, and drivers) |
 | `3rd-party/segger/segger-rtt` | `segger-rtt-xpack` | `@xpack-segger/rtt` | `segger::rtt` | third party; used by the tests |
 | `3rd-party/segger/segger-system-view` | `segger-system-view-xpack` | `@xpack-segger/system-view` | `segger::system-view` | third party; used by the tests |
 
-The first twelve rows are the µOS++ components, which are released by
+The first fourteen rows are the µOS++ components, which are released by
 µOS++; the `3rd-party` rows are separate xPacks of third-party
 projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
 RTOS and of the ports for the exact usage.
 
-The `targets/devices` folder holds five submodules, and the
+The `targets/devices` folder holds six submodules, and the
 `targets/platforms` folder is not yet populated, and is not a submodule
 (see "Layout of `targets/`").
 
 The folder names of the submodules differ from the names of the
 repositories, which have the `micro-os-plus-iii-` prefix and the `-xpack`
 suffix (for example `micro-os-plus-iii-architecture-cortexm-xpack`);
-the STM32 device repositories (`device-stm32*-cubemx-xpack`) and the
-helper `build-helper-xpack` are not renamed. The npm package names in the
+the STM32 device repositories (`device-stm32*-cubemx-xpack`), the
+helper `build-helper-xpack`, and the µTest++ repository
+(`micro-test-plus-xpack`) are not renamed. The npm package names in the
 table are those declared by the `package.json` files of the submodules,
 and differ from the repository names. In this suite the paths are used.
 
@@ -75,6 +79,8 @@ and differ from the repository names. In this suite the paths are used.
 - `targets/architectures/*` - the architecture ports (submodules)
 - `targets/devices/*` - the device definitions (submodules)
 - `tests/sources` - the test sources (a submodule)
+- `libraries/*` - the separate µOS++ libraries used by the tests and by
+  the other submodules (submodules), for now only µTest++
 - `maintenance/` - the maintenance resources of the suite itself,
   which are not part of the µOS++ runtime: `config/` (formatter
   configuration), `scripts/` (generated common scripts, including
@@ -93,7 +99,7 @@ the environments that µOS++ runs on, in three levels:
 | Folder | Holds | Relationship |
 | --- | --- | --- |
 | `architectures/` | the CPU and ISA support (Cortex-M, AArch32, AArch64, RISC-V, synthetic POSIX) | - |
-| `devices/` | the MCU and SoC definitions (the Cortex-M devices emulated by QEMU, and the STM32F411RET6, STM32F767ZIT6, STM32H533RET6, and STM32H745ZIT6) | N devices to 1 architecture |
+| `devices/` | the MCU and SoC definitions (the Cortex-M devices emulated by QEMU, the STM32F411RET6, STM32F767ZIT6, STM32H533RET6, and STM32H745ZIT6, and the Raspberry Pi RP2040 and RP2350) | N devices to 1 architecture |
 | `platforms/` | the environments where a device runs: a board, an emulator, or a synthetic host | N platforms to 1 device |
 
 A build has exactly one platform, which is the only mandatory generic
@@ -189,6 +195,50 @@ change; where the RTOS needs an architecture-specific implementation
 for them, it uses an explicit
 `#error "... not yet implemented for this architecture"`.
 
+## µTest++ (`libraries/micro-test-plus`)
+
+µTest++ (`@micro-os-plus/micro-test-plus`, CMake target
+`micro-os-plus::micro-test-plus`) is a C++20 testing framework of the
+µOS++ family, shared with µOS++ IVe and with other projects; it is not
+specific to IIIe, and it does not depend on the RTOS. Its rules are in
+`libraries/micro-test-plus/CLAUDE.md` and
+`libraries/micro-test-plus/.claude/project.md`, and differ from those
+of the IIIe components:
+
+- the code is in the `micro_os_plus::micro_test_plus` namespace, in the
+  IVe style (headers under `include/micro-os-plus/`, inline definitions
+  in `inlines/` folders), not in the `os::` namespaces of the RTOS;
+- it includes `<micro-os-plus/project-config.h>`, which the application
+  supplies; the IIIe tests, which supply
+  `<cmsis-plus/os-app-config.h>`, need an additional
+  `project-config.h` when they link µTest++;
+- its own tests are in `libraries/micro-test-plus/tests`, a separate
+  xpm project generated with the IVe edition of the `build-helper`
+  templates (`--micro-os-plus`), with its own platforms (native, QEMU,
+  the Nucleo boards, and the Raspberry Pi boards) and reference
+  outputs (`tests/expected/`); it installs its dependencies, including
+  the STM32 device packages, from the xPacks store or from GitHub, not
+  from the submodules of the suite;
+- it has a website (`website/`), and more skills than the IIIe
+  components (for example `footprint-benchmarks`, `led`, and
+  `nucleo-standalone-platform`).
+
+The plans for the suite are to migrate the unit tests of
+`tests/sources` to µTest++, and to use it for the unit tests of the
+other submodules; at present no IIIe component depends on it.
+
+`helpers/tests` (`build-helper`) generates both the IIIe tests
+(`rtos/tests`) and the IVe tests of µTest++. A change to the common
+templates of `build-helper`, or to the files outside the
+`_micro-os-plus-iii` folders, must be checked in both: regenerate with
+`npm run generate-tests-commons` in each `tests` folder, and build at
+least one configuration of each. In `rtos/tests`,
+`node_modules/@micro-os-plus/build-helper` is a link to `helpers/tests`;
+in `libraries/micro-test-plus/tests`, `npm install` puts a copy from
+GitHub there, which must be replaced by a link to the submodule
+(`../../../../../helpers/tests`) before regenerating, or the check
+uses the published templates, not those being changed.
+
 ## Build and test
 
 There is no build at the top level of the suite. The tests of the whole
@@ -231,13 +281,22 @@ names, the physical boards, which tests to run for which change) are in
 runs take minutes, so run them in the background when they may exceed
 the tool timeout.
 
+µTest++ is tested by its own tests, as described in
+`libraries/micro-test-plus/.claude/project.md` ("Testing"):
+
+```sh
+xpm run test -C libraries/micro-test-plus/tests          # native
+xpm run test-latest -C libraries/micro-test-plus/tests   # native and QEMU
+```
+
 ## Formatting and conventions
 
 - Each submodule has its own formatter configuration; format only the
   files you touch, with the configuration of the submodule that owns
   them. The coding conventions of the C++ code (naming, errors,
   portability, Doxygen, licence headers) are those in
-  `rtos/.claude/project.md`, and apply to the ports as well.
+  `rtos/.claude/project.md`, and apply to the ports as well; µTest++
+  has its own conventions, in `libraries/micro-test-plus/.claude/`.
 - The files of the suite itself (the Markdown files, the scripts in
   `maintenance/scripts/`) are formatted with
   `npm run format-md` and the other `format-*` actions of

@@ -20,27 +20,15 @@ file first, then `project.md`.
 
 ## Probes
 
-Build the probe programs in the scratchpad folder, against the sources
-of the project, with no other dependency:
-
-```sh
-P=<scratch>/probe
-W="-Wall -Wextra -Wpedantic"
-for f in src/*.cpp
-do
-  c++ -std=c++20 $W -Iinclude -c "$f" -o "$P/$(basename "$f" .cpp).o"
-done
-c++ -std=c++20 $W -Iinclude "$P/p1.cpp" "$P"/*.o -o "$P/p1"
-"$P/p1"
-```
-
-When the code of the project is specific to the embedded targets, so
-that a probe cannot run on the host, the probe only checks what
-compiles, with the cross compiler of the target (from the `xpacks/.bin/`
-folder of a project that uses it, for example a test build folder),
-with `-c`; the compiler and the flags are given under "Probes" in
-`project.md`. The behaviour is checked by the tests of the projects
-that use this one.
+The sources cannot be compiled alone: they need a port, the application
+configuration (`<cmsis-plus/os-app-config.h>`), and the platform files.
+Build the probe programs in the scratchpad folder, with the compiler
+and the flags of a test of an existing test build folder (from its
+`compile_commands.json` or its build rules), and link them with the
+objects of that build, except those of the test itself. The build
+folders are those of the tests of the RTOS, which link the port under
+review; the command that builds and runs a probe in this way is given
+under "Probes" in `project.md`.
 
 ## Generated Files
 
@@ -51,8 +39,6 @@ that use this one.
   skill folders, and the skills that belong to this project only), come
   from the `npm-packages-helper` templates, and are regenerated with
   `npm run generate-top-commons`.
-- The files with a `DO NOT EDIT!` header are generated from templates
-  (named in the header) and are fixed in their templates.
 
 ## Files Not to Commit
 
@@ -65,9 +51,9 @@ that use this one.
 
 ## Breaking Changes
 
-- The public API (the
-  public headers in `include/`), the behaviour that the documentation describes,
-  and the minimum supported toolchains.
+- The public API (the public headers in
+  `include/`), the behaviour that the documentation describes, and the
+  minimum supported toolchains.
 
 ## Documentation Updates
 

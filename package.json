@@ -62,9 +62,9 @@
     "foreach-submodule": "node maintenance/scripts/foreach-submodule.mjs",
     "git-status-submodules": "node maintenance/scripts/foreach-submodule.mjs git status --short --branch",
     "git-push-submodules": "node maintenance/scripts/foreach-submodule.mjs git push",
-    "npm-run-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-install -- npm run npm-install",
-    "npm-run-link-helper-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-link-helper -- npm run npm-link-helper",
-    "npm-run-generate-top-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=generate-top-commons -- npm run generate-top-commons",
+    "install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-install -- npm run npm-install",
+    "link-helper-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-link-helper -- npm run npm-link-helper",
+    "generate-top-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=generate-top-commons -- npm run generate-top-commons",
     "deep-clean": "del-cli node_modules package-lock.json *.tgz",
     "postversion": "git push origin --all && git push origin --tags"
   },
@@ -82,7 +82,10 @@
         "echo 'Add more git submodule readd commands as needed'"
       ],
       "xpm-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-property=xpack -- xpm install",
-      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-property=xpack -- xpm link"
+      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-property=xpack -- xpm link",
+      "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
+      "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
+      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs --skip"
     }
   },
   "engines": {

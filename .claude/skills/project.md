@@ -39,6 +39,10 @@ the consistency of the suite).
      `.gitmodules`, `maintenance/`, `.claude/`, `.github/`).
 - The placeholder ports (`aarch32`, `aarch64`, `riscv`) have no code;
   check their metadata only.
+- µTest++ (`libraries/micro-test-plus`) is not in the default scope; it
+  is reviewed with its own skills, in `libraries/micro-test-plus`,
+  which follow the IVe conventions (see "µTest++" in
+  `.claude/project.md`).
 - Not reviewed: `rtos/maintenance/inspiration/`,
   `rtos/maintenance/templates/`, `rtos/tests/deprecated/`, and the
   STM32CubeMX code of the board platforms
@@ -78,6 +82,15 @@ test") and in `rtos/.claude/skills/project.md`; what to run:
   packages of the xPacks store;
 - the physical boards are run only after the user confirms that the
   board is connected and powered;
+- a change to µTest++ is tested with its own tests, as listed under
+  "Tests" in `libraries/micro-test-plus/.github/skills/project.md`; a
+  change to the reports updates its reference outputs
+  (`libraries/micro-test-plus/tests/expected/`) in the same commit;
+- a change to the common templates of `helpers/tests` (`build-helper`)
+  is checked in both of its consumers, `rtos/tests` (IIIe) and
+  `libraries/micro-test-plus/tests` (IVe): regenerate both with
+  `npm run generate-tests-commons`, and build at least one
+  configuration of each;
 - the suite itself has no tests; a change to a maintenance script is
   checked by running it (`update-submodules.mjs` with `--dry-run`).
 
@@ -150,7 +163,10 @@ the combination of a core and a port released separately:
   installed packages, and the headers that the application supplies
   (`os-app-config.h`, `platform.h`);
 - the structure of the suite (the folders of the submodules, since
-  other projects and the website may refer to them).
+  other projects and the website may refer to them);
+- the public API of µTest++, once the IIIe tests use it: a breaking
+  change of µTest++ requires the tests of `tests/sources` to be updated,
+  and is released before them.
 
 The breaking changes of a component (the C API, the configuration
 macros, the observable behaviour of the RTOS) are described in the
@@ -171,6 +187,8 @@ This overrides the default ("The project has no website"):
   of the submodules in `.claude/project.md`, and `CLAUDE.md` when the
   structure changes. The `CHANGELOG.md`, the READMEs, and the
   documentation comments of a component are updated in that component.
+- µTest++ has its own website, in `libraries/micro-test-plus/website/`;
+  it is updated as described in the skills of that submodule.
 
 ## Paths
 
