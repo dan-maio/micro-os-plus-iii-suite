@@ -700,6 +700,13 @@ needs no board.
 - **By you, during the run:** `fs-test` asks whether to delete its files
   (`y` or `n` on `/dev/ttyACM0`); with no answer within 60 s the files are
   kept.
+- The credentials file is per clone: in a new clone of the suite, copy it
+  again (it is not in Git). The board configuration is linked by itself:
+  `xpm run link-dependencies --config <C>` before `setup`.
+- 2026-12-13, in the suite after the merge of upstream's `cae61f0`, debug
+  build: 20 of 20 at the first try, with Espressif's OpenOCD
+  `v0.12.0-esp32-20260831`; `wifi-scan` and `wifi-echo` passed (CTest started
+  the PC side of `wifi-echo`).
 - More: `platforms/riscv-esp32c6-weact/README.md`, and the package's
   `docs/ESP32-C6.md`.
 
