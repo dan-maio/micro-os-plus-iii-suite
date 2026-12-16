@@ -50,6 +50,16 @@ the consistency of the suite).
   the submodules are not part of the runtime; review them only for the
   files of the suite itself.
 
+## Files Not to Review
+
+Code reviews, consistency checks, design reviews, and Doxygen reviews
+normally make no sense for the third-party packages (`3rd-party/`) and
+the STM32CubeMX packages (`targets/devices/stm32*-cubemx`); see "Reviews
+of third-party and generated content" in `.claude/project.md`. The
+consistency check of the suite covers only how the suite refers to them
+(`.gitmodules`, the READMEs, the table of the submodules, and the
+submodule pointers).
+
 ## Architecture Ports
 
 The ports and the contract are described in `.claude/project.md`

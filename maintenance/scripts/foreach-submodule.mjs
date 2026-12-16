@@ -48,7 +48,8 @@ import { fileURLToPath } from 'node:url'
 // be repeated, and a submodule must satisfy all of them.
 //
 // The optional `--` ends the options, and is needed only when the command
-// itself starts with `--`. All the other arguments, starting with the first
+// itself starts with `--`; any other argument that starts with `--`, before
+// the command, is reported as an unknown option, to catch misspelt options. All the other arguments, starting with the first
 // one that is not one of the options, are passed to the command unchanged. A failure does not stop
 // the loop; the failed submodules are listed at the end, and the exit
 // status is 1.
@@ -116,6 +117,15 @@ const parseArguments = (args) => {
       /^--(has-npm-script|has-xpm-action|has-property)=(.*)$/
     )
     if (match === null) {
+      if (args[index].startsWith('--')) {
+        throw new Error(
+          `Unknown option ${args[index]}; the options are ` +
+            '--has-npm-script=[<subfolder>#]<script-name>, ' +
+            '--has-xpm-action=[<subfolder>#]<action-name>, and ' +
+            '--has-property=[<subfolder>#]<property-path> ' +
+            '(use `--` before a command that starts with `--`)'
+        )
+      }
       break
     }
 
