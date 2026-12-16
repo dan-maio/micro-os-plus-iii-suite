@@ -237,15 +237,15 @@ $ tree -L 3
 ├── package.json
 └── xpacks
     └── @micro-os-plus
-        ├── micro-os-plus-iii -> <xpm cache>/@micro-os-plus/micro-os-plus-iii/<version>
-        └── micro-os-plus-iii-cortexm -> <xpm cache>/@micro-os-plus/micro-os-plus-iii-cortexm/<version>
+        ├── micro-os-plus-iii-rtos -> <xpm cache>/@micro-os-plus/micro-os-plus-iii-rtos/<version>
+        └── micro-os-plus-iii-architecture-cortexm -> <xpm cache>/@micro-os-plus/micro-os-plus-iii-architecture-cortexm/<version>
 ```
 
 By default, `xpm` links packages from its local cache into the `xpacks`
 folder. To install copies in the project instead, use the `--copy` option.
 
-For a native application, use `micro-os-plus-iii-posix-arch` instead of
-`micro-os-plus-iii-cortexm`. The `aarch32`, `aarch64`, and `riscv` packages
+For a native application, use `micro-os-plus-iii-architecture-synthetic-posix` instead of
+`micro-os-plus-iii-architecture-cortexm`. The `aarch32`, `aarch64`, and `riscv` packages
 are placeholders and should not be installed yet.
 
 (To be continued)

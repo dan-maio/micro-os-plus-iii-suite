@@ -12,14 +12,15 @@
 // ----------------------------------------------------------------------------
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // Usage: node maintenance/scripts/foreach-submodule.mjs
-//          [--has-npm-script=[<subfolder>#]<script-name>]...
-//          [--has-xpm-action=[<subfolder>#]<action-name>]...
-//          [--has-property=[<subfolder>#]<property-path>]...
+//          [-C <folder>]
+//          [--has-npm-script=<script-name>]...
+//          [--has-xpm-action=<action-name>]...
+//          [--has-property=<property-path>]...
 //          [--] [<command> [<arg>...]]
 //
 // Enumerate the submodules listed in `.gitmodules`, and display each of them
@@ -28,31 +29,33 @@ import { fileURLToPath } from 'node:url'
 //
 //   node maintenance/scripts/foreach-submodule.mjs xpm link
 //
-// The options, which must precede the command, filter the submodules:
+// The `-C <folder>` option changes the folder, as for `git` or `npm`: the
+// filters and the command apply to `<folder>` of each submodule, and the
+// submodules without it are skipped. The `<folder>` is relative to the
+// submodule folder, and may have several levels, for example:
 //
-// - `--has-npm-script=[<subfolder>#]<script-name>` selects the submodules
-//   where `<subfolder>/package.json` exists and has a `scripts.<script-name>`
-//   property;
-// - `--has-xpm-action=[<subfolder>#]<action-name>` selects the submodules
-//   where `<subfolder>/package.json` exists and has a
-//   `xpack.actions.<action-name>` property;
-// - `--has-property=[<subfolder>#]<property-path>` selects the submodules
-//   where `<subfolder>/package.json` exists and has the property, given as
-//   a path of names separated by dots, for example `xpack.minimumXpmRequired`.
+//   node maintenance/scripts/foreach-submodule.mjs -C tests npm run test
 //
-// The `<subfolder>` is relative to the submodule folder, and may have
-// several levels; it is separated from the name by `#`, since `/` is the
-// path separator, and `:` may be part of a script name. When it is missing,
-// the `package.json` in the submodule folder itself is used, for example
-// `--has-npm-script=test` or `--has-xpm-action=tests#test`. The options can
-// be repeated, and a submodule must satisfy all of them.
+// The `--has-*` options filter the submodules:
 //
-// The optional `--` ends the options, and is needed only when the command
-// itself starts with `--`; any other argument that starts with `--`, before
-// the command, is reported as an unknown option, to catch misspelt options. All the other arguments, starting with the first
-// one that is not one of the options, are passed to the command unchanged. A failure does not stop
-// the loop; the failed submodules are listed at the end, and the exit
-// status is 1.
+// - `--has-npm-script=<script-name>` selects the submodules where
+//   `package.json` exists and has a `scripts.<script-name>` property;
+// - `--has-xpm-action=<action-name>` selects the submodules where
+//   `package.json` exists and has a `xpack.actions.<action-name>` property;
+// - `--has-property=<property-path>` selects the submodules where
+//   `package.json` exists and has the property, given as a path of names
+//   separated by dots, for example `xpack.minimumXpmRequired`.
+//
+// The `--has-*` options can be repeated, and a submodule must satisfy all of
+// them.
+//
+// All these options must precede the command. The optional `--` ends them,
+// and is needed only when the command itself starts with `-`; any other
+// argument that starts with `--`, before the command, is reported as an
+// unknown option, to catch misspelt options. All the other arguments,
+// starting with the first one that is not one of the options, are passed to
+// the command unchanged. A failure does not stop the loop; the failed
+// submodules are listed at the end, and the exit status is 1.
 
 // ----------------------------------------------------------------------------
 
@@ -102,15 +105,27 @@ const keysFor = (kind, name) => {
   }
 }
 
-// Parse the leading options; return the filters and the command, or throw
-// an Error with a message for the user.
+// Parse the leading options; return the folder, the filters, and the
+// command, or throw an Error with a message for the user.
 const parseArguments = (args) => {
   const filters = []
+  let folder
   let index = 0
   for (; index < args.length; ++index) {
     if (args[index] === '--') {
       ++index // The separator, the command follows.
       break
+    }
+
+    if (args[index] === '-C') {
+      if (folder !== undefined) {
+        throw new Error('-C can be given only once')
+      }
+      folder = args[++index]
+      if (!folder) {
+        throw new Error('-C: expected a folder')
+      }
+      continue
     }
 
     const match = args[index].match(
@@ -119,10 +134,10 @@ const parseArguments = (args) => {
     if (match === null) {
       if (args[index].startsWith('--')) {
         throw new Error(
-          `Unknown option ${args[index]}; the options are ` +
-            '--has-npm-script=[<subfolder>#]<script-name>, ' +
-            '--has-xpm-action=[<subfolder>#]<action-name>, and ' +
-            '--has-property=[<subfolder>#]<property-path> ' +
+          `Unknown option ${args[index]}; the options are -C <folder>, ` +
+            '--has-npm-script=<script-name>, ' +
+            '--has-xpm-action=<action-name>, and ' +
+            '--has-property=<property-path> ' +
             '(use `--` before a command that starts with `--`)'
         )
       }
@@ -130,35 +145,24 @@ const parseArguments = (args) => {
     }
 
     const kind = match[1]
-    const value = match[2]
-    const separator = value.indexOf('#')
-    const subfolder = separator < 0 ? '.' : value.slice(0, separator)
-    const name = value.slice(separator + 1)
-    if (subfolder === '' || name === '' || name.split('.').includes('')) {
-      throw new Error(
-        `--${kind}=${value}: expected [<subfolder>#]<name or property path>`
-      )
+    const name = match[2]
+    if (name === '' || name.split('.').includes('')) {
+      throw new Error(`--${kind}=${name}: expected a name or property path`)
     }
 
     filters.push({
-      option: `--${kind}=${value}`,
-      subfolder,
+      option: `--${kind}=${name}`,
       keys: keysFor(kind, name),
     })
   }
 
-  return { filters, command: args.slice(index) }
+  return { folder: folder ?? '.', filters, command: args.slice(index) }
 }
 
 // Return true if the submodule satisfies the filter, that is if
-// `<subfolder>/package.json` exists and has the property.
-const matchesFilter = (relativePath, filter) => {
-  const packageJsonPath = path.join(
-    topDir,
-    relativePath,
-    filter.subfolder,
-    'package.json'
-  )
+// `<runPath>/package.json` exists and has the property.
+const matchesFilter = (runPath, filter) => {
+  const packageJsonPath = path.join(topDir, runPath, 'package.json')
   let json
   try {
     json = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
@@ -185,7 +189,7 @@ const matchesFilter = (relativePath, filter) => {
 
 // Return the exit status.
 const main = () => {
-  const { filters, command } = parseArguments(process.argv.slice(2))
+  const { folder, filters, command } = parseArguments(process.argv.slice(2))
 
   const allPaths = listSubmodulePaths()
   if (allPaths.length === 0) {
@@ -193,41 +197,51 @@ const main = () => {
     return 1
   }
 
-  // Evaluate the filters once, remembering the first one that fails.
-  const selections = allPaths.map((relativePath) => ({
-    relativePath,
-    unmatched: filters.find((filter) => !matchesFilter(relativePath, filter)),
-  }))
-  if (selections.every((selection) => selection.unmatched !== undefined)) {
+  // Evaluate the folder and the filters once, remembering why a submodule
+  // is skipped.
+  const selections = allPaths.map((relativePath) => {
+    const runPath = path.join(relativePath, folder)
+    let reason
+    if (!existsSync(path.join(topDir, runPath))) {
+      reason = `no folder ${folder}`
+    } else {
+      const unmatched = filters.find(
+        (filter) => !matchesFilter(runPath, filter)
+      )
+      reason = unmatched && `no match for ${unmatched.option}`
+    }
+    return { relativePath, runPath, reason }
+  })
+  if (selections.every((selection) => selection.reason !== undefined)) {
     console.error(
-      `Error: none of the ${allPaths.length} submodules matches the filters.`
+      `Error: none of the ${allPaths.length} submodules matches the options.`
     )
     return 1
   }
 
   const failed = []
-  for (const { relativePath, unmatched } of selections) {
-    if (unmatched !== undefined) {
-      console.log(`\n(skip ${relativePath}; no match for ${unmatched.option})`)
+  for (const { relativePath, runPath, reason } of selections) {
+    if (reason !== undefined) {
+      console.log(`\n(skip ${relativePath}; ${reason})`)
       continue
     }
 
     const suffix = command.length > 0 ? `; ${command.join(' ')}` : ''
-    console.log(`\n(cd ${relativePath}${suffix})`)
+    console.log(`\n(cd ${runPath}${suffix})`)
     if (command.length === 0) {
       continue
     }
 
     const result = spawnSync(command[0], command.slice(1), {
-      cwd: path.join(topDir, relativePath),
+      cwd: path.join(topDir, runPath),
       stdio: 'inherit',
     })
     if (result.error) {
       console.error(`Error: ${result.error.message}`)
-      failed.push(relativePath)
+      failed.push(runPath)
     } else if (result.status !== 0) {
       console.error(`Error: exit status ${result.status ?? result.signal}`)
-      failed.push(relativePath)
+      failed.push(runPath)
     }
   }
 

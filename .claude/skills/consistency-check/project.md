@@ -45,14 +45,14 @@ the suite, and the agreement between the submodules.
   `src/rtos/os-core.cpp`) exist in each implemented port
   (`cortexm` and `synthetic-posix`).
 - The platforms of `rtos/tests/platforms/` resolve the ports from
-  `xpacks/@micro-os-plus/micro-os-plus-iii-cortexm` and
-  `micro-os-plus-iii-posix-arch`, and these names match the packages
+  `xpacks/@micro-os-plus/micro-os-plus-iii-architecture-cortexm` and
+  `micro-os-plus-iii-architecture-synthetic-posix`, and these names match the packages
   of the submodules.
 - The descriptions of the ports in `CLAUDE.md` files (of the suite, of
   the core, and of the ports) agree on the status of each port
   (functional, or not yet implemented), and on the sibling layout: the
   files of the core and of the ports that describe the ports as
-  sibling folders (`../micro-os-plus-iii-cortexm.git`) are valid for
+  sibling folders (`../micro-os-plus-iii-architecture-cortexm.git`) are valid for
   the standalone repositories, and the suite layout
   (`targets/architectures/*`) applies inside the suite; report only
   the statements that are wrong for both.
