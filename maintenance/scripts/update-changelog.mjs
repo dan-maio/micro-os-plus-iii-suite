@@ -15,7 +15,12 @@
 // ----------------------------------------------------------------------------
 
 // Update CHANGELOG.md with the commits more recent than the most recent
-// commit already listed in the file.
+// commit already listed in the file; if the file lists no commit yet, with
+// the whole history.
+//
+// The commits are those of the development branch (`xpack-development` or
+// `development`), regardless of the branch that is checked out; if there is
+// no such branch, those of the current branch.
 //
 // Usage: node maintenance/scripts/update-changelog.mjs [--dry-run] [file]
 //
@@ -56,6 +61,21 @@ const commandLine = [
 
 // ----------------------------------------------------------------------------
 
+// The names of the development branch, in the order of preference.
+const developmentBranches = ['xpack-development', 'development']
+
+// Returns the first development branch that exists, or `HEAD`.
+const findRevision = () => {
+  const branches = execFileSync(
+    'git',
+    ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'],
+    { cwd: rootFolder, encoding: 'utf8' }
+  ).split('\n')
+  return developmentBranches.find((name) => branches.includes(name)) ?? 'HEAD'
+}
+
+// ----------------------------------------------------------------------------
+
 const main = () => {
   const args = process.argv.slice(2)
   const dryRun = args.includes('--dry-run')
@@ -77,11 +97,9 @@ const main = () => {
 
   const lines = readFileSync(changelogPath, 'utf8').split('\n')
 
-  const firstHeader = lines.findIndex((line) => line.startsWith('## '))
-  if (firstHeader === -1) {
-    console.error('No section header ("## ") found in the file.')
-    return 1
-  }
+  // A new file may have only the introductory text, with no section yet.
+  const headerIndex = lines.findIndex((line) => line.startsWith('## '))
+  const firstHeader = headerIndex === -1 ? lines.length : headerIndex
 
   // Split the text before the first header into the preamble and the
   // raw lines (if any).
@@ -111,14 +129,16 @@ const main = () => {
       break
     }
   }
-  if (lastId === undefined) {
-    console.error(`No commit id found in ${changelogPath}`)
-    return 1
-  }
-
+  const revision = findRevision()
   const gitOutput = execFileSync(
     'git',
-    ['log', '--pretty=%cd * %h %s', '--date=short', `${lastId}..HEAD`],
+    [
+      'log',
+      '--pretty=%cd * %h %s',
+      '--date=short',
+      lastId === undefined ? revision : `${lastId}..${revision}`,
+      '--',
+    ],
     { cwd: rootFolder, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   )
 
@@ -128,7 +148,7 @@ const main = () => {
   const rawLines = [...gitRawLines, ...fileRawLines]
 
   if (rawLines.length === 0) {
-    report(`CHANGELOG is up to date (last commit ${lastId}).`)
+    report(`CHANGELOG is up to date (last commit ${lastId ?? 'none'}).`)
     report(`\n'${commandLine}' done`)
     return 0
   }
@@ -165,7 +185,7 @@ const main = () => {
     ]
   }
 
-  const result = [...preamble, '']
+  const result = preamble.length > 0 ? [...preamble, ''] : []
   for (const group of groups) {
     result.push(`## ${group.date}`, '', ...group.items, '')
   }
@@ -177,7 +197,8 @@ const main = () => {
     writeFileSync(changelogPath, result.join('\n'))
   }
   report(
-    `${String(gitRawLines.length)} new commit(s) after ${lastId}, ` +
+    `${String(gitRawLines.length)} new commit(s) on ${revision}` +
+      `${lastId === undefined ? '' : ` after ${lastId}`}, ` +
       `${String(fileRawLines.length)} raw line(s) converted.`
   )
   report(`\n'${commandLine}' done`)
