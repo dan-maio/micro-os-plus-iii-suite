@@ -87,7 +87,7 @@ a separate project. All submodules track the `xpack-development` branch.
 - `libraries/` - the separate µOS++ libraries:
   - `micro-test-plus` - the µTest++ testing framework
     ([micro-test-plus-xpack](https://github.com/micro-os-plus/micro-test-plus-xpack))
-- `3rd-party/` - the third-party projects, packaged as xPacks, used by the
+- `external/` - the third-party projects, packaged as xPacks, used by the
   tests and by the ports:
   - `arm/arm-cmsis-core` -
     [arm-cmsis-core-xpack](https://github.com/xpack-3rd-party/arm-cmsis-core-xpack)
@@ -140,13 +140,13 @@ xpm link -C targets/devices/stm32h745zit6-cubemx
 xpm link -C targets/devices/raspberrypi
 xpm link -C tests/sources
 xpm link -C libraries/micro-test-plus
-xpm link -C 3rd-party/arm/arm-cmsis-core
-xpm link -C 3rd-party/arm/arm-cmsis-rtos-validator
-xpm link -C 3rd-party/chan/chan-fatfs
-xpm link -C 3rd-party/libucontext/libucontext
-xpm link -C 3rd-party/raspberrypi/pico-sdk
-xpm link -C 3rd-party/segger/segger-rtt
-xpm link -C 3rd-party/segger/segger-system-view
+xpm link -C external/arm/arm-cmsis-core
+xpm link -C external/arm/arm-cmsis-rtos-validator
+xpm link -C external/chan/chan-fatfs
+xpm link -C external/libucontext/libucontext
+xpm link -C external/raspberrypi/pico-sdk
+xpm link -C external/segger/segger-rtt
+xpm link -C external/segger/segger-system-view
 ```
 
 ## Running the tests

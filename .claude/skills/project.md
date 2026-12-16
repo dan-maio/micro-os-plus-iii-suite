@@ -53,7 +53,7 @@ the consistency of the suite).
 ## Files Not to Review
 
 Code reviews, consistency checks, design reviews, and Doxygen reviews
-normally make no sense for the third-party packages (`3rd-party/`) and
+normally make no sense for the third-party packages (`external/`) and
 the STM32CubeMX packages (`targets/devices/stm32*-cubemx`); see "Reviews
 of third-party and generated content" in `.claude/project.md`. The
 consistency check of the suite covers only how the suite refers to them

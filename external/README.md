@@ -1,4 +1,4 @@
-# Third-party packages
+# External packages
 
 This folder holds the xPacks of third-party projects used by the µOS++ IIIe
 RTOS, its ports, and its tests. Each is a Git submodule, grouped by vendor

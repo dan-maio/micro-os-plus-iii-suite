@@ -58,32 +58,32 @@
 	path = targets/devices/raspberrypi
 	url = https://github.com/micro-os-plus/micro-os-plus-iii-devices-raspberrypi-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/chan/chan-fatfs"]
-	path = 3rd-party/chan/chan-fatfs
+[submodule "external/chan/chan-fatfs"]
+	path = external/chan/chan-fatfs
 	url = https://github.com/xpack-3rd-party/chan-fatfs-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/arm/arm-cmsis-rtos-validator"]
-	path = 3rd-party/arm/arm-cmsis-rtos-validator
+[submodule "external/arm/arm-cmsis-rtos-validator"]
+	path = external/arm/arm-cmsis-rtos-validator
 	url = https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/segger/segger-rtt"]
-	path = 3rd-party/segger/segger-rtt
+[submodule "external/segger/segger-rtt"]
+	path = external/segger/segger-rtt
 	url = https://github.com/xpack-3rd-party/segger-rtt-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/segger/segger-system-view"]
-	path = 3rd-party/segger/segger-system-view
+[submodule "external/segger/segger-system-view"]
+	path = external/segger/segger-system-view
 	url = https://github.com/xpack-3rd-party/segger-system-view-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/libucontext/libucontext"]
-	path = 3rd-party/libucontext/libucontext
+[submodule "external/libucontext/libucontext"]
+	path = external/libucontext/libucontext
 	url = https://github.com/xpack-3rd-party/libucontext-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/arm/arm-cmsis-core"]
-	path = 3rd-party/arm/arm-cmsis-core
+[submodule "external/arm/arm-cmsis-core"]
+	path = external/arm/arm-cmsis-core
 	url = https://github.com/xpack-3rd-party/arm-cmsis-core-xpack.git
 	branch = xpack-development
-[submodule "3rd-party/raspberrypi/pico-sdk"]
-	path = 3rd-party/raspberrypi/pico-sdk
+[submodule "external/raspberrypi/pico-sdk"]
+	path = external/raspberrypi/pico-sdk
 	url = https://github.com/xpack-3rd-party/raspberrypi-pico-sdk-xpack.git
 	branch = xpack-development
 [submodule "tests/sources"]
