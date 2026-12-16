@@ -32,9 +32,13 @@
 //
 // Raw lines in the 'git log' format ('2024-10-30 * af09113 subject'),
 // placed before the first section header, are also converted.
+//
+// If the file does not exist, it is reported as missing and nothing is
+// done; this is not an error, so that a loop over several projects can
+// continue.
 
 import { execFileSync } from 'child_process'
-import { readFileSync, writeFileSync } from 'fs'
+import { existsSync, readFileSync, writeFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -61,6 +65,12 @@ const main = () => {
   // With --dry-run, stdout carries the file content, so the status
   // messages go to stderr.
   const report = dryRun ? console.error : console.log
+
+  if (!existsSync(changelogPath)) {
+    report('Missing CHANGELOG, nothing to update.')
+    report(`\n'${commandLine}' done`)
+    return 0
+  }
 
   const rawRegex = /^(\d{4}-\d{2}-\d{2}) \* (.*)$/
   const commitRegex = /^(?:\d{4}-\d{2}-\d{2} )?[*-] ([0-9a-f]{7,40}) /

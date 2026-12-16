@@ -28,6 +28,9 @@ const scriptPath = fileURLToPath(import.meta.url)
 const scriptFolderPath = path.dirname(scriptPath)
 const scriptName = path.basename(scriptPath)
 
+// An error caused by the input, not by the script; the exit status is 1.
+class ExpectedError extends Error {}
+
 // The templates are in the `templates` folder next to this script.
 const templatesFolderPath = path.resolve(scriptFolderPath, 'templates')
 
@@ -42,8 +45,9 @@ const findPackageJsonPath = (xcdlJsoncPath) => {
     }
     const parent = path.dirname(current)
     if (parent === current) {
-      console.error(`missing mandatory package.json above ${xcdlJsoncPath}...`)
-      process.exit(1)
+      throw new ExpectedError(
+        `missing mandatory package.json above ${xcdlJsoncPath}...`
+      )
     }
     current = parent
   }
@@ -54,15 +58,20 @@ const findPackageJsonPath = (xcdlJsoncPath) => {
 const showUsage = () => {
   console.error()
   console.error(
-    `Usage: ${scriptName} [--skip] [--skip-meson] [--ignore <glob>]... ` +
+    `Usage: ${scriptName} [--skip] [--skip-meson] [--quiet] ` +
+      '[--ignore <glob>]... ' +
       '<xcdl-file-or-pattern>...'
   )
   console.error()
   console.error('Options:')
   console.error('  --skip         do nothing and exit successfully')
   console.error('  --skip-meson   do not generate the meson.build files')
+  console.error('  --quiet        do not display the Liquid context')
   console.error('  --ignore <glob>  exclude the matching files, added to the')
   console.error('                 default ignores; may be repeated')
+  console.error()
+  console.error('The options can be given in any position, also after the')
+  console.error('patterns; `--` ends the options.')
   console.error()
   console.error('The patterns are expanded by this script, like')
   console.error('`sources/**/xcdl-*.jsonc`; quote them, since the Windows')
@@ -72,80 +81,9 @@ const showUsage = () => {
   console.error('xcdl file.')
 }
 
-let parsedArgs
-try {
-  parsedArgs = parseArgs({
-    options: {
-      'skip-meson': { type: 'boolean' },
-      ignore: { type: 'string', multiple: true },
-      skip: { type: 'boolean' },
-    },
-    allowPositionals: true,
-  })
-} catch (error) {
-  console.error(error.message)
-  showUsage()
-  process.exit(1)
-}
-
-if (parsedArgs.values.skip) {
-  console.log('Skipped by configuration, no files to process.')
-  process.exit(0)
-}
-
-const skipMeson = parsedArgs.values['skip-meson'] ?? false
-const ignoreGlobs = parsedArgs.values.ignore ?? []
-
-const defaultIgnore = [
-  '**/node_modules/**',
-  '**/xpacks/**',
-  '**/build/**',
-  // Project specific ignores, like the following, should be added to
-  // `xcdlExportIgnore` in config/top-templates.json.
-  // '**/benchmarks-frameworks/**',
-  // '**/stm32cubemx/**',
-  // '**/CMSIS/**',
-  // '**/Device/**',
-]
-
-const ignore = [...defaultIgnore, ...ignoreGlobs]
-const positionalArgs = parsedArgs.positionals
-
-if (positionalArgs.length < 1) {
-  console.error('Missing mandatory <xcdl-file-or-pattern> argument')
-  showUsage()
-  process.exit(1)
-}
-
-console.log()
-console.log(`patterns: ${positionalArgs.join(' ')}`)
-console.log(`ignore: ${ignore.join(' ')}`)
-
-// ----------------------------------------------------------------------------
-
-// Expand the arguments that are glob patterns; the plain paths are kept
-// as they are.
-const xcdlJsoncPaths = []
-for (const arg of positionalArgs) {
-  if (/[*?[{]/.test(arg)) {
-    const matches = globSync(arg, {
-      posix: true,
-      ignore,
-    }).sort()
-    if (matches.length === 0) {
-      console.error(`no files match '${arg}'...`)
-      process.exit(1)
-    }
-    xcdlJsoncPaths.push(...matches)
-  } else {
-    if (!fs.existsSync(arg)) {
-      console.error(`missing mandatory ${arg}...`)
-      showUsage()
-      process.exit(1)
-    }
-    xcdlJsoncPaths.push(arg)
-  }
-}
+// Set by main(), from the command line.
+let skipMeson = false
+let quiet = false
 
 // ----------------------------------------------------------------------------
 
@@ -153,8 +91,9 @@ for (const arg of positionalArgs) {
 // place.
 const processComponents = (xcdlJson, xcdlJsoncPath) => {
   if (!Array.isArray(xcdlJson.cdlComponents)) {
-    console.error(`missing or invalid cdlComponents in '${xcdlJsoncPath}'...`)
-    process.exit(1)
+    throw new ExpectedError(
+      `missing or invalid cdlComponents in '${xcdlJsoncPath}'...`
+    )
   }
 
   // Linearise the hierarchy: walk recursively through nested
@@ -163,9 +102,15 @@ const processComponents = (xcdlJson, xcdlJsoncPath) => {
   const flattenComponents = (components, parentId) => {
     const result = []
     for (const component of components) {
-      const qualifiedId = parentId ? `${parentId}.${component.id}` : component.id
+      const qualifiedId = parentId
+        ? `${parentId}.${component.id}`
+        : component.id
       // Separately extract the options, and no longer put it back.
-      const { cdlComponents: children, cdlOptions: options, ...rest } = component
+      const {
+        cdlComponents: children,
+        cdlOptions: options,
+        ...rest
+      } = component
       if (Array.isArray(children) && children.length > 0) {
         const childIds = children.map((child) => `${qualifiedId}.${child.id}`)
         const deps = Array.isArray(rest.dependencies)
@@ -251,11 +196,187 @@ const processComponents = (xcdlJson, xcdlJsoncPath) => {
   }
 
   if (sorted.length !== components.length) {
-    console.error('Circular dependency detected in cdlComponents!')
-    process.exit(1)
+    throw new ExpectedError('Circular dependency detected in cdlComponents!')
   }
 
   xcdlJson.cdlComponents = sorted
+}
+
+// ----------------------------------------------------------------------------
+
+// The categories of the compiler options, in the order in which they are
+// passed to the compiler. The `linker` category goes to the link options,
+// and the `remove` category (the options to remove, not to add) is not used
+// by the generated files.
+const compilerOptionCategories = [
+  'target',
+  'optimisations',
+  'warnings',
+  'debugging',
+  'miscellaneous',
+]
+const linkerOptionCategory = 'linker'
+const ignoredOptionCategories = ['remove']
+
+// The types of the artefacts that can be requested in `cdlArtefacts`, and
+// the component properties that the templates read them from.
+const artefactProperties = {
+  staticLibrary: 'staticArtefact',
+  objectFiles: 'objectsArtefact',
+}
+
+// The last segment of a dependency on an artefact of another component (like
+// `micro-os-plus.micro-test-plus.static-library`), by convention the id of
+// the artefact.
+const artefactDependencySuffixes = ['static-library', 'objects-library']
+
+// Checks that a value is an array of strings.
+const checkStringArray = (value, what) => {
+  if (
+    !Array.isArray(value) ||
+    !value.every((item) => typeof item === 'string')
+  ) {
+    throw new ExpectedError(`${what} must be an array of strings...`)
+  }
+}
+
+// Flattens the compiler options of a component to a list of compile options
+// and a list of link options. The options are a map of categories, each with
+// an array of strings; the deprecated plain array of compile options is
+// still accepted, with a warning.
+const flattenCompilerOptions = (options, what) => {
+  if (options === undefined) {
+    return { compileOptions: [], linkOptions: [] }
+  }
+
+  if (Array.isArray(options)) {
+    checkStringArray(options, what)
+    console.warn(
+      `warning: ${what} uses the deprecated array syntax; ` +
+        'use a map of categories (like `"warnings": [ ... ]`)...'
+    )
+    return { compileOptions: [...options], linkOptions: [] }
+  }
+
+  if (typeof options !== 'object' || options === null) {
+    throw new ExpectedError(
+      `${what} must be an array of strings, or a map of categories...`
+    )
+  }
+
+  // An unknown category, for example a misspelt one, would be silently
+  // ignored by the templates.
+  for (const [category, categoryOptions] of Object.entries(options)) {
+    if (
+      !compilerOptionCategories.includes(category) &&
+      category !== linkerOptionCategory &&
+      !ignoredOptionCategories.includes(category)
+    ) {
+      throw new ExpectedError(
+        `unknown category '${category}' in ${what}; expected one of ` +
+          [
+            ...compilerOptionCategories,
+            linkerOptionCategory,
+            ...ignoredOptionCategories,
+          ].join(', ') +
+          '...'
+      )
+    }
+    checkStringArray(categoryOptions, `the '${category}' category of ${what}`)
+  }
+
+  const compileOptions = []
+  for (const category of compilerOptionCategories) {
+    compileOptions.push(...(options[category] ?? []))
+  }
+  return {
+    compileOptions,
+    linkOptions: [...(options[linkerOptionCategory] ?? [])],
+  }
+}
+
+// Adds to each component the properties computed for the templates, and
+// validates the properties they are computed from. The original properties
+// are kept, since the templates may still use them.
+//
+// - `publicOptions`, `privateOptions`: the flattened compile options;
+// - `publicLinkerOptions`, `privateLinkerOptions`: the link options;
+// - `hasSources`: whether there are source files to compile;
+// - `staticArtefact`, `objectsArtefact`: the artefacts requested in
+//   `cdlArtefacts`, or null;
+// - `publicDependencies`: the names of the public interface libraries of the
+//   dependencies; for a dependency on an artefact, the public interface
+//   library of the component that defines it.
+const prepareComponents = (xcdlJson, xcdlJsoncPath) => {
+  for (const component of xcdlJson.cdlComponents) {
+    const where = `component '${component.id}' in '${xcdlJsoncPath}'`
+
+    const publicOptions = flattenCompilerOptions(
+      component.publicCompilerOptions,
+      `publicCompilerOptions of ${where}`
+    )
+    const privateOptions = flattenCompilerOptions(
+      component.privateCompilerOptions,
+      `privateCompilerOptions of ${where}`
+    )
+    component.publicOptions = publicOptions.compileOptions
+    component.privateOptions = privateOptions.compileOptions
+    component.publicLinkerOptions = publicOptions.linkOptions
+    component.privateLinkerOptions = privateOptions.linkOptions
+
+    if (component.sourceFiles !== undefined) {
+      checkStringArray(component.sourceFiles, `sourceFiles of ${where}`)
+    }
+    component.hasSources = (component.sourceFiles ?? []).length > 0
+
+    component.staticArtefact = null
+    component.objectsArtefact = null
+    const artefacts = component.cdlArtefacts ?? []
+    if (!Array.isArray(artefacts)) {
+      throw new ExpectedError(`cdlArtefacts of ${where} must be an array...`)
+    }
+    for (const artefact of artefacts) {
+      if (typeof artefact?.id !== 'string' || artefact.id.length === 0) {
+        throw new ExpectedError(`missing artefact id in ${where}...`)
+      }
+      const property = artefactProperties[artefact.type]
+      if (property === undefined) {
+        throw new ExpectedError(
+          `unknown type '${artefact.type}' of artefact '${artefact.id}' ` +
+            `in ${where}; expected one of ` +
+            `${Object.keys(artefactProperties).join(', ')}...`
+        )
+      }
+      if (component[property] !== null) {
+        throw new ExpectedError(
+          `more than one artefact of type '${artefact.type}' in ${where}...`
+        )
+      }
+      if (artefact.type === 'staticLibrary' && !artefact.fileName) {
+        throw new ExpectedError(
+          `missing fileName of artefact '${artefact.id}' in ${where}...`
+        )
+      }
+      component[property] = artefact
+    }
+
+    if (component.dependencies !== undefined) {
+      checkStringArray(component.dependencies, `dependencies of ${where}`)
+    }
+    const publicDependencies = (component.dependencies ?? []).map(
+      (dependency) => {
+        const segments = dependency.split('.')
+        if (
+          segments.length > 1 &&
+          artefactDependencySuffixes.includes(segments.at(-1))
+        ) {
+          segments.pop()
+        }
+        return `${segments.join('-')}-public-interface`
+      }
+    )
+    component.publicDependencies = [...new Set(publicDependencies)]
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -292,29 +413,34 @@ const generateFiles = (xcdlJsoncPath) => {
 
   const xcdlJson = json5.parse(fs.readFileSync(xcdlJsoncPath, 'utf8'))
   processComponents(xcdlJson, xcdlJsoncPath)
+  prepareComponents(xcdlJson, xcdlJsoncPath)
 
   const packageJsonPath = findPackageJsonPath(xcdlJsoncPath)
   console.log(`Parsing ${path.relative(process.cwd(), packageJsonPath)}...`)
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'))
 
-  // `libraryFilePath` is used by the templates of the libraries,
-  // `jsonFilePath` and `outputFolderPath` by those of the tests;
-  // `currentYear` is used by the copyright lines.
+  // `libraryFilePath` and `jsonFilePath` are the path of the xcdl file,
+  // `outputFolderPath` is used by the templates of the libraries and tests
+  // that are not packages; `currentYear` is used by the copyright lines.
   const context = {
     libraryFilePath: xcdlJsoncPath,
     jsonFilePath: xcdlJsoncPath,
     outputFolderPath,
     package: packageJson,
     xcdl: xcdlJson,
-    // The tests have an `xcdl-test.jsonc` file, the packages an
-    // `xcdl-package.jsonc` file; the templates differ in a few places.
-    isTest: path.basename(xcdlJsoncPath).startsWith('xcdl-test'),
+    // A package (an `xcdl-package.*` file) is installed by xpm, and added
+    // from its `xpacks` folder; any other xcdl file (like `xcdl-test.*`)
+    // describes a library or a test of the project, added from its own
+    // folder. The templates differ in a few places.
+    isPackage: path.basename(xcdlJsoncPath).startsWith('xcdl-package.'),
     currentYear: new Date().getFullYear(),
   }
 
-  console.log()
-  console.log('Liquid "context":')
-  console.log(JSON.stringify(context, null, 2))
+  if (!quiet) {
+    console.log()
+    console.log('Liquid "context":')
+    console.log(JSON.stringify(context, null, 2))
+  }
 
   console.log()
   console.log('generating files...')
@@ -337,16 +463,115 @@ const generateFiles = (xcdlJsoncPath) => {
   }
 }
 
-for (const xcdlJsoncPath of xcdlJsoncPaths) {
-  generateFiles(xcdlJsoncPath)
+const commandLine = [
+  'node',
+  path.relative(process.cwd(), process.argv[1]),
+  ...process.argv.slice(2),
+].join(' ')
+
+// ----------------------------------------------------------------------------
+
+const main = () => {
+  let parsedArgs
+  try {
+    parsedArgs = parseArgs({
+      options: {
+        'skip-meson': { type: 'boolean' },
+        quiet: { type: 'boolean' },
+        ignore: { type: 'string', multiple: true },
+        skip: { type: 'boolean' },
+      },
+      allowPositionals: true,
+    })
+  } catch (error) {
+    console.error(error.message)
+    showUsage()
+    return 1
+  }
+
+  if (parsedArgs.values.skip) {
+    console.log('Skipped by configuration, no files to process.')
+    console.log()
+    console.log(`'${commandLine}' done`)
+    return 0
+  }
+
+  skipMeson = parsedArgs.values['skip-meson'] ?? false
+  quiet = parsedArgs.values.quiet ?? false
+  const ignoreGlobs = parsedArgs.values.ignore ?? []
+
+  const defaultIgnore = [
+    '**/node_modules/**',
+    '**/xpacks/**',
+    '**/build/**',
+    // Project specific ignores, like the following, should be added to
+    // `xcdlExportIgnore` in config/top-templates.json.
+    // '**/benchmarks-frameworks/**',
+    // '**/stm32cubemx/**',
+    // '**/CMSIS/**',
+    // '**/Device/**',
+  ]
+
+  const ignore = [...defaultIgnore, ...ignoreGlobs]
+  const positionalArgs = parsedArgs.positionals
+
+  if (positionalArgs.length < 1) {
+    console.error('Missing mandatory <xcdl-file-or-pattern> argument')
+    showUsage()
+    return 1
+  }
+
+  console.log()
+  console.log(`patterns: ${positionalArgs.join(' ')}`)
+  console.log(`ignore: ${ignore.join(' ')}`)
+
+  // --------------------------------------------------------------------------
+
+  // Expand the arguments that are glob patterns; the plain paths are kept
+  // as they are.
+  const xcdlJsoncPaths = []
+  for (const arg of positionalArgs) {
+    if (/[*?[{]/.test(arg)) {
+      const matches = globSync(arg, {
+        posix: true,
+        ignore,
+      }).sort()
+      if (matches.length === 0) {
+        console.error(`no files match '${arg}'...`)
+        return 1
+      }
+      xcdlJsoncPaths.push(...matches)
+    } else {
+      if (!fs.existsSync(arg)) {
+        console.error(`missing mandatory ${arg}...`)
+        showUsage()
+        return 1
+      }
+      xcdlJsoncPaths.push(arg)
+    }
+  }
+
+  for (const xcdlJsoncPath of xcdlJsoncPaths) {
+    generateFiles(xcdlJsoncPath)
+  }
+
+  console.log()
+  console.log(`'${commandLine}' done`)
+  return 0
 }
 
 // ----------------------------------------------------------------------------
 
-const scriptRelativePath = path.relative(process.cwd(), scriptPath)
-const argvs = process.argv.slice(2).join(' ')
-
-console.log()
-console.log(`'node ${scriptRelativePath} ${argvs}' done`)
+try {
+  process.exitCode = main()
+} catch (err) {
+  if (err instanceof ExpectedError) {
+    console.error(err.message)
+    process.exitCode = 1
+  } else {
+    console.error(err.stderr?.trim() || err.message || err)
+    process.exitCode = 2
+  }
+}
 
 // ----------------------------------------------------------------------------
