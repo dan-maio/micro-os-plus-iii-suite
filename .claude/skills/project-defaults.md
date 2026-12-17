@@ -16,7 +16,20 @@ file first, then `project.md`.
 
 ## Tests
 
-- The project has no tests.
+- After major changes, run a minimal selection of tests:
+  `xpm run test-selected -C tests`.
+- After minor changes, run only the tests built with the system
+  compiler: `xpm run test -C tests`.
+- For a change that affects the embedded targets, also run the
+  platform-specific actions of `tests/package.json` (the
+  `test-qemu-cortex-*` actions), or, for a single configuration,
+  `xpm run setup`, `xpm run build`, and `xpm run test`, each with
+  `--config <name> -C tests`.
+- The tests on QEMU are run directly; the tests on a physical board
+  are run only after the user confirms that the board is connected and
+  powered up.
+- When the dependencies are linked to writable projects, run
+  `xpm run link-dependencies --config <name> -C tests` first.
 
 ## Probes
 
