@@ -176,6 +176,7 @@ the tests:
 
 ```sh
 xpm run link-dependencies -C tests
+
 xpm run install-test -C tests
 xpm run test -C tests
 ```
@@ -280,18 +281,25 @@ xpm run install-selected -C tests
 xpm run test-selected -C tests
 ```
 
-The tests with the latest toolchains:
+To run the tests with the latest toolchains:
 
 ```sh
 xpm run install-latest -C tests
 xpm run test-latest -C tests
 ```
 
-The tests with all toolchain versions:
+To run the tests with all toolchain versions:
 
 ```sh
 xpm run install-all -C tests
 xpm run test-all -C tests
+```
+
+To build the binaries for the physical boards:
+
+```sh
+xpm run install-boards -C tests
+xpm run build-boards -C tests
 ```
 
 To test the writable sources, link them as described in "Linking the writable
