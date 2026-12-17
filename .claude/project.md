@@ -95,9 +95,7 @@ and differ from the repository names. In this suite the paths are used.
 - `README.md`, `package.json`, `LICENSE` - the suite itself
 - there is no `src/` or `include/` folder at the top level, and no
   `xcdl-package.jsonc`; the generic statements of `CLAUDE.md` about
-  these folders apply to the submodules, not to the suite. The
-  statement of `CLAUDE.md` that the project has no tests does not
-  apply: the suite has its tests in `tests/`
+  these folders apply to the submodules, not to the suite
 
 ## Layout of `targets/`
 
