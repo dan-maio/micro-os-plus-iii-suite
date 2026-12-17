@@ -85,7 +85,7 @@ tests/xpacks
 │   ├── micro-os-plus-iii-devices-qemu-cortexm
 │   ├── micro-os-plus-iii-devices-raspberrypi
 │   ├── micro-os-plus-iii-rtos
-│   └── micro-os-plus-iii-tests
+│   └── micro-os-plus-iii-tests-sources
 ├── @xpack-3rd-party
 │   ├── arm-cmsis-core
 │   ├── arm-cmsis-rtos-validator
@@ -229,7 +229,7 @@ project. All submodules track the `xpack-development` branch, except those in
 - `tests/` - the tests of the µOS++ IIIe Suite, a test project with its
   platforms, part of the suite:
   - `sources` - the test sources, a submodule
-    ([micro-os-plus-iii-tests-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack))
+    ([micro-os-plus-iii-tests-sources-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-sources-xpack))
 - `libraries/` - the separate µOS++ libraries:
   - `micro-test-plus` - the µTest++ testing framework
     ([micro-test-plus-xpack](https://github.com/micro-os-plus/micro-test-plus-xpack))

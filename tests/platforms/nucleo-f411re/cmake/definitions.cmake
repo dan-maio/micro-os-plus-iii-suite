@@ -30,13 +30,13 @@ set (XPACK_ENABLE_BLINKY_TEST true)
 list (
   APPEND
   xpack_dependencies_tests_folders
-  "${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests/sources/blinky"
+  "${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests-sources/sources/blinky"
 )
 set (XPACK_ENABLE_INSTRUMENTATION_TEST true)
 list (
   APPEND
   xpack_dependencies_tests_folders
-  "${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests/sources/instrumentation"
+  "${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests-sources/sources/instrumentation"
 )
 
 # -----------------------------------------------------------------------------

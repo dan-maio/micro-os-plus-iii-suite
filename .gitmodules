@@ -88,7 +88,7 @@
 	branch = xpack-development
 [submodule "tests/sources"]
 	path = tests/sources
-	url = https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack.git
+	url = https://github.com/micro-os-plus/micro-os-plus-iii-tests-sources-xpack.git
 	branch = xpack-development
 [submodule "libraries/micro-test-plus"]
 	path = libraries/micro-test-plus
