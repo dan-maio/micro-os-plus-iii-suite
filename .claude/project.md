@@ -18,7 +18,8 @@ Git submodules, the repositories that together form the third edition of
 submodule is a separate project, with its own repository, its own
 `CLAUDE.md` and `.claude/` files, its own issues, and its own releases.
 
-All submodules track the `xpack-development` branch (see `.gitmodules`).
+All submodules track the `xpack-development` branch, except those in
+`helpers/`, which track `master` (see `.gitmodules`).
 
 The suite is not distributed as a package, and applications do not
 depend on it; they install only the packages they need with `xpm`: the
@@ -78,7 +79,12 @@ and differ from the repository names. In this suite the paths are used.
   `rtos/.claude/project.md` and `rtos/CLAUDE.md`
 - `targets/architectures/*` - the architecture ports (submodules)
 - `targets/devices/*` - the device definitions (submodules)
+- `tests/` - the tests of the suite, an xpm project (see "Build and
+  test"); it is part of the suite, except `tests/sources`
 - `tests/sources` - the test sources (a submodule)
+- `helpers/` - the maintenance helpers (submodules): `top`
+  (`npm-packages-helper`, the common files of the projects), `tests`
+  (`build-helper`, the files of the test projects), and `website`
 - `libraries/*` - the separate µOS++ libraries used by the tests and by
   the other submodules (submodules), for now only µTest++
 - `maintenance/` - the maintenance resources of the suite itself,
@@ -87,9 +93,11 @@ and differ from the repository names. In this suite the paths are used.
   `update-submodules.mjs` and `update-changelog.mjs`), and
   `build-helper/`
 - `README.md`, `package.json`, `LICENSE` - the suite itself
-- there is no `src/`, `include/`, or `tests/` folder at the top level,
-  and no `xcdl-package.jsonc`; the generic statements of `CLAUDE.md`
-  about these folders apply to the submodules, not to the suite
+- there is no `src/` or `include/` folder at the top level, and no
+  `xcdl-package.jsonc`; the generic statements of `CLAUDE.md` about
+  these folders apply to the submodules, not to the suite. The
+  statement of `CLAUDE.md` that the project has no tests does not
+  apply: the suite has its tests in `tests/`
 
 ## Layout of `targets/`
 
@@ -122,8 +130,10 @@ architecture directly.
 
 The `rtos/tests/platforms/<name>` folders are the composition roots of
 the tests: each defines the platform and the artefacts that the tests
-build for it. A definition that an application can also use goes in
-`targets/`; one that only the tests use stays in `rtos/tests`.
+build for it. The suite has its own copy of them, in
+`tests/platforms/<name>`. A definition that an application can also
+use goes in `targets/`; one that only the tests use stays in the test
+projects.
 
 ## Working in the submodules
 
@@ -139,8 +149,9 @@ build for it. A definition that an application can also use goes in
   the `project.md` files beside them), read it, and follow it; the
   skills of the suite apply only where the submodule has none, and
   only for the rules that do not depend on the project. Say which
-  skill was used. Some submodules (for example `helpers/top`) have no
-  `CLAUDE.md` and no skills.
+  skill was used. Some submodules have no `CLAUDE.md` (for example
+  `helpers/top`, which has only a commit skill), or no skills either
+  (for example `helpers/website`).
 - The suite records only the **commit** of each submodule. After the
   submodules are committed, the updated pointers are committed in the
   suite, separately (a commit that only moves pointers, with a subject
@@ -227,13 +238,14 @@ The plans for the suite are to migrate the unit tests of
 `tests/sources` to µTest++, and to use it for the unit tests of the
 other submodules; at present no IIIe component depends on it.
 
-`helpers/tests` (`build-helper`) generates both the IIIe tests
-(`rtos/tests`) and the IVe tests of µTest++. A change to the common
-templates of `build-helper`, or to the files outside the
-`_micro-os-plus-iii` folders, must be checked in both: regenerate with
-`npm run generate-tests-commons` in each `tests` folder, and build at
-least one configuration of each. In `rtos/tests`,
-`node_modules/@micro-os-plus/build-helper` is a link to `helpers/tests`;
+`helpers/tests` (`build-helper`) generates the IIIe tests (`rtos/tests`
+and the `tests` folder of the suite) and the IVe tests of µTest++. A
+change to the common templates of `build-helper`, or to the files
+outside the `_micro-os-plus-iii` folders, must be checked in all of
+them: regenerate with `npm run generate-tests-commons` in each `tests`
+folder, and build at least one configuration of each. In `rtos/tests`
+and in `tests`, `node_modules/@micro-os-plus/build-helper` is a link to
+`helpers/tests`;
 in `libraries/micro-test-plus/tests`, `npm install` puts a copy from
 GitHub there, which must be replaced by a link to the submodule
 (`../../../../../helpers/tests`) before regenerating, or the check
@@ -241,20 +253,36 @@ uses the published templates, not those being changed.
 
 ## Build and test
 
-There is no build at the top level of the suite. The tests of the whole
-are the tests of the RTOS, in `rtos/tests`, which are driven with `xpm`
-(Node.js >= 20, xpm >= 0.20.8) and which link a port:
+The suite builds nothing but its tests. There are two test projects,
+both generated from the `build-helper` templates, driven with `xpm`
+(Node.js >= 20, xpm >= 0.20.8), and linking a port:
+
+- `tests/`, the tests of the suite, which use the RTOS as a dependency,
+  like the other packages;
+- `rtos/tests`, the tests of the RTOS in its own repository, which are
+  kept, so that the RTOS can be tested without the suite.
+
+Both take the test applications from the tests package
+(`tests/sources` in the suite).
 
 ```sh
-xpm run test -C rtos/tests            # native, system compiler
-xpm run test-selected -C rtos/tests   # native, QEMU M0, M7F, M33
-xpm run test-latest -C rtos/tests     # all platforms
+xpm run test -C tests            # synthetic POSIX, system compiler
+xpm run test-selected -C tests   # synthetic POSIX and selected QEMU
+xpm run test-latest -C tests     # latest toolchains
 ```
 
+The same commands apply to `rtos/tests`.
+
+In `tests/`, the files with a `DO NOT EDIT!` header are regenerated with
+`npm run generate-tests-commons -C tests`, and are changed in
+`helpers/tests`; `cmake/artefacts.cmake` and `cmake/definitions.cmake`
+of each platform are owned by the project (copied from `rtos/tests`,
+and to be kept in step with them by hand).
+
 The ports are not tested by their own repositories: the Cortex-M port
-is exercised by the QEMU platforms of `rtos/tests`, the POSIX port by the
-`native` platform. The ports have only trivial smoke tests under their
-own `tests/` folders, which nothing builds.
+is exercised by the QEMU platforms of the test projects, the POSIX port
+by the `synthetic-posix` platform. The ports have only trivial smoke
+tests under their own `tests/` folders, which nothing builds.
 
 By default `xpm` installs the ports as read-only packages from the
 central xPacks store. To test the RTOS with the ports of the **suite
@@ -267,8 +295,13 @@ xpm link -C targets/architectures/cortexm
 
 xpm run link-dependencies -C rtos/tests
 # or, for one configuration
-xpm run link-dependencies --config native-cmake-clang-debug -C rtos/tests
+xpm run link-dependencies --config synthetic-posix-cmake-clang-debug \
+  -C rtos/tests
 ```
+
+For `tests/`, register also the other submodules that it links, the RTOS
+among them (`xpm run xpm-link-submodules` registers all), then run
+`xpm run link-dependencies -C tests`.
 
 Do not use `git-clone-deps` of `rtos/tests`: it clones fresh copies
 under `~/Work/...`, which are not the submodules of the suite. When a
@@ -324,7 +357,7 @@ customisations) that can be reviewed after confirmation.
 
 - `master` is the branch of the suite; the submodules follow their
   `xpack-development` branches (the stable releases are on their
-  `xpack` branches).
+  `xpack` branches), except those in `helpers/`, which follow `master`.
 - The suite has no releases of its own. Each component is released from
   its own repository, with its own procedure (for the RTOS, see
   `rtos/maintenance/docs/README-MAINTAINER.md`); a release of the RTOS

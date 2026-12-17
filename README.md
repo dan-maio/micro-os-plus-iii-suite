@@ -3,135 +3,155 @@
 This repository provides the **µOS++ IIIe Suite**, a set of projects that
 together form the **third edition** of µOS++.
 
-The suite contains no library code of its own. Each project is maintained in
-its own Git repository, with its own issues and releases, and is included
-here as a submodule, so that all the projects can be inspected, searched, and
-tested together.
+The suite contains no library code of its own. Each project is maintained in its
+own Git repository, with its own issues and releases, and is included here as a
+submodule, so that all the projects can be inspected, searched, and tested
+together.
 
 ## Getting the sources
 
 The project is open source and is available on GitHub at
 [micro-os-plus/micro-os-plus-iii-suite](https://github.com/micro-os-plus/micro-os-plus-iii-suite).
 
-To obtain a local copy, including all the submodules, execute:
+There are two ways to use a local copy: a minimal one, to run the tests, and a
+complete one, with the writable sources of all the projects.
+
+### Prerequisites
+
+The prerequisites to install the tests dependencies are:
+
+- git
+- curl
+- node >= 22.12
+- npm
+- xpm >= 0.23.2
+- a system C++ compiler, for the native tests (the Xcode Command Line Tools on
+  macOS, or GCC on GNU/Linux)
+
+For those new to Node.js, it is highly recommended to read the instructions on
+the
+[xPack Prerequisites](https://xpack.github.io/docs/getting-started/prerequisites/)
+page.
+
+### Minimal clone
+
+To only run the tests, the submodules are not needed:
+
+```sh
+git clone https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+cd micro-os-plus-iii-suite
+```
+
+#### Install dependencies
+
+The dependencies are defined in the project configurations and can be installed
+with `npm` and `xpm`:
+
+```sh
+npm install
+
+npm --prefix tests install
+xpm run install -C tests
+```
+
+#### Run the native tests
+
+The project has extensive tests that can run on multiple platforms, including
+the native development platform (macOS and GNU/Linux).
+
+To run the default tests, on the synthetic POSIX platform, with the system
+compiler:
+
+```sh
+xpm run install-test -C tests
+xpm run test -C tests
+```
+
+#### Folders hierarchy
+
+The individual projects (the RTOS, the ports, the devices, the test sources, and
+the third-party packages) are downloaded by `xpm` into the global xPacks store,
+and are linked below `tests/xpacks`, one folder for each package:
+
+```console
+tests/xpacks
+├── @micro-os-plus
+│   ├── device-stm32f411ret6-cubemx
+│   ├── device-stm32f767zit6-cubemx
+│   ├── device-stm32h533ret6-cubemx
+│   ├── device-stm32h745zit6-cubemx
+│   ├── micro-os-plus-iii-architecture-cortexm
+│   ├── micro-os-plus-iii-architecture-synthetic-posix
+│   ├── micro-os-plus-iii-devices-qemu-cortexm
+│   ├── micro-os-plus-iii-devices-raspberrypi
+│   ├── micro-os-plus-iii-rtos
+│   └── micro-os-plus-iii-tests
+├── @xpack-3rd-party
+│   ├── arm-cmsis-core
+│   ├── arm-cmsis-rtos-validator
+│   ├── chan-fatfs
+│   ├── libucontext
+│   └── raspberrypi-pico-sdk
+├── @xpack-dev-tools
+│   └── ... (CMake, Ninja, QEMU, OpenOCD)
+└── @xpack-segger
+    ├── rtt
+    └── system-view
+```
+
+These folders are links to the packages in the global store, which are
+**read-only**: they are good for reading and building, but not for making
+changes.
+
+### Writable sources
+
+To change the µOS++ inner projects, get them as **Git submodules**.
+
+In the folder cloned above, execute:
+
+```sh
+git submodule update --init --recursive
+```
+
+Alternatively, clone everything in one step:
 
 ```sh
 git clone --recurse-submodules \
   https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+cd micro-os-plus-iii-suite
 ```
 
-If the repository was cloned without `--recurse-submodules`, bring in the
-submodules with:
+Either way, each submodule is checked out at the commit recorded by the suite,
+on a detached head.
+
+#### Install dependencies
+
+As before, install the npm and xpm dependencies, at the top level and in the
+tests folder:
 
 ```sh
-cd micro-os-plus-iii-suite
+npm install
 
-git submodule update --init --recursive
+npm --prefix tests install
+xpm run install -C tests
 ```
 
-This checks out each submodule at the commit recorded by the suite, on a
-detached head. The command is also available as the npm script
-`git-submodule-update`, which can be executed in Visual Studio Code with a
-single mouse click from the **xpm actions & npm scripts** tree.
+#### Linking the writable sources
 
-To bring all the submodules to the latest commit of their
-`xpack-development` branch, preview the changes with
-`npm run update-submodules-check`, then run `npm run update-submodules`.
-Submodules with uncommitted changes or local commits are left untouched.
-
-## Navigating the sources
-
-The projects are grouped by role in a few top-level folders; the leaf
-folders listed below are Git submodules, each pointing to the repository of
-a separate project. All submodules track the `xpack-development` branch.
-
-- `rtos/` - the µOS++ IIIe real-time operating system (RTOS), which is
-  independent of the architecture
-  ([micro-os-plus-iii-rtos-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-rtos-xpack))
-- `targets/` - the code specific to the hardware:
-  - `architectures/` - the architecture ports; an application uses exactly
-    one of them:
-    - `cortexm` - Arm Cortex-M, functional
-      ([micro-os-plus-iii-architecture-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-cortexm-xpack))
-    - `synthetic-posix` - synthetic POSIX port, to run on the development
-      host (macOS and GNU/Linux), functional
-      ([micro-os-plus-iii-architecture-synthetic-posix-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-synthetic-posix-xpack))
-    - `aarch32` - placeholder, not yet implemented
-      ([micro-os-plus-iii-architecture-aarch32-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-aarch32-xpack))
-    - `aarch64` - placeholder, not yet implemented
-      ([micro-os-plus-iii-architecture-aarch64-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-aarch64-xpack))
-    - `riscv` - placeholder, not yet implemented
-      ([micro-os-plus-iii-architecture-riscv-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-riscv-xpack))
-  - `devices/` - the MCU and SoC definitions:
-    - `qemu-cortexm` - the Cortex-M devices emulated by QEMU, with the
-      startup code and the linker scripts
-      ([micro-os-plus-iii-devices-qemu-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack))
-    - `stm32f411ret6-cubemx` - the STM32F411RET6 device, with the
-      STM32CubeMX code and the SVD file
-      ([device-stm32f411ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack))
-    - `stm32f767zit6-cubemx` - the STM32F767ZIT6 device, with the
-      STM32CubeMX code and the SVD file
-      ([device-stm32f767zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack))
-    - `stm32h533ret6-cubemx` - the STM32H533RET6 device, with the
-      STM32CubeMX code and the SVD file
-      ([device-stm32h533ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack))
-    - `stm32h745zit6-cubemx` - the dual-core STM32H745ZIT6 device, with
-      the STM32CubeMX code and the SVD file
-      ([device-stm32h745zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack))
-    - `raspberrypi` - the Raspberry Pi devices; the RP2040 and the
-      Arm cores of the RP2350 are ported
-      ([micro-os-plus-iii-devices-raspberrypi-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-devices-raspberrypi-xpack))
-- `tests/` - the tests of the µOS++ IIIe framework:
-  - `sources` - the test sources
-    ([micro-os-plus-iii-tests-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack))
-- `libraries/` - the separate µOS++ libraries:
-  - `micro-test-plus` - the µTest++ testing framework
-    ([micro-test-plus-xpack](https://github.com/micro-os-plus/micro-test-plus-xpack))
-- `external/` - the third-party projects, packaged as xPacks, used by the
-  tests and by the ports:
-  - `arm/arm-cmsis-core` -
-    [arm-cmsis-core-xpack](https://github.com/xpack-3rd-party/arm-cmsis-core-xpack)
-  - `arm/arm-cmsis-rtos-validator` -
-    [arm-cmsis-rtos-validator-xpack](https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack)
-  - `chan/chan-fatfs` -
-    [chan-fatfs-xpack](https://github.com/xpack-3rd-party/chan-fatfs-xpack)
-  - `libucontext/libucontext` -
-    [libucontext-xpack](https://github.com/xpack-3rd-party/libucontext-xpack)
-  - `raspberrypi/pico-sdk` -
-    [raspberrypi-pico-sdk-xpack](https://github.com/xpack-3rd-party/raspberrypi-pico-sdk-xpack)
-  - `segger/segger-rtt` -
-    [segger-rtt-xpack](https://github.com/xpack-3rd-party/segger-rtt-xpack)
-  - `segger/segger-system-view` -
-    [segger-system-view-xpack](https://github.com/xpack-3rd-party/segger-system-view-xpack)
-- `maintenance/` - the resources used to format and maintain the suite,
-  which are not part of the µOS++ runtime
-
-The `targets` folder has three levels. `architectures` holds the CPU and
-ISA support. `devices` holds the MCU and SoC definitions, each for one
-architecture. `platforms` holds the environments where a device runs (a
-board, an emulator, or a synthetic host), each for one device. A build uses
-one platform. The `platforms` folder is not yet populated.
-
-## Making the development packages available for other applications
-
-To inform xpm that these packages are available for development, create links
-from the xpm global store to each of these submodules:
+To use the writable sources instead of the read-only packages, first register
+the submodules in the global xPacks store (once):
 
 ```sh
-cd micro-os-plus-iii-suite
-
 xpm run xpm-link-submodules
 ```
 
-This is a shortcut for running `xpm link` in each submodule folder:
+This is a shortcut for running `xpm link` in the folders of the submodules (the
+placeholder architectures are skipped):
 
 ```sh
 xpm link -C rtos
 xpm link -C targets/architectures/cortexm
 xpm link -C targets/architectures/synthetic-posix
-xpm link -C targets/architectures/aarch32
-xpm link -C targets/architectures/aarch64
-xpm link -C targets/architectures/riscv
 xpm link -C targets/devices/qemu-cortexm
 xpm link -C targets/devices/stm32f411ret6-cubemx
 xpm link -C targets/devices/stm32f767zit6-cubemx
@@ -149,75 +169,163 @@ xpm link -C external/segger/segger-rtt
 xpm link -C external/segger/segger-system-view
 ```
 
+#### Run the native tests
+
+Link the submodules into the tests, then install the test configurations and run
+the tests:
+
+```sh
+xpm run link-dependencies -C tests
+xpm run install-test -C tests
+xpm run test -C tests
+```
+
+The library folders below `tests/xpacks` now point to the submodules, and the
+tests are built from the writable sources.
+
+## Navigating the sources
+
+The projects are grouped by role in a few top-level folders; the leaf folders
+listed below are Git submodules, each pointing to the repository of a separate
+project. All submodules track the `xpack-development` branch, except those in
+`helpers/`, which track `master`.
+
+- `rtos/` - the µOS++ IIIe real-time operating system (RTOS), which is
+  independent of the architecture
+  ([micro-os-plus-iii-rtos-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-rtos-xpack))
+- `targets/` - the code specific to the hardware:
+  - `architectures/` - the architecture ports; an application uses exactly one
+    of them:
+    - `cortexm` - Arm Cortex-M, functional
+      ([micro-os-plus-iii-architecture-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-cortexm-xpack))
+    - `synthetic-posix` - synthetic POSIX port, to run on the development host
+      (macOS and GNU/Linux), functional
+      ([micro-os-plus-iii-architecture-synthetic-posix-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-synthetic-posix-xpack))
+    - `aarch32` - placeholder, not yet implemented
+      ([micro-os-plus-iii-architecture-aarch32-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-aarch32-xpack))
+    - `aarch64` - placeholder, not yet implemented
+      ([micro-os-plus-iii-architecture-aarch64-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-aarch64-xpack))
+    - `riscv` - placeholder, not yet implemented
+      ([micro-os-plus-iii-architecture-riscv-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-architecture-riscv-xpack))
+  - `devices/` - the MCU and SoC definitions:
+    - `qemu-cortexm` - the Cortex-M devices emulated by QEMU, with the startup
+      code and the linker scripts
+      ([micro-os-plus-iii-devices-qemu-cortexm-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack))
+    - `stm32f411ret6-cubemx` - the STM32F411RET6 device, with the STM32CubeMX
+      code and the SVD file
+      ([device-stm32f411ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f411ret6-cubemx-xpack))
+    - `stm32f767zit6-cubemx` - the STM32F767ZIT6 device, with the STM32CubeMX
+      code and the SVD file
+      ([device-stm32f767zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32f767zit6-cubemx-xpack))
+    - `stm32h533ret6-cubemx` - the STM32H533RET6 device, with the STM32CubeMX
+      code and the SVD file
+      ([device-stm32h533ret6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h533ret6-cubemx-xpack))
+    - `stm32h745zit6-cubemx` - the dual-core STM32H745ZIT6 device, with the
+      STM32CubeMX code and the SVD file
+      ([device-stm32h745zit6-cubemx-xpack](https://github.com/micro-os-plus/device-stm32h745zit6-cubemx-xpack))
+    - `raspberrypi` - the Raspberry Pi devices; the RP2040 and the Arm cores of
+      the RP2350 are ported
+      ([micro-os-plus-iii-devices-raspberrypi-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-devices-raspberrypi-xpack))
+- `tests/` - the tests of the µOS++ IIIe Suite, a test project with its
+  platforms, part of the suite:
+  - `sources` - the test sources, a submodule
+    ([micro-os-plus-iii-tests-xpack](https://github.com/micro-os-plus/micro-os-plus-iii-tests-xpack))
+- `libraries/` - the separate µOS++ libraries:
+  - `micro-test-plus` - the µTest++ testing framework
+    ([micro-test-plus-xpack](https://github.com/micro-os-plus/micro-test-plus-xpack))
+- `external/` - the third-party projects, packaged as xPacks, used by the tests
+  and by the ports:
+  - `arm/arm-cmsis-core` -
+    [arm-cmsis-core-xpack](https://github.com/xpack-3rd-party/arm-cmsis-core-xpack)
+  - `arm/arm-cmsis-rtos-validator` -
+    [arm-cmsis-rtos-validator-xpack](https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack)
+  - `chan/chan-fatfs` -
+    [chan-fatfs-xpack](https://github.com/xpack-3rd-party/chan-fatfs-xpack)
+  - `libucontext/libucontext` -
+    [libucontext-xpack](https://github.com/xpack-3rd-party/libucontext-xpack)
+  - `raspberrypi/pico-sdk` -
+    [raspberrypi-pico-sdk-xpack](https://github.com/xpack-3rd-party/raspberrypi-pico-sdk-xpack)
+  - `segger/segger-rtt` -
+    [segger-rtt-xpack](https://github.com/xpack-3rd-party/segger-rtt-xpack)
+  - `segger/segger-system-view` -
+    [segger-system-view-xpack](https://github.com/xpack-3rd-party/segger-system-view-xpack)
+- `helpers/` - the helpers used to maintain the projects:
+  - `top` - the common files of the projects
+    ([npm-packages-helper](https://github.com/xpack/npm-packages-helper))
+  - `tests` - the generator of the test projects
+    ([build-helper-xpack](https://github.com/micro-os-plus/build-helper-xpack))
+  - `website` - the website templates
+    ([docusaurus-template-liquid](https://github.com/xpack/docusaurus-template-liquid))
+- `maintenance/` - the resources used to format and maintain the suite, which
+  are not part of the µOS++ runtime
+
+The `targets` folder has three levels. `architectures` holds the CPU and ISA
+support. `devices` holds the MCU and SoC definitions, each for one architecture.
+`platforms` holds the environments where a device runs (a board, an emulator, or
+a synthetic host), each for one device. A build uses one platform. The
+`platforms` folder is not yet populated.
+
 ## Running the tests
 
-There is no build at the top level of the suite. The tests of the whole are
-the tests of the RTOS, in `rtos/tests`, which link a port and are driven with
-[xpm](https://xpack.github.io/xpm-cli/) (Node.js 20 or later).
+There is no build at the top level of the suite. The tests of the whole are in
+`tests/`; they link a port and are driven with `xpm`. The tests in `rtos/tests`,
+and those to be added to other projects, are intended to be used by CI.
 
-All commands that follow must be executed in the cloned project folder:
-
-```sh
-cd micro-os-plus-iii-suite
-```
-
-The first step is to install the top RTOS test dependencies:
+The default tests are described in "Getting the sources". To run a minimal
+selection of tests, on the synthetic POSIX platform and on selected QEMU
+Cortex-M platforms:
 
 ```sh
-npm --prefix rtos/tests install
+xpm run install-selected -C tests
+xpm run test-selected -C tests
 ```
 
-To run the default tests, on the native platform, with the system compiler:
+The tests with the latest toolchains:
 
 ```sh
-xpm run install -C rtos/tests
-xpm run test -C rtos/tests
+xpm run install-latest -C tests
+xpm run test-latest -C tests
 ```
 
-To run a minimal selection of tests, on the native platform and on the QEMU
-Cortex-M0, M7F, and M33 platforms:
+The tests with all toolchain versions:
 
 ```sh
-xpm run install-selected -C rtos/tests
-xpm run test-selected -C rtos/tests
+xpm run install-all -C tests
+xpm run test-all -C tests
 ```
 
-The tests with the latest toolchains, on all platforms:
+To test the writable sources, link them as described in "Linking the writable
+sources".
+
+## Update submodules
+
+Given that the submodules evolve in time, it is very likely that some new
+versions are available.
+
+To check this:
 
 ```sh
-xpm run install-latest -C rtos/tests
-xpm run test-latest -C rtos/tests
+npm run update-submodules-check
 ```
 
-By default, `xpm` installs the ports from the central xPacks store. To test
-the RTOS with the ports from this working tree, register the submodules as
-linkable packages (once):
+To update all of them, run:
 
 ```sh
-xpm link -C targets/architectures/synthetic-posix
-xpm link -C targets/architectures/cortexm
+npm run update-submodules
 ```
 
-Then link them into the configurations of the tests that will be run,
-with the action that matches the install action used above:
+Submodules with uncommitted changes or local commits are left untouched.
 
-```sh
-xpm run link-dependencies -C rtos/tests
-xpm run link-dependencies-selected -C rtos/tests
-xpm run link-dependencies-latest -C rtos/tests
-```
+## Using the µOS++ IIIe in projects
 
-## Using the µOS++ III in projects
-
-The suite is useful to get all the projects in a single place, for inspection
-or for global searches. It is not distributed as a package, and applications
-do not depend on it.
+The suite is useful to get all the projects in a single place, for inspection or
+for global searches. It is not distributed as a package, and applications do not
+depend on it.
 
 For actual use in a project, install only the required packages with `xpm`,
-which brings in only the sources and the CMake and Meson build
-configurations: the RTOS package and **exactly one** architecture package.
-The architecture packages are alternatives, not components to combine in one
-project.
+which brings in only the sources and the CMake and Meson build configurations:
+the RTOS package and **exactly one** architecture package. The architecture
+packages are alternatives, not components to combine in one project.
 
 For example, for a Cortex-M application:
 
@@ -241,11 +349,9 @@ $ tree -L 3
         └── micro-os-plus-iii-architecture-cortexm -> <xpm cache>/@micro-os-plus/micro-os-plus-iii-architecture-cortexm/<version>
 ```
 
-By default, `xpm` links packages from its local cache into the `xpacks`
-folder. To install copies in the project instead, use the `--copy` option.
+By default, `xpm` links packages from its local cache into the `xpacks` folder.
+To install copies in the project instead, use the `--copy` option.
 
-For a native application, use `micro-os-plus-iii-architecture-synthetic-posix` instead of
-`micro-os-plus-iii-architecture-cortexm`. The `aarch32`, `aarch64`, and `riscv` packages
-are placeholders and should not be installed yet.
-
-(To be continued)
+For a native application, use `micro-os-plus-iii-architecture-synthetic-posix`
+instead of `micro-os-plus-iii-architecture-cortexm`. The `aarch32`, `aarch64`,
+and `riscv` packages are placeholders and should not be installed yet.

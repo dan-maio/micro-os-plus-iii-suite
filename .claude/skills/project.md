@@ -78,10 +78,12 @@ critical sections.
 
 This overrides the default. The commands, the linking of the
 submodules, and the platforms are in `.claude/project.md` ("Build and
-test") and in `rtos/.claude/skills/project.md`; what to run:
+test") and in `rtos/.claude/skills/project.md`; run the actions in
+`tests/` for a change that involves more than one submodule, and in
+`rtos/tests` for a change limited to the RTOS. What to run:
 
 - after minor changes, the native tests with clang
-  (`test-native-cmake-clang`);
+  (`test-synthetic-posix-cmake-clang`);
 - after major changes (the scheduler, the synchronisation objects, the
   clocks, the startup, the C API, the port contract, or a port),
   `test-selected`;
@@ -97,11 +99,11 @@ test") and in `rtos/.claude/skills/project.md`; what to run:
   change to the reports updates its reference outputs
   (`libraries/micro-test-plus/tests/expected/`) in the same commit;
 - a change to the common templates of `helpers/tests` (`build-helper`)
-  is checked in both of its consumers, `rtos/tests` (IIIe) and
-  `libraries/micro-test-plus/tests` (IVe): regenerate both with
+  is checked in all its consumers, `tests` and `rtos/tests` (IIIe) and
+  `libraries/micro-test-plus/tests` (IVe): regenerate them with
   `npm run generate-tests-commons`, and build at least one
   configuration of each;
-- the suite itself has no tests; a change to a maintenance script is
+- the maintenance scripts of the suite have no tests; a change to one is
   checked by running it (`update-submodules.mjs` with `--dry-run`).
 
 ## Probes
@@ -114,17 +116,17 @@ build folder of `rtos/tests` (see "Probes" in
 
 ```sh
 node rtos/.claude/skills/review-and-fix/scripts/build-probe.mjs \
-  rtos/tests/build/native-cmake-clang-debug <scratch>/probe/p1.cpp
+  rtos/tests/build/synthetic-posix-cmake-clang-debug <scratch>/probe/p1.cpp
 ```
 
-The native port is non-preemptive; a race that depends on preemption by
+The synthetic POSIX port is non-preemptive; a race that depends on preemption by
 the tick must be probed on QEMU.
 
 ## Generated Files
 
 This overrides the default:
 
-- The suite has no `xcdl-package.jsonc`, no generated `CMakeLists.txt`,
+- The suite has no `xcdl-package.jsonc`, no top-level `CMakeLists.txt`,
   and no `meson.build`; the `xcdl-export` script in `maintenance/scripts/`
   comes from the common template and has nothing to export. The
   generated files of each submodule are described in its own
@@ -135,6 +137,9 @@ This overrides the default:
   templates, and are regenerated with `npm run generate-top-commons`;
   do not edit the generated copies. The generated skill files are
   read-only; the `project.md` files are owned by the project.
+- The files of `tests/` with a `DO NOT EDIT!` header come from
+  `helpers/tests`, and are regenerated with
+  `npm run generate-tests-commons -C tests`.
 - The `.github/skills` folder is a link to `.claude/skills`.
 
 ## Files Not to Commit
