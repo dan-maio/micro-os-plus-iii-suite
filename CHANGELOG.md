@@ -6,8 +6,26 @@ Please check
 [GitHub](https://github.com/micro-os-plus/micro-os-plus-iii-suite/issues)
 and close existing issues and pull requests.
 
+## 2026-12-18
+
+- bdbde61 add the consistency check report 4
+- da1c9e2 update submodules
+- 664c559 regenerate commons and update project rules
+
 ## 2026-12-17
 
+- 6ca84f7 update submodules
+- 0cf4e8d follow the rename of the tests package
+- 3f5b75f .claude/project.md: drop the outdated test note
+- c427368 update submodules
+- a5f2ce2 regenerate tests commons
+- c75f949 regenerate top commons
+- 66302b0 update submodules
+- 3734505 document the tests and the two ways to get sources
+- 7d38de8 add the tests of the suite
+- d6bee27 update submodules
+- c8ecb80 add the third consistency check report
+- 333f6df CHANGELOG: add
 - c60a972 update submodules
 - c1686d1 follow the renames; add foreach-submodule -C
 - 54e0cab regenerate top commons
