@@ -1,6 +1,6 @@
 {
   "name": "@micro-os-plus/iii-suite",
-  "version": "7.2.0-pre",
+  "version": "8.0.0-beta.1",
   "description": "This repository provides the **µOS++ IIIe Suite**, a set of projects that together form the **third edition** of the µOS++ framework.",
   "keywords": [
     "micro-os-plus",
