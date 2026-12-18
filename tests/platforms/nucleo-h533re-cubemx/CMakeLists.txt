@@ -109,8 +109,9 @@ if ("${CMAKE_C_COMPILER_VERSION}" VERSION_GREATER_EQUAL "12.0.0")
 endif ()
 
 target_link_libraries (
-  micro-os-plus-platform-interface INTERFACE micro-os-plus::iii-architecture-cortexm
-                                             micro-os-plus::device-stm32h533re
+  micro-os-plus-platform-interface
+  INTERFACE micro-os-plus::iii-architecture-cortexm
+            micro-os-plus::device-stm32h533re
 )
 
 if (COMMAND xpack_display_target_lists)
