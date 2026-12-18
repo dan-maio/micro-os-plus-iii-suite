@@ -10,15 +10,15 @@ together.
 
 ## Getting the sources
 
-The project is open source and is available on GitHub at
+The project is **open source** and is available on GitHub at
 [micro-os-plus/micro-os-plus-iii-suite](https://github.com/micro-os-plus/micro-os-plus-iii-suite).
 
-There are two ways to use a local copy: a minimal one, to run the tests, and a
-complete one, with the writable sources of all the projects.
+There are two ways to use a local copy: a minimal one, to only run the tests,
+and a complete one, with the writable sources of all the projects.
 
 ### Prerequisites
 
-The prerequisites to install the tests dependencies are:
+The prerequisites to install the dependencies of the tests are:
 
 - git
 - curl
@@ -28,8 +28,7 @@ The prerequisites to install the tests dependencies are:
 - a system C++ compiler, for the native tests (the Xcode Command Line Tools on
   macOS, or GCC on GNU/Linux)
 
-For those new to Node.js, it is highly recommended to read the instructions on
-the
+For those new to Node.js, it is recommended to read the instructions on the
 [xPack Prerequisites](https://xpack.github.io/docs/getting-started/prerequisites/)
 page.
 
@@ -39,16 +38,18 @@ To only run the tests, the submodules are not needed:
 
 ```sh
 git clone https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+
 cd micro-os-plus-iii-suite
 ```
 
-#### Install dependencies
+#### Install the dependencies
 
 The dependencies are defined in the project configurations and can be installed
 with `npm` and `xpm`:
 
 ```sh
 npm install
+xpm install
 
 npm --prefix tests install
 xpm run install -C tests
@@ -60,14 +61,14 @@ The project has extensive tests that can run on multiple platforms, including
 the native development platform (macOS and GNU/Linux).
 
 To run the default tests, on the synthetic POSIX platform, with the system
-compiler:
+compiler, use:
 
 ```sh
 xpm run install-test -C tests
 xpm run test -C tests
 ```
 
-#### Folders hierarchy
+#### Folder hierarchy
 
 The individual projects (the RTOS, the ports, the devices, the test sources, and
 the third-party packages) are downloaded by `xpm` into the global xPacks store,
@@ -103,9 +104,15 @@ These folders are links to the packages in the global store, which are
 **read-only**: they are good for reading and building, but not for making
 changes.
 
+The packages installed by `xpm` are the production versions, published for
+applications: they contain only the files needed to build with them, that is the
+sources and the headers. The tests, the maintenance files, and the documentation
+of the projects are not included; they are available only in the full
+repositories, which are the Git submodules described below.
+
 ### Writable sources
 
-To change the µOS++ inner projects, get them as **Git submodules**.
+To change the projects of the suite, get them as **Git submodules**.
 
 In the folder cloned above, execute:
 
@@ -118,19 +125,21 @@ Alternatively, clone everything in one step:
 ```sh
 git clone --recurse-submodules \
   https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+
 cd micro-os-plus-iii-suite
 ```
 
 Either way, each submodule is checked out at the commit recorded by the suite,
 on a detached head.
 
-#### Install dependencies
+#### Install the dependencies
 
 As before, install the npm and xpm dependencies, at the top level and in the
 tests folder:
 
 ```sh
 npm install
+xpm install
 
 npm --prefix tests install
 xpm run install -C tests
@@ -145,8 +154,9 @@ the submodules in the global xPacks store (once):
 xpm run xpm-link-submodules
 ```
 
-This is a shortcut for running `xpm link` in the folders of the submodules (the
-placeholder architectures are skipped):
+This is a shortcut for running `xpm link` in the folders of the submodules that
+define the `xpm-link` action (the placeholder architectures and the helpers,
+which are not xPacks, are skipped):
 
 ```sh
 xpm link -C rtos
@@ -169,7 +179,7 @@ xpm link -C external/segger/segger-rtt
 xpm link -C external/segger/segger-system-view
 ```
 
-#### Run the native tests
+#### Run the tests with the writable sources
 
 Link the submodules into the tests, then install the test configurations and run
 the tests:
@@ -260,11 +270,14 @@ project. All submodules track the `xpack-development` branch, except those in
 - `maintenance/` - the resources used to format and maintain the suite, which
   are not part of the µOS++ runtime
 
-The `targets` folder has three levels. `architectures` holds the CPU and ISA
-support. `devices` holds the MCU and SoC definitions, each for one architecture.
-`platforms` holds the environments where a device runs (a board, an emulator, or
-a synthetic host), each for one device. A build uses one platform. The
-`platforms` folder is not yet populated.
+The `targets` folder has three levels:
+
+- `architectures` - the CPU and ISA support
+- `devices` - the MCU and SoC definitions, each for one architecture
+- `platforms` - the environments where a device runs (a board, an emulator, or a
+  synthetic host), each for one device; the folder is not yet populated
+
+A build uses one platform.
 
 ## Running the tests
 
@@ -272,9 +285,9 @@ There is no build at the top level of the suite. The tests of the whole are in
 `tests/`; they link a port and are driven with `xpm`. The tests in `rtos/tests`,
 and those to be added to other projects, are intended to be used by CI.
 
-The default tests are described in "Getting the sources". To run a minimal
-selection of tests, on the synthetic POSIX platform and on selected QEMU
-Cortex-M platforms:
+The default tests are described in
+[Run the native tests](#run-the-native-tests). To run a minimal selection of
+tests, on the synthetic POSIX platform and on selected QEMU Cortex-M platforms:
 
 ```sh
 xpm run install-selected -C tests
@@ -302,15 +315,15 @@ xpm run install-boards -C tests
 xpm run build-boards -C tests
 ```
 
-To test the writable sources, link them as described in "Linking the writable
-sources".
+To test the writable sources, link them as described in
+[Linking the writable sources](#linking-the-writable-sources).
 
-## Update submodules
+## Updating the submodules
 
-Given that the submodules evolve in time, it is very likely that some new
-versions are available.
+The suite records a commit of each submodule, and the submodules evolve
+separately, so newer commits are usually available on their branches.
 
-To check this:
+To check which submodules can be updated:
 
 ```sh
 npm run update-submodules-check
@@ -322,9 +335,11 @@ To update all of them, run:
 npm run update-submodules
 ```
 
-Submodules with uncommitted changes or local commits are left untouched.
+Submodules with uncommitted changes or local commits are left untouched. The
+script does not commit the suite; review the new pointers and commit them
+separately.
 
-## Using the µOS++ IIIe in projects
+## Using µOS++ IIIe in applications
 
 The suite is useful to get all the projects in a single place, for inspection or
 for global searches. It is not distributed as a package, and applications do not
@@ -353,13 +368,20 @@ $ tree -L 3
 ├── package.json
 └── xpacks
     └── @micro-os-plus
-        ├── micro-os-plus-iii-rtos -> <xpm cache>/@micro-os-plus/micro-os-plus-iii-rtos/<version>
-        └── micro-os-plus-iii-architecture-cortexm -> <xpm cache>/@micro-os-plus/micro-os-plus-iii-architecture-cortexm/<version>
+        ├── micro-os-plus-iii-architecture-cortexm -> <xPacks store>/@micro-os-plus/micro-os-plus-iii-architecture-cortexm/<version>
+        └── micro-os-plus-iii-rtos -> <xPacks store>/@micro-os-plus/micro-os-plus-iii-rtos/<version>
 ```
 
-By default, `xpm` links packages from its local cache into the `xpacks` folder.
-To install copies in the project instead, use the `--copy` option.
+By default, `xpm` links the packages from the global xPacks store into the
+`xpacks` folder. To install copies in the project instead, use the `--copy`
+option.
 
 For a native application, use `micro-os-plus-iii-architecture-synthetic-posix`
 instead of `micro-os-plus-iii-architecture-cortexm`. The `aarch32`, `aarch64`,
 and `riscv` packages are placeholders and should not be installed yet.
+
+## License
+
+Unless otherwise stated, the content is released under the terms of the
+[MIT License](https://opensource.org/licenses/mit), with all rights reserved to
+[Liviu Ionescu](https://github.com/ilg-ul).
