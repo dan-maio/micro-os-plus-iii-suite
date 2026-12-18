@@ -227,7 +227,8 @@
         "synthetic-posix-cmake-clang",
         "qemu-cortex-m0-cmake-gcc",
         "qemu-cortex-m7f-cmake-gcc",
-        "qemu-cortex-m33-cmake-gcc"
+        "qemu-cortex-m33-cmake-gcc",
+        "qemu-cortex-m55-cmake-gcc"
       ],
       "$native-gcc-url": "https://www.npmjs.com/package/@xpack-dev-tools/gcc",
       "native-gcc-releases": {
@@ -317,7 +318,8 @@
         "m3",
         "m4f",
         "m7f",
-        "m33"
+        "m33",
+        "m55"
       ],
       "qemu-aarch32-variants": [],
       "qemu-aarch64-variants": [],

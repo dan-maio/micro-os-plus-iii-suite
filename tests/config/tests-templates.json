@@ -6,6 +6,7 @@
     "qemu-cortex-m4f",
     "qemu-cortex-m7f",
     "qemu-cortex-m33",
+    "qemu-cortex-m55",
     "nucleo-f411re",
     "nucleo-f411re-cubemx",
     "nucleo-f411re-cubemx-startup",
