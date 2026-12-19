@@ -44,8 +44,8 @@ The explanations behind every command are in `SMP-SUITE-FROM-UPSTREAM.md`.
  micro-os-plus/micro-os-plus-iii-tests-xpack ───► ├─ tests/sources/
  xpack/npm-packages-helper, ────────────────────► ├─ helpers/top, helpers/tests
    micro-os-plus/build-helper-xpack               │
- xpack-3rd-party/*-xpack (6), ──────────────────► └─ 3rd-party/
-   lwip-tcpip/lwip
+ xpack-3rd-party/*-xpack (6), ──────────────────► ├─ external/
+   lwip-tcpip/lwip                                 └─ 3rd-party/lwip/
 ```
 
 The arrows from `dan-maio` are the SMP work; all the others are upstream's, as
@@ -200,8 +200,12 @@ ok: every submodule at its recorded commit
 An `info:` line lists an entry that upstream changed itself (for example a
 renamed repository); that is normal. A `FAIL:` line means the merge is not
 ready: the line says what is wrong. Fix it (`SMP-SUITE-FROM-UPSTREAM.md` section
-5.3), or give up with `git merge --abort`. The same steps, as separate commands,
-are block B of `SMP-SUITE-FROM-UPSTREAM.md` section 7.1.
+5.3), or give up with `git merge --abort`. In particular, when upstream changed
+its root npm dependencies the script stops with `package-lock.json` unmerged:
+take upstream's lock (`git checkout upstream/development -- package-lock.json`
+and `git add package-lock.json`) before testing; `npm install` updates it. The
+same steps, as separate commands, are block B of
+`SMP-SUITE-FROM-UPSTREAM.md` section 7.1.
 
 ### B5. Take the newest dan-maio commits
 
@@ -227,6 +231,7 @@ cd rtos/tests
 xpm install
 xpm run install-latest
 xpm run link-dependencies-latest
+xpm run check-groups
 xpm run check-links
 xpm run test-latest > ../../test.log 2>&1
 grep -E 'tests passed|\*\*\*Failed' ../../test.log

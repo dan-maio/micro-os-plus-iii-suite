@@ -212,11 +212,12 @@ lessons in Chapter 25. What remains, most important first. Written on
    which has no submodule and no development link on this machine, so its
    `link-dependencies` fails on that line. The configuration builds with the
    installed release. Either add the Pico SDK as a submodule
-   (`3rd-party/raspberrypi/...`) or remove that link command. The merge of
-   2026-12-13 (upstream's `cae61f0`) brought upstream's
-   `3rd-party/raspberrypi/pico-sdk` submodule, which `xpm-link-submodules`
-   links: check whether `link-dependencies` of `raspberrypi-pico` now passes,
-   and close this item if it does.
+   (`external/raspberrypi/pico-sdk/`) or remove that link command. The merge
+   of 2026-12-13 (upstream's `cae61f0`) brought the Pico SDK submodule (now
+   `external/raspberrypi/pico-sdk`, moved from `3rd-party/` in the merge of
+   2026-12-19), which `xpm-link-submodules` links: check whether
+   `link-dependencies` of `raspberrypi-pico` now passes, and close this item
+   if it does.
 
 9. **The USB CDC host script gives up when the new tty is busy.** On
    2026-12-13, on the Milk-V Duo (`smp-test-usb-cdc-acm`), the host script

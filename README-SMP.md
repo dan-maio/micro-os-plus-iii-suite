@@ -28,12 +28,12 @@ Chapter 24 is the plan this repository implements.
 | `targets/devices/rp2xxx/`                                                                             | `micro-os-plus-iii-devices-rp2xxx`                                                                               | `smp`                                               |
 | `targets/devices/stm32f4/`                                                                            | `micro-os-plus-iii-devices-stm32f4`                                                                              | `smp`                                               |
 | `targets/devices/storage/`                                                                            | `micro-os-plus-iii-devices-storage`                                                                              | `smp`                                               |
-| `3rd-party/arm/arm-cmsis-core/`                                                                       | `arm-cmsis-core-xpack`                                                                                           | `xpack-development`, at the upstream suite's commit |
-| `3rd-party/arm/arm-cmsis-rtos-validator/`                                                             | `arm-cmsis-rtos-validator-xpack`                                                                                 | the same                                            |
-| `3rd-party/chan/chan-fatfs/`                                                                          | `chan-fatfs-xpack`                                                                                               | the same                                            |
-| `3rd-party/libucontext/libucontext/`                                                                  | `libucontext-xpack`                                                                                              | the same                                            |
-| `3rd-party/segger/segger-rtt/`                                                                        | `segger-rtt-xpack`                                                                                               | the same                                            |
-| `3rd-party/segger/segger-system-view/`                                                                | `segger-system-view-xpack`                                                                                       | the same                                            |
+| `external/arm/arm-cmsis-core/`                                                                        | `arm-cmsis-core-xpack`                                                                                           | `xpack-development`, at the upstream suite's commit |
+| `external/arm/arm-cmsis-rtos-validator/`                                                              | `arm-cmsis-rtos-validator-xpack`                                                                                 | the same                                            |
+| `external/chan/chan-fatfs/`                                                                           | `chan-fatfs-xpack`                                                                                               | the same                                            |
+| `external/libucontext/libucontext/`                                                                   | `libucontext-xpack`                                                                                              | the same                                            |
+| `external/segger/segger-rtt/`                                                                         | `segger-rtt-xpack`                                                                                               | the same                                            |
+| `external/segger/segger-system-view/`                                                                 | `segger-system-view-xpack`                                                                                       | the same                                            |
 | `3rd-party/lwip/lwip/`                                                                                | lwIP, at `STABLE-2_2_1_RELEASE`; the kernel's `tests/third_party/lwip/` is an identical subset of it (154 files) | `master`                                            |
 | `targets/devices/qemu-cortexm/`, `targets/devices/stm32{f411ret6,f767zit6,h533ret6,h745zit6}-cubemx/` | upstream's device packages; not yet used by the SMP tests                                                        | `xpack-development`                                 |
 | `tests/sources/`                                                                                      | upstream's test sources (`micro-os-plus-iii-tests-xpack`); the SMP tests are in `rtos/tests/`                    | `xpack-development`                                 |
@@ -91,8 +91,18 @@ the Pico SDK xPack (`targets/devices/raspberrypi`,
 `3rd-party/raspberrypi/pico-sdk`), the website helper (`helpers/website`),
 none of them used by the SMP tests yet, newer third-party and helper
 commits, and three renamed npm scripts (`install-submodules`,
-`link-helper-submodules`, `generate-top-commons-submodules`). `README.md`
-and `.claude/project.md` are upstream's, unchanged; this file
+`link-helper-submodules`, `generate-top-commons-submodules`). The merge of
+2026-12-19 (upstream's `39a29c9`) moved the third-party submodules from
+`3rd-party/` to `external/` (lwIP stays in `3rd-party/lwip/lwip`), updated
+them to versions with renamed CMake targets and split `libucontext`
+components (`xpack-3rd-party::arm-cmsis-core-cortexm`,
+`xpack-3rd-party::chan-fatfs`, `xpack-3rd-party::arm-cmsis-rtos-validator`,
+`xpack-segger::rtt`, `xpack-segger::system-view`,
+`xpack-3rd-party::libucontext-{x86,arm64}`), and added upstream's top-level
+`tests` project. The SMP `rtos/tests` CMake files and dependency versions
+were adapted to the new packages; all 36 configurations (486 tests, native
+and QEMU) passed on 2026-12-19. `README.md` and `.claude/project.md` are
+upstream's, unchanged; this file
 is the SMP's. Work on a submodule is done in it (or in its own clone next to
 this folder), pushed to its GitHub branch, and only then recorded here: never
 record a commit that is not pushed.

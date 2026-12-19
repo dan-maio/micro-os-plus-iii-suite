@@ -8,7 +8,7 @@ order, and to give the same result on any GNU/Linux machine. Written on
 
 > **Start here: one clone, from `dan-maio`.** The SMP suite is used by cloning
 > **`dan-maio/micro-os-plus-iii-suite`**, branch **`smp`**, with its
-> submodules (section 3). That one command fetches all 30 submodules from the
+> submodules (section 3). That one command fetches all 31 submodules from the
 > right places (the SMP kernel and ports from `dan-maio`, the rest from
 > upstream and third parties) at the recorded commits: nothing has to be
 > adapted by hand. Then section 4 (one-time setup) and section 5 (tests).
@@ -40,8 +40,8 @@ order, and to give the same result on any GNU/Linux machine. Written on
 ## 1. What you get
 
 The suite is a superproject without code of its own: one git repository whose
-submodules are 30 other git repositories, each fixed at one commit. Cloned with
-its submodules (section 3), it gives 31 git repositories in one folder, and
+submodules are 31 other git repositories, each fixed at one commit. Cloned with
+its submodules (section 3), it gives 32 git repositories in one folder, and
 nothing else is needed to build and test. This section says where each one
 comes from, which ones are the SMP work, and how far they follow upstream
 µOS++ (the `micro-os-plus` organisation on GitHub).
@@ -58,7 +58,8 @@ There are four kinds:
   addition).
 
 The states below are those of 2026-12-13 (suite `smp` after the Pi 3 B
-Ethernet work).
+Ethernet work); the merge of 2026-12-19 (upstream `39a29c9`) moved the
+third-party xPacks to `external/` and renamed their CMake targets (section 3.2).
 
 ### 1.1 The SMP forks (7)
 
@@ -83,8 +84,10 @@ Ethernet work).
   `micro-os-plus-iii-architecture-<name>-xpack`); GitHub still redirects the
   former names.
 - **How they follow upstream.** The suite itself follows upstream's
-  `development` by merging (section 3.2); on 2026-12-13 it contains all of
-  upstream's `development` (`cae61f0`) and `master`. But the merge keeps the six
+  `development` by merging (section 3.2); on 2026-12-13 it contained all of
+  upstream's `development` (`cae61f0`) and `master`, and after the merge of
+  2026-12-19 it contains upstream's `development` at `39a29c9`. The fork
+  counts below are those of 2026-12-13. But the merge keeps the six
   code forks at the SMP commits: upstream's changes to the kernel and the ports
   reach the SMP suite only when each fork merges upstream's `xpack-development`
   on its own. That has not been done for the kernel since 2026-10-01:
@@ -136,11 +139,11 @@ are not yet used by the SMP tests either.
 
 | Folder                                                     | Repository                                              | Branch                     |
 | ---------------------------------------------------------- | ------------------------------------------------------- | -------------------------- |
-| `3rd-party/arm/arm-cmsis-core`, `arm-cmsis-rtos-validator` | `xpack-3rd-party/arm-cmsis-{core,rtos-validator}-xpack` | `xpack-development`        |
-| `3rd-party/chan/chan-fatfs`                                | `xpack-3rd-party/chan-fatfs-xpack`                      | `xpack-development`        |
-| `3rd-party/libucontext/libucontext`                        | `xpack-3rd-party/libucontext-xpack`                     | `xpack-development`        |
-| `3rd-party/raspberrypi/pico-sdk`                           | `xpack-3rd-party/raspberrypi-pico-sdk-xpack`            | `xpack-development`        |
-| `3rd-party/segger/segger-rtt`, `segger-system-view`        | `xpack-3rd-party/segger-{rtt,system-view}-xpack`        | `xpack-development`        |
+| `external/arm/arm-cmsis-core`, `arm-cmsis-rtos-validator` | `xpack-3rd-party/arm-cmsis-{core,rtos-validator}-xpack` | `xpack-development`        |
+| `external/chan/chan-fatfs`                                | `xpack-3rd-party/chan-fatfs-xpack`                      | `xpack-development`        |
+| `external/libucontext/libucontext`                        | `xpack-3rd-party/libucontext-xpack`                     | `xpack-development`        |
+| `external/raspberrypi/pico-sdk`                           | `xpack-3rd-party/raspberrypi-pico-sdk-xpack`            | `xpack-development`        |
+| `external/segger/segger-rtt`, `segger-system-view`        | `xpack-3rd-party/segger-{rtt,system-view}-xpack`        | `xpack-development`        |
 | `3rd-party/lwip/lwip`                                      | `lwip-tcpip/lwip` (the lwIP project)                    | a pinned commit, no branch |
 | `helpers/top`                                              | `xpack/npm-packages-helper`                             | `master`                   |
 | `helpers/website`                                          | `xpack/docusaurus-template-liquid`                      | `master`                   |
@@ -329,7 +332,15 @@ Every working session starts the same way, in this order:
    every submodule at its recorded commit); use it in place of
    `git merge upstream/development`. It was used for the merge of 2026-12-13,
    after `esp32` was added to its list of device packages (without it, the
-   merge drops the `targets/devices/esp32` entry from `.gitmodules`).
+   merge drops the `targets/devices/esp32` entry from `.gitmodules`), and for
+   the merge of 2026-12-19 (upstream's `39a29c9`). That merge moved the
+   third-party submodules from `3rd-party/` to `external/` (lwIP stays in
+   `3rd-party/lwip/lwip`) and renamed their CMake targets; the script stops
+   with an unresolved `package-lock.json` when upstream changed its npm
+   dependencies: take upstream's lock (`git checkout upstream/development --
+   package-lock.json` and `git add package-lock.json`), then `npm install`
+   updates it. The SMP `rtos/tests` CMake files and dependency versions were
+   adapted to the renamed targets (section 5).
 
    With git 2.56.1, `git merge` may stop at once with
    `fatal: invalid commit position. commit-graph is likely corrupt`, even in a
@@ -510,6 +521,14 @@ remaining 11 configurations were then run one at a time, each with
 `xpm run setup`, `build` and `test --config <C>`. The native system-compiler
 configuration (`synthetic-posix-cmake-sys`, GCC 16.2.1), which is not in
 `test-latest`, passed 20 of 20 in debug and release.
+
+On 2026-12-19, after merging upstream's `development` (`39a29c9`) into a fresh
+clone of `smp` in `/tmp`, the setup of section 3.2 step 4 passed
+(`check-groups`, `check-links`), and all 36 configurations of `test-latest`
+passed at the first try: 486 tests, 0 failed, 0 retries. The third-party
+xPacks now come from `external/`, with renamed CMake targets and split
+`libucontext` components; the SMP `rtos/tests` CMake files and dependency
+versions were adapted accordingly.
 
 Running `xpm run build --config <C>` on a build folder that `setup` never
 configured lets CMake pick the system compiler and write it into the cache; the

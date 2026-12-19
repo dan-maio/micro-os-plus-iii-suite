@@ -62,7 +62,7 @@ submodules follow the `xpack-development` branch of each project:
 | `targets/architectures/aarch32`, `aarch64`, `riscv` | the other ports                                      | empty placeholders            |
 | `targets/devices/qemu-cortexm`, `stm32…-cubemx`     | device packages                                      | not used by the SMP tests yet |
 | `tests/sources`, `helpers/top`, `helpers/tests`     | upstream's test sources and helpers                  | added in `development`        |
-| `3rd-party/…`                                       | CMSIS, FatFs, libucontext, SEGGER RTT and SystemView | used as they are              |
+| `external/…`                                        | CMSIS, FatFs, libucontext, SEGGER RTT and SystemView | used as they are              |
 
 The SMP kernel does not build against upstream's ports, and upstream has no
 packages for the Raspberry Pi, Luckfox Lyra or Pico boards. That is why the
@@ -438,6 +438,7 @@ these conflicts, and the same kinds will come back at most merges:
 | `.gitmodules`                                          | upstream renamed its repositories (`…-rtos-xpack`, `…-architecture-<x>-xpack`), reordered the entries and added three STM32 devices; the SMP changed six URLs and added six entries | take upstream's file, then put the SMP entries back (commands below)    |
 | `package.json`                                         | upstream replaced the list of `xpm link` lines with `foreach-submodule`                                                                                                             | take upstream's file: it links the SMP packages by itself (section 4.6) |
 | `README.md`, `.claude/project.md`                      | the SMP branch had edited these upstream files                                                                                                                                      | take upstream's (section 6, item 4)                                     |
+| `package-lock.json`                                    | upstream changed its root npm dependencies (2026-12-19)                                                                                                                             | take upstream's lock, then `npm install` updates it                     |
 | `rtos` and the five `targets/architectures/*` pointers | both sides moved them                                                                                                                                                               | keep the SMP commits                                                    |
 
 The whole resolution, as commands:
@@ -447,7 +448,10 @@ The whole resolution, as commands:
 git checkout upstream/development -- \
   .gitmodules package.json README.md .claude/project.md
 
-# 2. Put the SMP entries back into .gitmodules.
+# 2. Take upstream's lock when it conflicts (updated by npm install later).
+git checkout upstream/development -- package-lock.json
+
+# 3. Put the SMP entries back into .gitmodules.
 set_sm() {  # <path> <url> <branch>
   git config -f .gitmodules submodule."$1".url "$2"
   git config -f .gitmodules submodule."$1".branch "$3"
@@ -468,13 +472,13 @@ git config -f .gitmodules submodule.3rd-party/lwip/lwip.url \
   https://github.com/lwip-tcpip/lwip.git
 # lwIP has no branch line on purpose: it stays on its release tag.
 
-# 3. Keep the SMP kernel and ports: record the commits smp had before the merge.
+# 4. Keep the SMP kernel and ports: record the commits smp had before the merge.
 for p in rtos targets/architectures/{cortexm,synthetic-posix,aarch32,aarch64,riscv}; do
   git update-index --cacheinfo 160000,"$(git rev-parse HEAD:$p)","$p"
 done
 
-# 4. Mark the files as resolved.
-git add .gitmodules package.json README.md .claude/project.md
+# 5. Mark the files as resolved.
+git add .gitmodules package.json package-lock.json README.md .claude/project.md
 git diff --name-only --diff-filter=U        # must print nothing
 ```
 
@@ -493,6 +497,11 @@ diff <(git show HEAD:.gitmodules | git config -f - --list | sort) \
 On 2026-12-09 this showed only upstream's three new STM32 devices and the
 renamed `tests/sources` URL. Any line starting with `<` that mentions `dan-maio`
 or lwIP is an SMP entry that was lost: fix it before going on.
+
+The merge of 2026-12-19 (upstream's `39a29c9`) also moved the third-party
+submodules from `3rd-party/` to `external/` (lwIP stays in `3rd-party/lwip/lwip`)
+and renamed their CMake targets; the SMP `rtos/tests` CMake files and
+dependency versions were adapted to the new packages in the `rtos` submodule.
 
 If a new upstream change conflicts somewhere not listed here, the rule is:
 **upstream's version for upstream's files and structure, the SMP version for the
@@ -516,7 +525,7 @@ Some upstream changes merge without a conflict, because the SMP side never
 touched them. Check these by hand:
 
 ```sh
-git diff --stat HEAD -- 3rd-party helpers tests/sources targets/devices
+git diff --stat HEAD -- external 3rd-party helpers tests/sources targets/devices
 ```
 
 - **Third-party packages.** The merge of `b672fc4` moves five of them to newer
@@ -725,8 +734,8 @@ by the rule of section 5.3: upstream's version for upstream's files, the SMP
 version for the SMP pointers and files.
 
 Upstream's newer third-party packages come in without a conflict.
-`git diff --cached --stat HEAD -- 3rd-party` shows which; the tests of block C
-decide whether they are kept (section 5.5).
+`git diff --cached --stat HEAD -- external 3rd-party` shows which; the tests of
+block C decide whether they are kept (section 5.5).
 
 #### Block C — install, link, test
 
