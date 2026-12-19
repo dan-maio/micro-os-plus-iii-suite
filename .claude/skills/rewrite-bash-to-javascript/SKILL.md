@@ -58,6 +58,7 @@ converting a bash script.
   invoke the script with `node`, for example
   `"<name>": "node maintenance/scripts/<name>.mjs"`. The top-level
   `package.json` has npm scripts, in `scripts`.
+  The `tests/package.json` has xpm actions, in `xpack.actions`.
   Remove the now-unused `.sh` file only if the user confirms it is no
   longer needed elsewhere.
 
@@ -67,3 +68,4 @@ converting a bash script.
   original `.sh` script on the same input.
 - Run the corresponding `npm run <script>` command to confirm the
   `package.json` wiring end-to-end.
+- For an action of `tests/package.json`, run `xpm run <action> -C tests`.

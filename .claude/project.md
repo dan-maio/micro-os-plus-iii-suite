@@ -18,7 +18,8 @@ Git submodules, the repositories that together form the third edition of
 submodule is a separate project, with its own repository, its own
 `CLAUDE.md` and `.claude/` files, its own issues, and its own releases.
 
-All submodules track the `xpack-development` branch (see `.gitmodules`).
+All submodules track the `xpack-development` branch, except those in
+`helpers/`, which track `master` (see `.gitmodules`).
 
 The suite is not distributed as a package, and applications do not
 depend on it; they install only the packages they need with `xpm`: the
@@ -29,35 +30,40 @@ project; this suite is IIIe only.
 
 ## Submodules
 
-| Folder | Repository | npm package | CMake target | Status |
-| --- | --- | --- | --- | --- |
-| `rtos` | `micro-os-plus-iii-rtos-xpack` | `@micro-os-plus/micro-os-plus-iii` | `micro-os-plus::iii` | the portable RTOS; functional |
-| `targets/architectures/cortexm` | `micro-os-plus-iii-architecture-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-cortexm` | `micro-os-plus::iii-cortexm` | Arm Cortex-M port; functional |
-| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-architecture-synthetic-posix-xpack` | `@micro-os-plus/micro-os-plus-iii-posix-arch` | `micro-os-plus::iii-posix-arch` | synthetic POSIX port (macOS and GNU/Linux); functional |
-| `targets/architectures/aarch32` | `micro-os-plus-iii-architecture-aarch32-xpack` | `@micro-os-plus/micro-os-plus-iii-aarch32` | - | placeholder, not implemented |
-| `targets/architectures/aarch64` | `micro-os-plus-iii-architecture-aarch64-xpack` | `@micro-os-plus/micro-os-plus-iii-aarch64` | - | placeholder, not implemented |
-| `targets/architectures/riscv` | `micro-os-plus-iii-architecture-riscv-xpack` | `@micro-os-plus/micro-os-plus-iii-riscv` | - | placeholder, not implemented |
-| `targets/devices/qemu-cortexm` | `micro-os-plus-iii-devices-qemu-cortexm-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm` | `micro-os-plus::iii-device-qemu-cortexm` | the Cortex-M devices emulated by QEMU (startup code, linker scripts); not yet used by the tests, which have their own copy in `rtos/tests/device-qemu-cortexm` |
-| `targets/devices/stm32f411ret6-cubemx` | `device-stm32f411ret6-cubemx-xpack` | `@micro-os-plus/device-stm32f411ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F411RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-f411re-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-f411re` |
-| `targets/devices/stm32f767zit6-cubemx` | `device-stm32f767zit6-cubemx-xpack` | `@micro-os-plus/device-stm32f767zit6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32F767ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-f767zi-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-f767zi` |
-| `targets/devices/stm32h533ret6-cubemx` | `device-stm32h533ret6-cubemx-xpack` | `@micro-os-plus/device-stm32h533ret6-cubemx` | `micro-os-plus::stm32cubemx-*` (`cmsis`, `application`, `drivers`, `startup`) | the STM32H533RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-h533re-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-h533re` |
-| `targets/devices/stm32h745zit6-cubemx` | `device-stm32h745zit6-cubemx-xpack` | `@micro-os-plus/device-stm32h745zit6-cubemx` | `micro-os-plus::stm32cubemx-cm7-*` and `micro-os-plus::stm32cubemx-cm4-*` (`cmsis`, `application`, `drivers`, `startup`) | the dual-core STM32H745ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-h745zi-cm7-cubemx*` and `nucleo-h745zi-cm4-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-h745zi-cm7` and `nucleo-h745zi-cm4` |
-| `targets/devices/raspberrypi` | `micro-os-plus-iii-devices-raspberrypi-xpack` | `@micro-os-plus/micro-os-plus-iii-devices-raspberrypi` | `micro-os-plus::iii-device-raspberrypi-rp2040` and `micro-os-plus::iii-device-raspberrypi-rp2350-arm` | the Raspberry Pi devices; the RP2040 and the Arm cores of the RP2350 are ported (used by the `raspberry-pi-pico` and `raspberry-pi-pico-2-arm` platforms of `rtos/tests`, not by the `-sdk` ones); the RISC-V sources of the RP2350 are updated to µOS++ IIIe, but are not built |
-| `tests/sources` | `micro-os-plus-iii-tests-xpack` | `@micro-os-plus/micro-os-plus-iii-tests` | - | the test sources of the RTOS and of the ports |
-| `libraries/micro-test-plus` | `micro-test-plus-xpack` | `@micro-os-plus/micro-test-plus` | `micro-os-plus::micro-test-plus` | the µTest++ testing framework, shared with µOS++ IVe; not yet used by the IIIe tests, which are to be migrated to it |
-| `3rd-party/arm/arm-cmsis-core` | `arm-cmsis-core-xpack` | `@xpack-3rd-party/arm-cmsis-core` | `xpack-3rd-party::arm-cmsis-core` | third party; Arm CMSIS core headers |
-| `3rd-party/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack` | `@xpack-3rd-party/arm-cmsis-rtos-validator` | `xpacks::arm-cmsis-os-validator` | third party; used by the tests |
-| `3rd-party/chan/chan-fatfs` | `chan-fatfs-xpack` | `@xpack-3rd-party/chan-fatfs` | `xpacks::chan-fatfs` | third party; used by the tests |
-| `3rd-party/libucontext/libucontext` | `libucontext-xpack` | `@xpack-3rd-party/libucontext` | `xpack-3rd-party::libucontext` | third party; used by the POSIX port |
-| `3rd-party/raspberrypi/pico-sdk` | `raspberrypi-pico-sdk-xpack` | `@xpack-3rd-party/raspberrypi-pico-sdk` | - | third party; the Raspberry Pi Pico SDK; `targets/devices/raspberrypi` uses only its header files (the CMSIS stub and the register definitions); the `raspberry-pi-pico-sdk` and `raspberry-pi-pico-2-arm-sdk` platforms of `rtos/tests` also use its libraries (startup, linker script, and drivers) |
-| `3rd-party/segger/segger-rtt` | `segger-rtt-xpack` | `@xpack-segger/rtt` | `segger::rtt` | third party; used by the tests |
-| `3rd-party/segger/segger-system-view` | `segger-system-view-xpack` | `@xpack-segger/system-view` | `segger::system-view` | third party; used by the tests |
+| Folder                                  | Repository                                             | npm package                                                     | CMake target                                                                                                                                             | Status                                                                                                                                                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rtos`                                  | `micro-os-plus-iii-rtos-xpack`                         | `@micro-os-plus/micro-os-plus-iii-rtos`                         | `micro-os-plus::iii-rtos`                                                                                                                                | the portable RTOS; functional                                                                                                                                                                                                                                                                        |
+| `targets/architectures/cortexm`         | `micro-os-plus-iii-architecture-cortexm-xpack`         | `@micro-os-plus/micro-os-plus-iii-architecture-cortexm`         | `micro-os-plus::iii-architecture-cortexm`                                                                                                                | Arm Cortex-M port; functional                                                                                                                                                                                                                                                                        |
+| `targets/architectures/synthetic-posix` | `micro-os-plus-iii-architecture-synthetic-posix-xpack` | `@micro-os-plus/micro-os-plus-iii-architecture-synthetic-posix` | `micro-os-plus::iii-architecture-synthetic-posix`                                                                                                        | synthetic POSIX port (macOS and GNU/Linux); functional                                                                                                                                                                                                                                               |
+| `targets/architectures/aarch32`         | `micro-os-plus-iii-architecture-aarch32-xpack`         | `@micro-os-plus/micro-os-plus-iii-architecture-aarch32`         | -                                                                                                                                                        | placeholder, not implemented                                                                                                                                                                                                                                                                         |
+| `targets/architectures/aarch64`         | `micro-os-plus-iii-architecture-aarch64-xpack`         | `@micro-os-plus/micro-os-plus-iii-architecture-aarch64`         | -                                                                                                                                                        | placeholder, not implemented                                                                                                                                                                                                                                                                         |
+| `targets/architectures/riscv`           | `micro-os-plus-iii-architecture-riscv-xpack`           | `@micro-os-plus/micro-os-plus-iii-architecture-riscv`           | -                                                                                                                                                        | placeholder, not implemented                                                                                                                                                                                                                                                                         |
+| `targets/devices/qemu-cortexm`          | `micro-os-plus-iii-devices-qemu-cortexm-xpack`         | `@micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm`         | `micro-os-plus::iii-device-qemu-cortexm`                                                                                                                 | the Cortex-M devices emulated by QEMU (startup code, linker scripts); used by the QEMU platforms of `tests` and of `rtos/tests`                                                                                                                                                                      |
+| `targets/devices/stm32f411ret6-cubemx`  | `device-stm32f411ret6-cubemx-xpack`                    | `@micro-os-plus/device-stm32f411ret6-cubemx`                    | `micro-os-plus::device-stm32f411ret6-cubemx-*` (`cmsis`, `application`, `drivers`, `startup`)                                                            | the STM32F411RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-f411re-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-f411re`                                                                                                           |
+| `targets/devices/stm32f767zit6-cubemx`  | `device-stm32f767zit6-cubemx-xpack`                    | `@micro-os-plus/device-stm32f767zit6-cubemx`                    | `micro-os-plus::device-stm32f767zit6-cubemx-*` (`cmsis`, `application`, `drivers`, `startup`)                                                            | the STM32F767ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-f767zi-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-f767zi`                                                                                                           |
+| `targets/devices/stm32h533ret6-cubemx`  | `device-stm32h533ret6-cubemx-xpack`                    | `@micro-os-plus/device-stm32h533ret6-cubemx`                    | `micro-os-plus::device-stm32h533ret6-cubemx-*` (`cmsis`, `application`, `drivers`, `startup`)                                                            | the STM32H533RET6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-h533re-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-h533re`                                                                                                           |
+| `targets/devices/stm32h745zit6-cubemx`  | `device-stm32h745zit6-cubemx-xpack`                    | `@micro-os-plus/device-stm32h745zit6-cubemx`                    | `micro-os-plus::device-stm32h745zit6-cubemx-cm7-*` and `micro-os-plus::device-stm32h745zit6-cubemx-cm4-*` (`cmsis`, `application`, `drivers`, `startup`) | the dual-core STM32H745ZIT6 device (STM32CubeMX code and SVD file); used by the µTest++ tests, by the `nucleo-h745zi-cm7-cubemx*` and `nucleo-h745zi-cm4-cubemx*` platforms of `rtos/tests`, and by the CMSIS headers of `nucleo-h745zi-cm7` and `nucleo-h745zi-cm4`                                 |
+| `targets/devices/raspberrypi`           | `micro-os-plus-iii-devices-raspberrypi-xpack`          | `@micro-os-plus/micro-os-plus-iii-devices-raspberrypi`          | `micro-os-plus::iii-device-raspberrypi-rp2040` and `micro-os-plus::iii-device-raspberrypi-rp2350-arm`                                                    | the Raspberry Pi devices; the RP2040 and the Arm cores of the RP2350 are ported (used by the `raspberry-pi-pico` and `raspberry-pi-pico-2-arm` platforms of `rtos/tests`, not by the `-sdk` ones); the RISC-V sources of the RP2350 are updated to µOS++ IIIe, but are not built                     |
+| `tests/sources`                         | `micro-os-plus-iii-tests-sources-xpack`                | `@micro-os-plus/micro-os-plus-iii-tests-sources`                | -                                                                                                                                                        | the test sources of the RTOS and of the ports                                                                                                                                                                                                                                                        |
+| `libraries/micro-test-plus`             | `micro-test-plus-xpack`                                | `@micro-os-plus/micro-test-plus`                                | `micro-os-plus::micro-test-plus`                                                                                                                         | the µTest++ testing framework, shared with µOS++ IVe; not yet used by the IIIe tests, which are to be migrated to it                                                                                                                                                                                 |
+| `external/arm/arm-cmsis-core`           | `arm-cmsis-core-xpack`                                 | `@xpack-3rd-party/arm-cmsis-core`                               | `xpack-3rd-party::arm-cmsis-core-cortexm` and `xpack-3rd-party::arm-cmsis-core-cortexa`                                                                  | third party; Arm CMSIS core headers                                                                                                                                                                                                                                                                  |
+| `external/arm/arm-cmsis-rtos-validator` | `arm-cmsis-rtos-validator-xpack`                       | `@xpack-3rd-party/arm-cmsis-rtos-validator`                     | `xpack-3rd-party::arm-cmsis-rtos-validator`                                                                                                              | third party; used by the tests                                                                                                                                                                                                                                                                       |
+| `external/chan/chan-fatfs`              | `chan-fatfs-xpack`                                     | `@xpack-3rd-party/chan-fatfs`                                   | `xpack-3rd-party::chan-fatfs`                                                                                                                            | third party; used by the tests                                                                                                                                                                                                                                                                       |
+| `external/libucontext/libucontext`      | `libucontext-xpack`                                    | `@xpack-3rd-party/libucontext`                                  | `xpack-3rd-party::libucontext-x86` and `xpack-3rd-party::libucontext-arm64`                                                                              | third party; used by the POSIX port                                                                                                                                                                                                                                                                  |
+| `external/raspberrypi/pico-sdk`         | `raspberrypi-pico-sdk-xpack`                           | `@xpack-3rd-party/raspberrypi-pico-sdk`                         | -                                                                                                                                                        | third party; the Raspberry Pi Pico SDK; `targets/devices/raspberrypi` uses only its header files (the CMSIS stub and the register definitions); the `raspberry-pi-pico-sdk` and `raspberry-pi-pico-2-arm-sdk` platforms of `rtos/tests` also use its libraries (startup, linker script, and drivers) |
+| `external/segger/segger-rtt`            | `segger-rtt-xpack`                                     | `@xpack-segger/rtt`                                             | `xpack-segger::rtt`                                                                                                                                      | third party; used by the tests                                                                                                                                                                                                                                                                       |
+| `external/segger/segger-system-view`    | `segger-system-view-xpack`                             | `@xpack-segger/system-view`                                     | `xpack-segger::system-view`                                                                                                                              | third party; used by the tests                                                                                                                                                                                                                                                                       |
+| `helpers/top`                           | `npm-packages-helper`                                  | `@xpack/npm-packages-helper`                                    | -                                                                                                                                                        | maintenance helper; the common files of the projects                                                                                                                                                                                                                                                 |
+| `helpers/tests`                         | `build-helper-xpack`                                   | `@micro-os-plus/build-helper`                                   | -                                                                                                                                                        | maintenance helper; the files of the test projects                                                                                                                                                                                                                                                   |
+| `helpers/website`                       | `docusaurus-template-liquid`                           | `@xpack/docusaurus-template-liquid`                             | -                                                                                                                                                        | maintenance helper; the files of the websites                                                                                                                                                                                                                                                        |
 
 The first fourteen rows are the µOS++ components, which are released by
-µOS++; the `3rd-party` rows are separate xPacks of third-party
+µOS++; the `external` rows are separate xPacks of third-party
 projects, which are not part of µOS++ and have their own maintenance.
 Their "used by" entries are indicative, check the dependencies of the
 RTOS and of the ports for the exact usage.
+The last three rows are the maintenance helpers, which are used to
+generate common files, and are not part of the µOS++ runtime either.
 
 The `targets/devices` folder holds six submodules, and the
 `targets/platforms` folder is not yet populated, and is not a submodule
@@ -78,7 +84,12 @@ and differ from the repository names. In this suite the paths are used.
   `rtos/.claude/project.md` and `rtos/CLAUDE.md`
 - `targets/architectures/*` - the architecture ports (submodules)
 - `targets/devices/*` - the device definitions (submodules)
+- `tests/` - the tests of the suite, an xpm project (see "Build and
+  test"); it is part of the suite, except `tests/sources`
 - `tests/sources` - the test sources (a submodule)
+- `helpers/` - the maintenance helpers (submodules): `top`
+  (`npm-packages-helper`, the common files of the projects), `tests`
+  (`build-helper`, the files of the test projects), and `website`
 - `libraries/*` - the separate µOS++ libraries used by the tests and by
   the other submodules (submodules), for now only µTest++
 - `maintenance/` - the maintenance resources of the suite itself,
@@ -87,26 +98,26 @@ and differ from the repository names. In this suite the paths are used.
   `update-submodules.mjs` and `update-changelog.mjs`), and
   `build-helper/`
 - `README.md`, `package.json`, `LICENSE` - the suite itself
-- there is no `src/`, `include/`, or `tests/` folder at the top level,
-  and no `xcdl-package.jsonc`; the generic statements of `CLAUDE.md`
-  about these folders apply to the submodules, not to the suite
+- there is no `src/` or `include/` folder at the top level, and no
+  `xcdl-package.jsonc`; the generic statements of `CLAUDE.md` about
+  these folders apply to the submodules, not to the suite
 
 ## Layout of `targets/`
 
 The `targets/` folder holds the reusable definitions of the hardware and
 the environments that µOS++ runs on, in three levels:
 
-| Folder | Holds | Relationship |
-| --- | --- | --- |
-| `architectures/` | the CPU and ISA support (Cortex-M, AArch32, AArch64, RISC-V, synthetic POSIX) | - |
-| `devices/` | the MCU and SoC definitions (the Cortex-M devices emulated by QEMU, the STM32F411RET6, STM32F767ZIT6, STM32H533RET6, and STM32H745ZIT6, and the Raspberry Pi RP2040 and RP2350) | N devices to 1 architecture |
-| `platforms/` | the environments where a device runs: a board, an emulator, or a synthetic host | N platforms to 1 device |
+| Folder           | Holds                                                                                                                                                                           | Relationship                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `architectures/` | the CPU and ISA support (Cortex-M, AArch32, AArch64, RISC-V, synthetic POSIX)                                                                                                   | -                           |
+| `devices/`       | the MCU and SoC definitions (the Cortex-M devices emulated by QEMU, the STM32F411RET6, STM32F767ZIT6, STM32H533RET6, and STM32H745ZIT6, and the Raspberry Pi RP2040 and RP2350) | N devices to 1 architecture |
+| `platforms/`     | the environments where a device runs: a board, an emulator, or a synthetic host                                                                                                 | N platforms to 1 device     |
 
 A build has exactly one platform, which is the only mandatory generic
 library: `micro-os-plus::platform`. Tests and applications link it. A
 platform links its device, and a device links its architecture, by their
 specific names (for example `micro-os-plus::device-stm32f411re` and
-`micro-os-plus::iii-cortexm`); there is no generic device library. A
+`micro-os-plus::iii-architecture-cortexm`); there is no generic device library. A
 generic `micro-os-plus::architecture` is optional, and is defined by an
 architecture package only when portable code needs it. The RTOS must not
 depend on the generic names.
@@ -114,7 +125,7 @@ depend on the generic names.
 At present, the STM32 device libraries, such as
 `micro-os-plus::device-stm32f411re`, are defined by the test platforms
 (in `micro-test-plus-xpack`, `tests/platforms/`), which link the
-`micro-os-plus::stm32cubemx-*` libraries of the device packages; the
+`micro-os-plus::device-stm32*-cubemx-*` libraries of the device packages; the
 STM32 packages of `targets/devices` do not define them.
 
 The synthetic POSIX host has no device: its platform links the
@@ -122,8 +133,10 @@ architecture directly.
 
 The `rtos/tests/platforms/<name>` folders are the composition roots of
 the tests: each defines the platform and the artefacts that the tests
-build for it. A definition that an application can also use goes in
-`targets/`; one that only the tests use stays in `rtos/tests`.
+build for it. The suite has its own copy of them, in
+`tests/platforms/<name>`. A definition that an application can also
+use goes in `targets/`; one that only the tests use stays in the test
+projects.
 
 ## Working in the submodules
 
@@ -139,8 +152,9 @@ build for it. A definition that an application can also use goes in
   the `project.md` files beside them), read it, and follow it; the
   skills of the suite apply only where the submodule has none, and
   only for the rules that do not depend on the project. Say which
-  skill was used. Some submodules (for example `helpers/top`) have no
-  `CLAUDE.md` and no skills.
+  skill was used. Some submodules have no `CLAUDE.md` (for example
+  `helpers/top`, which has only a commit skill), or no skills either
+  (for example `helpers/website`).
 - The suite records only the **commit** of each submodule. After the
   submodules are committed, the updated pointers are committed in the
   suite, separately (a commit that only moves pointers, with a subject
@@ -227,13 +241,14 @@ The plans for the suite are to migrate the unit tests of
 `tests/sources` to µTest++, and to use it for the unit tests of the
 other submodules; at present no IIIe component depends on it.
 
-`helpers/tests` (`build-helper`) generates both the IIIe tests
-(`rtos/tests`) and the IVe tests of µTest++. A change to the common
-templates of `build-helper`, or to the files outside the
-`_micro-os-plus-iii` folders, must be checked in both: regenerate with
-`npm run generate-tests-commons` in each `tests` folder, and build at
-least one configuration of each. In `rtos/tests`,
-`node_modules/@micro-os-plus/build-helper` is a link to `helpers/tests`;
+`helpers/tests` (`build-helper`) generates the IIIe tests (`rtos/tests`
+and the `tests` folder of the suite) and the IVe tests of µTest++. A
+change to the common templates of `build-helper`, or to the files
+outside the `_micro-os-plus-iii` folders, must be checked in all of
+them: regenerate with `npm run generate-tests-commons` in each `tests`
+folder, and build at least one configuration of each. In `rtos/tests`
+and in `tests`, `node_modules/@micro-os-plus/build-helper` is a link to
+`helpers/tests`;
 in `libraries/micro-test-plus/tests`, `npm install` puts a copy from
 GitHub there, which must be replaced by a link to the submodule
 (`../../../../../helpers/tests`) before regenerating, or the check
@@ -241,20 +256,36 @@ uses the published templates, not those being changed.
 
 ## Build and test
 
-There is no build at the top level of the suite. The tests of the whole
-are the tests of the RTOS, in `rtos/tests`, which are driven with `xpm`
-(Node.js >= 20, xpm >= 0.20.8) and which link a port:
+The suite builds nothing but its tests. There are two test projects,
+both generated from the `build-helper` templates, driven with `xpm`
+(Node.js >= 22.12, xpm >= 0.23.2), and linking a port:
+
+- `tests/`, the tests of the suite, which use the RTOS as a dependency,
+  like the other packages;
+- `rtos/tests`, the tests of the RTOS in its own repository, which are
+  kept, so that the RTOS can be tested without the suite.
+
+Both take the test applications from the tests package
+(`tests/sources` in the suite).
 
 ```sh
-xpm run test -C rtos/tests            # native, system compiler
-xpm run test-selected -C rtos/tests   # native, QEMU M0, M7F, M33
-xpm run test-latest -C rtos/tests     # all platforms
+xpm run test -C tests            # synthetic POSIX, system compiler
+xpm run test-selected -C tests   # synthetic POSIX and selected QEMU
+xpm run test-latest -C tests     # latest toolchains
 ```
 
+The same commands apply to `rtos/tests`.
+
+In `tests/`, the files with a `DO NOT EDIT!` header are regenerated with
+`npm run generate-tests-commons -C tests`, and are changed in
+`helpers/tests`; `cmake/artefacts.cmake` and `cmake/definitions.cmake`
+of each platform are owned by the project (copied from `rtos/tests`,
+and to be kept in step with them by hand).
+
 The ports are not tested by their own repositories: the Cortex-M port
-is exercised by the QEMU platforms of `rtos/tests`, the POSIX port by the
-`native` platform. The ports have only trivial smoke tests under their
-own `tests/` folders, which nothing builds.
+is exercised by the QEMU platforms of the test projects, the POSIX port
+by the `synthetic-posix` platform. The ports have only trivial smoke
+tests under their own `tests/` folders, which nothing builds.
 
 By default `xpm` installs the ports as read-only packages from the
 central xPacks store. To test the RTOS with the ports of the **suite
@@ -267,8 +298,13 @@ xpm link -C targets/architectures/cortexm
 
 xpm run link-dependencies -C rtos/tests
 # or, for one configuration
-xpm run link-dependencies --config native-cmake-clang-debug -C rtos/tests
+xpm run link-dependencies --config synthetic-posix-cmake-clang-debug \
+  -C rtos/tests
 ```
+
+For `tests/`, register also the other submodules that it links, the RTOS
+among them (`xpm run xpm-link-submodules` registers all), then run
+`xpm run link-dependencies -C tests`.
 
 Do not use `git-clone-deps` of `rtos/tests`: it clones fresh copies
 under `~/Work/...`, which are not the submodules of the suite. When a
@@ -288,6 +324,21 @@ the tool timeout.
 xpm run test -C libraries/micro-test-plus/tests          # native
 xpm run test-latest -C libraries/micro-test-plus/tests   # native and QEMU
 ```
+
+## Reviews of third-party and generated content
+
+**Code reviews, consistency checks, design reviews, and Doxygen reviews
+normally make no sense** for the packages whose content is third-party
+or generated:
+
+- all the submodules under `external/`;
+- the STM32CubeMX packages, `targets/devices/stm32*-cubemx`.
+
+Do not run or propose them there, and do not include these folders in a
+review of the whole suite. When the user asks for one explicitly, say
+so, and follow the `project.md` files of the submodule, which list the
+few files of our own (packaging, adapters, and `USER CODE`
+customisations) that can be reviewed after confirmation.
 
 ## Formatting and conventions
 
@@ -309,7 +360,7 @@ xpm run test-latest -C libraries/micro-test-plus/tests   # native and QEMU
 
 - `master` is the branch of the suite; the submodules follow their
   `xpack-development` branches (the stable releases are on their
-  `xpack` branches).
+  `xpack` branches), except those in `helpers/`, which follow `master`.
 - The suite has no releases of its own. Each component is released from
   its own repository, with its own procedure (for the RTOS, see
   `rtos/maintenance/docs/README-MAINTAINER.md`); a release of the RTOS

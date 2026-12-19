@@ -114,6 +114,7 @@ Enclose the whole group of pragmas between separator lines.
 
 ## Folder Structure
 
+- `/tests`: contains the test suites and test cases.
 - `/maintenance`: contains the project maintenance resources, which are
   not published with the package: `/maintenance/config` (the formatter
   configuration files), `/maintenance/scripts` (the maintenance scripts
@@ -128,7 +129,29 @@ JavaScript tools are in the `node_modules/.bin` folders.
 
 ## Testing
 
-The project has no tests.
+After major changes, run a minimal selection of tests:
+
+- `xpm run test-selected -C tests`
+
+After minor changes, run only the tests built with the system compiler:
+
+- `xpm run test -C tests`
+
+When the dependencies are linked to writable projects, run the linking
+step first, so that all the dependencies are resolved:
+
+- `xpm run link-dependencies --config <name> -C tests`
+
+For a single configuration of a cross-compiled platform, run its
+actions one at a time:
+
+- `xpm run setup --config <name> -C tests`
+- `xpm run build --config <name> -C tests`
+- `xpm run test --config <name> -C tests`
+
+The tests on QEMU are run directly; the tests on a physical board are
+run only after the user confirms that the board is connected and
+powered up.
 
 ## Reviews
 
