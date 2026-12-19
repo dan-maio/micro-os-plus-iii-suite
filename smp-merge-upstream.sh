@@ -56,6 +56,9 @@ git rev-parse -q --verify MERGE_HEAD >/dev/null ||
 # --- 3. Upstream's version of its four files ---------------------------------
 say "Taking upstream's .gitmodules, package.json, README.md, .claude/project.md"
 git checkout "$REF" -- .gitmodules package.json README.md .claude/project.md
+# Upstream selects submodules with an xpm-link action; the SMP submodules
+# have only the xpack section, so link every xpack submodule as before.
+sed -i 's|--has-xpm-action=xpm-link -- xpm run xpm-link|--has-property=xpack -- xpm link|' package.json
 
 # --- 4. The dan-maio repositories back into .gitmodules ----------------------
 say "Putting the dan-maio repositories back into .gitmodules"

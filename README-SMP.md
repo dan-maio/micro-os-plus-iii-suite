@@ -99,9 +99,12 @@ components (`xpack-3rd-party::arm-cmsis-core-cortexm`,
 `xpack-3rd-party::chan-fatfs`, `xpack-3rd-party::arm-cmsis-rtos-validator`,
 `xpack-segger::rtt`, `xpack-segger::system-view`,
 `xpack-3rd-party::libucontext-{x86,arm64}`), and added upstream's top-level
-`tests` project. The SMP `rtos/tests` CMake files and dependency versions
-were adapted to the new packages; all 36 configurations (486 tests, native
-and QEMU) passed on 2026-12-19. `README.md` and `.claude/project.md` are
+`tests` project. Upstream's new `xpm-link-submodules` selects submodules with
+an `xpm-link` action, which the SMP submodules lack; the SMP `package.json`
+keeps the `foreach-submodule.mjs --has-property=xpack -- xpm link` action,
+which links every submodule with an `xpack` section. The SMP `rtos/tests`
+CMake files and dependency versions were adapted to the new packages; all 36
+configurations (486 tests, native and QEMU) passed on 2026-12-19. `README.md` and `.claude/project.md` are
 upstream's, unchanged; this file
 is the SMP's. Work on a submodule is done in it (or in its own clone next to
 this folder), pushed to its GitHub branch, and only then recorded here: never

@@ -78,7 +78,7 @@
       "xpm-install": "xpm install",
       "xpm-link": "xpm link",
       "xpm-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xpm-install -- xpm run xpm-install",
-      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xpm-link -- xpm run xpm-link",
+      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-property=xpack -- xpm link",
       "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip",
       "cmake-format": "node maintenance/scripts/cmake-format.mjs --skip",
       "clang-format": "node maintenance/scripts/clang-format.mjs --skip",

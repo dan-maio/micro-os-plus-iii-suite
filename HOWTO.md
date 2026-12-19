@@ -339,8 +339,12 @@ Every working session starts the same way, in this order:
    with an unresolved `package-lock.json` when upstream changed its npm
    dependencies: take upstream's lock (`git checkout upstream/development --
    package-lock.json` and `git add package-lock.json`), then `npm install`
-   updates it. The SMP `rtos/tests` CMake files and dependency versions were
-   adapted to the renamed targets (section 5).
+   updates it. Upstream also changed `xpm-link-submodules` to select
+   submodules with an `xpm-link` action; the SMP submodules do not define it,
+   so the SMP root `package.json` keeps `foreach-submodule.mjs
+   --has-property=xpack -- xpm link`, which links every submodule with an
+   `xpack` section. The SMP `rtos/tests` CMake files and dependency versions
+   were adapted to the renamed targets (section 5).
 
    With git 2.56.1, `git merge` may stop at once with
    `fatal: invalid commit position. commit-graph is likely corrupt`, even in a

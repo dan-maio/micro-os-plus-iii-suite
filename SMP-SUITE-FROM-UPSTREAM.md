@@ -499,9 +499,12 @@ renamed `tests/sources` URL. Any line starting with `<` that mentions `dan-maio`
 or lwIP is an SMP entry that was lost: fix it before going on.
 
 The merge of 2026-12-19 (upstream's `39a29c9`) also moved the third-party
-submodules from `3rd-party/` to `external/` (lwIP stays in `3rd-party/lwip/lwip`)
-and renamed their CMake targets; the SMP `rtos/tests` CMake files and
-dependency versions were adapted to the new packages in the `rtos` submodule.
+submodules from `3rd-party/` to `external/` (lwIP stays in `3rd-party/lwip/lwip`),
+renamed their CMake targets, and changed `xpm-link-submodules` to select
+submodules with an `xpm-link` action; the SMP submodules do not define it, so
+the script restores `foreach-submodule.mjs --has-property=xpack -- xpm link`
+in the SMP `package.json`. The SMP `rtos/tests` CMake files and dependency
+versions were adapted to the new packages in the `rtos` submodule.
 
 If a new upstream change conflicts somewhere not listed here, the rule is:
 **upstream's version for upstream's files and structure, the SMP version for the
