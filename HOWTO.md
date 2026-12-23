@@ -936,6 +936,15 @@ exit 2)`); rerun the test alone.
   22 of 22 at the first try. Each SD card test mounted the card's FAT volume
   (a 512 MiB window at LBA 65536 of a 60906 MiB card) and kept its files in
   `/sd/tests/`; `sd_test` skips its `seed.bin` comparison on a boot card.
+- 2026-12-23, in the suite at `e01f20f`, debug build, only `xfel`: 22 of 22 at
+  the first try once each group had what it needs. The 16 tests without a card
+  in FEL with no card; the four SD card tests with a card whose first partition
+  is FAT; `wifi-net` and `wifi-ram-disk` with the firmware from linux-firmware
+  and the settings read from the credentials file (CTest started the PC side of
+  `wifi-ram-disk`; do not start a second one). A card with **no FAT partition**
+  (for example a 128 GB card as sold, exFAT) is read (`SD card ready`) but all
+  four fail with `mount /sd/ FAILED (errno 61)`: the tests never format. The
+  MangoPi has no USB test (the D1 build has no USB device stack).
 
 ### 8.10 Milk-V Duo (`riscv-milkv-duo`, 21 tests)
 
