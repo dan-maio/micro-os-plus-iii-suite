@@ -658,7 +658,7 @@ The counts are the hardware tests that passed on 2026-12-03, debug builds. `<C>`
 is the board's `-cmake-gcc-debug` configuration; every command is run from
 `rtos/tests`.
 
-### 8.1 Raspberry Pi 4 B (`aarch64-rpi4b`, 21 tests)
+### 8.1 Raspberry Pi 4 B (`aarch64-rpi4b`, 22 tests)
 
 - **Board:** its SD card boots the µOS++ JTAG-enabled firmware; Ethernet cable
   to the LAN; the USB-C port to the PC for `usb_big_test`.
@@ -691,6 +691,14 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   when `1d6b:0104` appeared (8 MiB, echo identical, CRC checked on the SD
   card); `eth-tcp-server` on a rerun, the client started once the board's
   address was found on the LAN as above; every reset fixture passed.
+- 2026-12-23, in the suite at `ad45f8a` (upstream `39a29c9`), debug build: 22
+  of 22 at the first try, every reset fixture included. The 20 cases that need
+  nothing from the PC in one run (`ctest -L hwd -E 'eth-tcp-server|usb_big_test'`,
+  11 min); then `usb_big_test` with `output/usb_test_host --big 8388608` once
+  `1d6b:0104` appeared (8 MiB, echo identical), and `eth-tcp-server` with the
+  client given the board's address (CRC-32 `15aff1b5`, about 65 Mbit/s each
+  way). The board's address is the one the LAN gives it, found as above; with a
+  wrong address the test ends `RESULT: FAIL (no TCP client connected)`.
 - More: `rtos/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
@@ -814,6 +822,16 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   build: 21 of 21 at the first try, with the CDC and HID host scripts started
   by hand when each device (`cafe:4013`, `cafe:4012`) appeared; the HID one
   needed no `sudo`.
+- 2026-12-23, a **WeAct RP2350 board with 16 MB of flash** (W25Q128) in place of
+  the Pico 2, same configuration and probe, in the suite at `ad45f8a`: 21 of 21
+  at the first try (the 19 cases without USB in one run, then CDC and HID with
+  their host scripts). Start the host script once the device is on the bus
+  (`lsusb | grep cafe`): started too early, it exits and the test waits.
+- **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
+  left in RISC-V mode, every case fails in a few seconds with `Failed to read
+memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
+  Arm core): put the board back in Arm mode (BOOTSEL and an Arm `.uf2`), then
+  run again.
 - The other Cortex-M boards (`cortexm-pico`, `cortexm-pico2-pizero`,
   `cortexm-pico2-rp2350b-psram`, `cortexm-nucleof411`, `cortexm-weactf411`,
   `cortexm-weactf412`) run the same way, with the probe of
@@ -846,6 +864,13 @@ needs no board.
 - **Probe:** the Raspberry Pi Debug Probe.
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`; the USB host sides are
   started by CTest.
+- 2026-12-23, the **WeAct RP2350 board (16 MB of flash)**, in the suite at
+  `ad45f8a`, with the Raspberry Pi OpenOCD `0.12.0+dev` (`acff23f`): 21 of 21 at
+  the first try, USB included, in 4.5 min. The first attempt failed in all 21
+  cases: the images were written and verified, but core 1 was `unavailable` and
+  the final `reset init` ended `Target not examined yet`, after an Arm attempt
+  on the same board; a **power cycle** of the board cleared it. Power-cycle
+  after every switch between Arm and RISC-V.
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 26 tests)
 
