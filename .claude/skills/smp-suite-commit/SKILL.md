@@ -1,0 +1,90 @@
+---
+name: smp-suite-commit
+description: Commit and push changes in the µOS++ IIIe SMP suite and its dan-maio submodules - only after the user approves - in the right order (submodule first, then the suite pointer), with the secrets check, the document rules (British English, Prettier, PDFs) and the commit message style. Use whenever the user says commit or push in the SMP suite.
+---
+
+# Commit and push in the SMP suite
+
+## Never without approval
+
+Commit or push only after the user said so in this conversation ("yes",
+"commit", "push"). One approval covers what was described, not later changes.
+Before asking, show what would be committed (`git status --short`,
+`git diff --stat`). Never force-push without asking; when asked, use
+`--force-with-lease`.
+
+Never `npm version` in `rtos`: its `postversion` pushes every branch and tag.
+
+## Secrets: check every time
+
+The Wi-Fi SSID and password exist only in git-ignored `wifi-credentials.h`
+files. Before every commit and every push, in every repository involved:
+
+```sh
+# from the repository being committed; the files are found, never typed
+for f in $(find ~/Work_SMP ~/Work_SMP_ -name wifi-credentials.h -not -path '*/build/*' 2>/dev/null); do
+  git -C "$(dirname "$f")" check-ignore -q "$(basename "$f")" 2>/dev/null || echo "NOT IGNORED: $f"
+  for m in WIFI_SSID WIFI_PASSWORD; do
+    v=$(sed -n "s/^#define $m \"\(.*\)\"/\1/p" "$f")
+    [ -n "$v" ] && echo "$m: $(git diff --cached | grep -cF -- "$v")"   # every count must be 0
+  done
+done
+```
+
+The values are read by `sed` inside the command and only counts are printed;
+the `.example` file next to each one holds placeholders. Run the same loop on
+`git show HEAD` after committing, and on `git log -p origin/<branch>..HEAD`
+before pushing.
+
+Never type the values, never print them. If a count is not 0, stop and tell
+the user; do not push.
+
+## Order: inside out
+
+The suite records submodule commits. A suite commit that points at a
+submodule commit not on GitHub breaks every clone.
+
+1. In the submodule (`rtos`, a port, a device package): its working tree is a
+   detached HEAD in the suite. Go to its branch first:
+   ```sh
+   cd rtos
+   git switch smp-2026-11-27         # ports and devices: smp
+   git pull --ff-only
+   ```
+   If local commits were made on the detached HEAD, keep them:
+   `git branch tmp HEAD && git switch smp-2026-11-27 && git merge --ff-only tmp`.
+2. Commit there, push there: `git push origin smp-2026-11-27`.
+3. In the suite: `git add rtos` (or the path), commit, `git push origin smp`.
+4. Check: `git submodule status` (no `+`), and for each changed submodule
+   `git -C <path> branch -r --contains HEAD` lists `origin/<branch>`.
+
+The suite's `development` and `master` branches mirror upstream: never commit
+to them; they are only fast-forwarded from `upstream/*`.
+
+## Messages
+
+Upstream's style: a short subject, lower case, with the area first
+(`docs: …`, `tests: …`, `aarch64: …`, `package.json: …`), then a body that
+says why. Suite pointer updates: `update submodules` (and which ones in the
+body). A merge keeps git's default merge message. End with the attribution
+line that the session asks for.
+
+## Documents in the same commit
+
+When behaviour or results changed, update the documents before committing:
+
+- `HOWTO.md` (procedures, sections 3 to 8), `TODO.md` (open items),
+  `superproject_commands.md`, `README-SMP.md`, and in `rtos` the tests
+  documents (`TESTS-CATALOG.md`, `RUNNING-TESTS.md`, the platform READMEs).
+- British English, no contractions, "folder" not "directory".
+- Format: `node_modules/.bin/prettier --write <file.md>` (from the suite root).
+- PDFs: `sh rtos/docs/scripts/md2pdf.sh <file.md>` for each Markdown file that
+  has a PDF next to it; commit both.
+- No absolute paths to the user's folders in the kernel (`rtos`): the kernel
+  must build anywhere.
+
+## Only after the tests
+
+Commit code only when its tests passed: the QEMU configurations it touches
+(`smp-suite-qemu-tests`), and the board tests when it is board code and the
+user can run them.

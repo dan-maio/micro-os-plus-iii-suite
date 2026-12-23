@@ -192,6 +192,33 @@ make it the active suite again.
 The kernel's own workflows (`rtos/.github/workflows/`) are the upstream suite's,
 unchanged; they run only on its `xpack` and `xpack-development` branches.
 
+## Claude Code agent and skills
+
+The SMP workflow is also written for Claude Code, in `.claude/`, next to the
+upstream skills (which `npm run generate-top-commons` regenerates; the SMP files
+below are not templates and are kept as they are):
+
+| File                                                     | Purpose                                                                                                         |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `.claude/agents/uos-suite-generator.md`                  | the agent: generate or update the suite, merge upstream's `development`, set up, run every QEMU and native test |
+| `.claude/skills/smp-suite-setup/`                        | the clone with submodules and the one-time `npm`/`xpm` setup, with its checks                                   |
+| `.claude/skills/smp-suite-merge-upstream/`               | `smp-merge-upstream.sh`, the usual conflicts, renamed targets, the kernel and port forks                        |
+| `.claude/skills/smp-suite-qemu-tests/` (`run-latest.sh`) | every configuration of the `latest` group, one rerun of failed cases, the report                                |
+| `.claude/skills/smp-suite-status/`                       | read-only checks: upstream, GitHub, submodule pointers, the `dan-maio` branch heads                             |
+| `.claude/skills/smp-suite-commit/`                       | commit and push only on approval, the credentials check, submodule before suite, the document rules             |
+| `.claude/skills/smp-suite-hwd-tests/`                    | the boards, only on request, with the safety rules                                                              |
+
+They follow `HOWTO.md`. To use them from the folder that holds the suite (for
+example `~/Work_SMP`), link them into its `.claude/`:
+
+```sh
+mkdir -p .claude/agents .claude/skills
+ln -s ../../micro-os-plus-iii-suite/.claude/agents/uos-suite-generator.md .claude/agents/
+for d in micro-os-plus-iii-suite/.claude/skills/smp-suite-*; do
+  ln -s ../../$d .claude/skills/
+done
+```
+
 ## Notes
 
 - `npm run generate-top-commons` regenerates the common files (`CLAUDE.md`, the
