@@ -18,26 +18,34 @@ Never `npm version` in `rtos`: its `postversion` pushes every branch and tag.
 ## Secrets: check every time
 
 The Wi-Fi SSID and password exist only in git-ignored `wifi-credentials.h`
-files. Before every commit and every push, in every repository involved:
+files. Check with `check-secrets.sh`, next to this file, from the repository
+being committed (for a submodule, from inside it):
 
 ```sh
-# from the repository being committed; the files are found, never typed
-for f in $(find ~/Work_SMP ~/Work_SMP_ -name wifi-credentials.h -not -path '*/build/*' 2>/dev/null); do
-  git -C "$(dirname "$f")" check-ignore -q "$(basename "$f")" 2>/dev/null || echo "NOT IGNORED: $f"
-  for m in WIFI_SSID WIFI_PASSWORD; do
-    v=$(sed -n "s/^#define $m \"\(.*\)\"/\1/p" "$f")
-    [ -n "$v" ] && echo "$m: $(git diff --cached | grep -cF -- "$v")"   # every count must be 0
-  done
-done
+C=~/Work_SMP/micro-os-plus-iii-suite/.claude/skills/smp-suite-commit/check-secrets.sh
+bash $C staged                    # before git commit
+bash $C commit HEAD               # after git commit
+bash $C range origin/smp..HEAD    # before git push (the branch being pushed)
 ```
 
-The values are read by `sed` inside the command and only counts are printed;
-the `.example` file next to each one holds placeholders. Run the same loop on
-`git show HEAD` after committing, and on `git log -p origin/<branch>..HEAD`
-before pushing.
+It finds the `wifi-credentials.h` files (under `~/Work_SMP` and `~/Work_SMP_`;
+other folders with `UOS_SECRETS_SEARCH="<folders>"`), reads the values with
+`sed`, and prints only counts: one line per value, for the diff and for the
+text of the PDFs in the change. It ends with `check-secrets: clean` (exit 0)
+or `check-secrets: FOUND` (exit 1). Why a script:
 
-Never type the values, never print them. If a count is not 0, stop and tell
-the user; do not push.
+- the diff is read with `--text` and searched with `grep -a`: a plain
+  `grep -c` on a diff with a binary file in it can print nothing, which looks
+  like a pass;
+- a PDF stores its text compressed, so a value in it is invisible to `grep`;
+  the script extracts the text of every added or changed PDF with
+  `pdftotext`;
+- when no credentials file is found it says so
+  (`no wifi-credentials.h found … nothing to compare`) instead of printing
+  nothing. Then the check proves nothing: ask the user where the file is.
+
+Never type the values in a command, never print them. If the result is not
+`clean`, stop and tell the user; do not push.
 
 ## Order: inside out
 

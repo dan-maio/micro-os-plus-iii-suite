@@ -205,7 +205,7 @@ below are not templates and are kept as they are):
 | `.claude/skills/smp-suite-merge-upstream/`               | `smp-merge-upstream.sh`, the usual conflicts, renamed targets, the kernel and port forks                        |
 | `.claude/skills/smp-suite-qemu-tests/` (`run-latest.sh`) | every configuration of the `latest` group, one rerun of failed cases, the report                                |
 | `.claude/skills/smp-suite-status/`                       | read-only checks: upstream, GitHub, submodule pointers, the `dan-maio` branch heads                             |
-| `.claude/skills/smp-suite-commit/`                       | commit and push only on approval, the credentials check, submodule before suite, the document rules             |
+| `.claude/skills/smp-suite-commit/` (`check-secrets.sh`)  | commit and push only on approval, the credentials check, submodule before suite, the document rules             |
 | `.claude/skills/smp-suite-hwd-tests/`                    | the boards, only on request, with the safety rules                                                              |
 
 They follow `HOWTO.md`. To use them from the folder that holds the suite (for

@@ -1038,7 +1038,7 @@ same way, with the same rules. The files are in the suite, on the `smp` branch
 | `.claude/skills/smp-suite-merge-upstream/` | section 3.2: `smp-merge-upstream.sh`, the conflicts it leaves, renamed targets, the kernel and port forks (`TODO.md` item 16)                         |
 | `.claude/skills/smp-suite-qemu-tests/`     | section 5: every configuration of the `latest` group with `run-latest.sh`, one rerun of failed cases, the report                                      |
 | `.claude/skills/smp-suite-status/`         | read-only: the clone against GitHub, `smp` against upstream, the submodule pointers, the `dan-maio` branch heads                                      |
-| `.claude/skills/smp-suite-commit/`         | committing and pushing: only on approval, the credentials check, a submodule before the suite, the document rules                                     |
+| `.claude/skills/smp-suite-commit/`         | committing and pushing: only on approval, the credentials check (`check-secrets.sh`), a submodule before the suite, the document rules                |
 | `.claude/skills/smp-suite-hwd-tests/`      | sections 7 and 8: the boards, only on request, with the safety rules                                                                                  |
 
 **The agent's modes**, named in the request (the default is `all`):
