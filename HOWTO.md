@@ -20,6 +20,9 @@ order, and to give the same result on any GNU/Linux machine. Written on
 >
 > Every command used to make and use `~/Work_SMP`, one by one, from an empty
 > folder: [`superproject_commands.md`](superproject_commands.md).
+>
+> The same procedures are written for Claude Code, as an agent and six skills in
+> the suite's `.claude/` folder (section 12).
 
 ## Contents
 
@@ -36,6 +39,7 @@ order, and to give the same result on any GNU/Linux machine. Written on
 9. [Working on the sources](#9-working-on-the-sources)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Quick reference](#11-quick-reference)
+12. [Claude Code agent and skills](#12-claude-code-agent-and-skills)
 
 ## 1. What you get
 
@@ -137,16 +141,16 @@ are not yet used by the SMP tests either.
 
 ### 1.4 Third-party repositories, unchanged (10)
 
-| Folder                                                     | Repository                                              | Branch                     |
-| ---------------------------------------------------------- | ------------------------------------------------------- | -------------------------- |
+| Folder                                                    | Repository                                              | Branch                     |
+| --------------------------------------------------------- | ------------------------------------------------------- | -------------------------- |
 | `external/arm/arm-cmsis-core`, `arm-cmsis-rtos-validator` | `xpack-3rd-party/arm-cmsis-{core,rtos-validator}-xpack` | `xpack-development`        |
 | `external/chan/chan-fatfs`                                | `xpack-3rd-party/chan-fatfs-xpack`                      | `xpack-development`        |
 | `external/libucontext/libucontext`                        | `xpack-3rd-party/libucontext-xpack`                     | `xpack-development`        |
 | `external/raspberrypi/pico-sdk`                           | `xpack-3rd-party/raspberrypi-pico-sdk-xpack`            | `xpack-development`        |
 | `external/segger/segger-rtt`, `segger-system-view`        | `xpack-3rd-party/segger-{rtt,system-view}-xpack`        | `xpack-development`        |
-| `3rd-party/lwip/lwip`                                      | `lwip-tcpip/lwip` (the lwIP project)                    | a pinned commit, no branch |
-| `helpers/top`                                              | `xpack/npm-packages-helper`                             | `master`                   |
-| `helpers/website`                                          | `xpack/docusaurus-template-liquid`                      | `master`                   |
+| `3rd-party/lwip/lwip`                                     | `lwip-tcpip/lwip` (the lwIP project)                    | a pinned commit, no branch |
+| `helpers/top`                                             | `xpack/npm-packages-helper`                             | `master`                   |
+| `helpers/website`                                         | `xpack/docusaurus-template-liquid`                      | `master`                   |
 
 All at the commit upstream's suite records, except lwIP, which upstream's
 suite does not have: the SMP suite adds it for the Wi-Fi and Ethernet tests.
@@ -338,11 +342,11 @@ Every working session starts the same way, in this order:
    `3rd-party/lwip/lwip`) and renamed their CMake targets; the script stops
    with an unresolved `package-lock.json` when upstream changed its npm
    dependencies: take upstream's lock (`git checkout upstream/development --
-   package-lock.json` and `git add package-lock.json`), then `npm install`
+package-lock.json` and `git add package-lock.json`), then `npm install`
    updates it. Upstream also changed `xpm-link-submodules` to select
    submodules with an `xpm-link` action; the SMP submodules do not define it,
    so the SMP root `package.json` keeps `foreach-submodule.mjs
-   --has-property=xpack -- xpm link`, which links every submodule with an
+--has-property=xpack -- xpm link`, which links every submodule with an
    `xpack` section. The SMP `rtos/tests` CMake files and dependency versions
    were adapted to the renamed targets (section 5).
 
@@ -1020,3 +1024,64 @@ xpm run test --config $C                        # QEMU / host
 ctest --test-dir build/$C -L hwd -V             # the board
 ctest --test-dir build/$C -R '^<case>$' -V      # one case
 ```
+
+## 12. Claude Code agent and skills
+
+Sections 3 to 8 are also written for Claude Code, so that it can do them the
+same way, with the same rules. The files are in the suite, on the `smp` branch
+(since `462b72a`, 2026-12-23), next to upstream's skills:
+
+| File                                       | What it does                                                                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.claude/agents/uos-suite-generator.md`    | the agent: generates or updates the suite, merges upstream's `development`, sets it up, runs every QEMU and native test and reports, using the skills |
+| `.claude/skills/smp-suite-setup/`          | section 3 (the clone) and section 4 (the one-time setup), with the checks that prove it worked                                                        |
+| `.claude/skills/smp-suite-merge-upstream/` | section 3.2: `smp-merge-upstream.sh`, the conflicts it leaves, renamed targets, the kernel and port forks (`TODO.md` item 16)                         |
+| `.claude/skills/smp-suite-qemu-tests/`     | section 5: every configuration of the `latest` group with `run-latest.sh`, one rerun of failed cases, the report                                      |
+| `.claude/skills/smp-suite-status/`         | read-only: the clone against GitHub, `smp` against upstream, the submodule pointers, the `dan-maio` branch heads                                      |
+| `.claude/skills/smp-suite-commit/`         | committing and pushing: only on approval, the credentials check, a submodule before the suite, the document rules                                     |
+| `.claude/skills/smp-suite-hwd-tests/`      | sections 7 and 8: the boards, only on request, with the safety rules                                                                                  |
+
+**The agent's modes**, named in the request (the default is `all`):
+
+| Mode          | What it does                                                          |
+| ------------- | --------------------------------------------------------------------- |
+| `all`         | generate or update, merge upstream, set up, all QEMU and native tests |
+| `generate`    | clone, merge and set up, no tests                                     |
+| `merge`       | only take upstream's `development` in, not committed                  |
+| `test-qemu`   | the 32 QEMU configurations of an existing suite                       |
+| `test-native` | the 4 native configurations of the `latest` group                     |
+| `status`      | only the checks of `smp-suite-status`                                 |
+
+**The rules they keep** are those of this document: no commit and no push
+without the user's approval; the Wi-Fi SSID and password never in a command
+line, a document or a commit (a check of every diff); no serial port opened and
+no process stopped that the agent did not start; no hardware test unless asked;
+never `build` before `setup`, never a build folder deleted, never two
+`xpm install` at once; JSON and xCDL changed only the upstream way.
+
+**Using them.** Claude Code finds them when it is started in the suite folder.
+To start it in the folder above (for example `~/Work_SMP`), link them there:
+
+```sh
+cd ~/Work_SMP
+mkdir -p .claude/agents .claude/skills
+ln -s ../../micro-os-plus-iii-suite/.claude/agents/uos-suite-generator.md .claude/agents/
+for d in micro-os-plus-iii-suite/.claude/skills/smp-suite-*; do
+  ln -s ../../$d .claude/skills/
+done
+```
+
+Then ask, for example: "use the uos-suite-generator agent to update the suite
+from upstream and run all QEMU tests", or name a skill: `/smp-suite-status`.
+
+**The runner alone.** `run-latest.sh` works without Claude Code. Unlike
+`xpm run test-latest`, it does not stop at the first failure:
+
+```sh
+bash .claude/skills/smp-suite-qemu-tests/run-latest.sh <log-folder>
+# one line per configuration in <log-folder>/summary.txt, then ALLDONE
+bash .claude/skills/smp-suite-qemu-tests/run-latest.sh <log-folder> "$PWD" aarch32-rpi3b-cmake-gcc
+```
+
+The OpenCode version of the agent (`uos-suite-generator`, for
+`opencode run --agent`) does the same steps; it is kept outside the suite.
