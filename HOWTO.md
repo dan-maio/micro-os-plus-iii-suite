@@ -891,6 +891,17 @@ needs no board.
 
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`; the host sides are started by
   CTest.
+- 2026-12-23, in the suite at `7e15120`, debug build, `UOS_VF2_PROBE=picoprobe`,
+  without the Wi-Fi firmware (so 24 tests; the two Wi-Fi tests are not built):
+  24 of 24. The Ethernet tests (`smp-net-ram-disk`, `smp-test-usb-cdc-net`)
+  and the four USB tests passed with the host sides started by CTest.
+- **Connect the USB-C to the PC before the run,** and let CTest start the host
+  side. The helper (`cmake/uos-hwd-host.py`) waits for a _new_ `cafe:4013`
+  device; the tests reuse the Pico 2's USB descriptors, so the board shows on
+  the PC as `TinyUSB Pico2 CDC-ACM`. Do not start a second host script by hand:
+  both open the same `/dev/ttyACM<n>` and the helper's one fails with
+  `[Errno 11] Resource temporarily unavailable` (`RESULT: FAIL (host side,
+exit 2)`); rerun the test alone.
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
