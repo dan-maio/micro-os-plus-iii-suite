@@ -21,6 +21,14 @@ message (VERBOSE
 
 # -----------------------------------------------------------------------------
 
+# The libraries are compiled before the platform library, so they need to get
+# the same compile options.
+prepend_compile_common_private_options (
+  micro-os-plus-micro-test-plus-static-library
+)
+
+# -----------------------------------------------------------------------------
+
 if (XPACK_ENABLE_RTOS_APIS_TEST)
   add_native_test_executable (rtos-apis-test)
   target_link_native_test_libraries (rtos-apis-test test::rtos-apis)
@@ -62,6 +70,28 @@ if (XPACK_ENABLE_UNIT_TEST)
 
   add_test (NAME "unit-test" COMMAND unit-test)
   message (VERBOSE "T> unit-test")
+
+  message (VERBOSE "") # Separator for readability
+endif ()
+
+# -----------------------------------------------------------------------------
+
+if (XPACK_ENABLE_UNIT_M_TEST)
+  add_native_test_executable (unit-m-test)
+  target_link_native_test_libraries (unit-m-test test::unit-m)
+
+  target_compile_definitions (
+    unit-m-test
+    PRIVATE # Use buffered write with caution, it occasionally hangs.
+            # OS_USE_TRACE_POSIX_FWRITE_STDOUT
+            OS_USE_TRACE_POSIX_STDOUT
+  )
+
+  xpack_display_target_lists (unit-m-test)
+  message (VERBOSE "A> unit-m-test")
+
+  add_test (NAME "unit-m-test" COMMAND unit-m-test)
+  message (VERBOSE "T> unit-m-test")
 
   message (VERBOSE "") # Separator for readability
 endif ()

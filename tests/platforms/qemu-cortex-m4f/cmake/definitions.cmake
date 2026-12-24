@@ -40,6 +40,20 @@ set (xpack_device_linker_script_file_name "mem-mps2-an386.ld")
 
 # -----------------------------------------------------------------------------
 
+# Disabled by default, since the test is only needed to check the USART
+# driver.
+option (XPACK_ENABLE_TINY_USART_TEST "Build and run the tiny-usart test" OFF)
+
+if (XPACK_ENABLE_TINY_USART_TEST)
+  list (
+    APPEND
+    xpack_dependencies_tests_folders
+    "${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests-sources/sources/tiny-usart"
+  )
+endif ()
+
+# -----------------------------------------------------------------------------
+
 # Disabled by default, since QEMU does not display the LED.
 option (XPACK_ENABLE_BLINKY_TEST "Build and run the blinky test" OFF)
 

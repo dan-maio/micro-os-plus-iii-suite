@@ -39,3 +39,17 @@ set (
 # set (XPACK_ENABLE_CREATE_LISTING true)
 
 # -----------------------------------------------------------------------------
+
+# Disabled by default, since the test needs the UART of the board wired to the
+# serial port of the Debug Probe (GPIO0 and GPIO1).
+option (XPACK_ENABLE_TINY_USART_TEST "Build and run the tiny-usart test" OFF)
+
+if (XPACK_ENABLE_TINY_USART_TEST)
+  list (
+    APPEND
+    xpack_dependencies_tests_folders
+    "${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests-sources/sources/tiny-usart"
+  )
+endif ()
+
+# -----------------------------------------------------------------------------

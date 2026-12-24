@@ -124,3 +124,25 @@ if (XPACK_ENABLE_CMSIS_OS_VALIDATOR_TEST)
 endif ()
 
 # -----------------------------------------------------------------------------
+
+if (XPACK_ENABLE_TINY_USART_TEST)
+  add_cross_test_executable (tiny-usart-test)
+  target_link_cross_tests_libraries (tiny-usart-test test::tiny-usart)
+
+  target_compile_definitions (
+    tiny-usart-test PRIVATE OS_USE_TRACE_SEMIHOSTING_STDOUT
+  )
+
+  xpack_display_target_lists (tiny-usart-test)
+  message (VERBOSE "A> tiny-usart-test")
+
+  # The characters sent to the UART are not checked; to see them, connect a
+  # terminal to the serial port of the Debug Probe, at 115200 baud, before
+  # running the test.
+  # 3 lines, as in `expected-output.txt`.
+  add_openocd_test (NAME "tiny-usart-test" COMMAND tiny-usart-test 3)
+
+  message (VERBOSE "") # Separator for readability
+endif ()
+
+# -----------------------------------------------------------------------------

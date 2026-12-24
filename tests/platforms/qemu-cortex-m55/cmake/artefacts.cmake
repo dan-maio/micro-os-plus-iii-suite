@@ -107,6 +107,55 @@ endif ()
 
 # -----------------------------------------------------------------------------
 
+if (XPACK_ENABLE_TINY_USART_TEST)
+  add_cross_test_executable (tiny-usart-test)
+  target_link_cross_tests_libraries (tiny-usart-test test::tiny-usart)
+
+  target_compile_definitions (
+    tiny-usart-test PRIVATE OS_USE_TRACE_SEMIHOSTING_STDOUT
+  )
+
+  xpack_display_target_lists (tiny-usart-test)
+  message (VERBOSE "A> tiny-usart-test")
+
+  # UART0 is sent to the terminal and logged to a file, to be checked after
+  # the run. The monitor is disabled, since `--nographic` already connects it
+  # to the terminal, which cannot be used by two character devices. The
+  # arguments are changed only for this test.
+  set (xpack_saved_qemu_extra_args ${XPACK_QEMU_EXTRA_ARGS})
+  list (
+    APPEND
+    XPACK_QEMU_EXTRA_ARGS
+    -monitor
+    none
+    -chardev
+    stdio,id=uart0,logfile=tiny-usart-test-serial.log
+    -serial
+    chardev:uart0
+  )
+
+  # 3 lines, as in `expected-output.txt`.
+  add_qemu_test (NAME "tiny-usart-test" COMMAND tiny-usart-test 3)
+
+  set (XPACK_QEMU_EXTRA_ARGS ${xpack_saved_qemu_extra_args})
+
+  add_test (
+    NAME "tiny-usart-test-output"
+    COMMAND
+      ${CMAKE_COMMAND} -D ACTUAL_FILE=tiny-usart-test-serial.log -D
+      EXPECTED_FILE=${CMAKE_SOURCE_DIR}/xpacks/@micro-os-plus/micro-os-plus-iii-tests-sources/sources/tiny-usart/expected-output.txt
+      -P "${CMAKE_SOURCE_DIR}/cmake/check-file-content.cmake"
+  )
+  set_tests_properties (
+    "tiny-usart-test-output" PROPERTIES DEPENDS "tiny-usart-test"
+  )
+  message (VERBOSE "T> tiny-usart-test-output")
+
+  message (VERBOSE "") # Separator for readability
+endif ()
+
+# -----------------------------------------------------------------------------
+
 if (XPACK_ENABLE_BLINKY_TEST)
   add_cross_test_executable (blinky-test)
   target_link_cross_tests_libraries (blinky-test test::blinky)
