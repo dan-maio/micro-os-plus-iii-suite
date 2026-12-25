@@ -287,16 +287,20 @@ unavailable`: another program had just opened it, most likely ModemManager,
     `synthetic-posix` 26 (fixes #3 to #6); `aarch32`, `aarch64` and `riscv` 1
     each. Do it in a separate branch per fork, then QEMU everywhere and the
     boards. HOWTO section 1.1 has the table.
-17. **`rtos-apis` crashes on the AArch32 Pi 3 B.** On 2026-12-25
-    (`aarch32-rpi3b-cmake-gcc-debug`, `PROBE=olimex`, the first hardware run of
-    `aarch32-rpi3b`) the image loads and the four cores start at `0x1003c`,
-    then the board loops in nested Data Aborts (the handler faults again while
-    printing, `Faulting PC: 0xUUUUUUUU`) and the JTAG link loses the cores; a
-    power cycle is needed. It happens every time, on `smp-development-8.1` and
-    with the old `smp` image (kernel `5ceef2e8`), so it is older than the 8.1
-    merge. The same test passes on the Zero 2 W's AArch32 build (same
-    BCM2837) and under QEMU for `aarch32-rpi3b`; the other 14 hardware tests
-    pass. Compare the two AArch32 platforms (memory map, MMU tables, stacks).
+17. **An incomplete load on the AArch32 Pi 3 B.** On 2026-12-25
+    (`aarch32-rpi3b-cmake-gcc-debug`, `PROBE=olimex`) `rtos-apis` crashed in
+    nested Data Aborts when it ran straight after `mutex-stress`; after a
+    power cycle it passes (15 of 15). Traced: the first fault is in newlib's
+    `strlen`, called by the first `trace::printf` of the start-up, because
+    the last ~20 KiB of the image (end of `.rodata`, all of `.data`, from
+    about `0x50000`) still held `mutex-stress`'s memory. OpenOCD logged
+    `Failed to write memory at 0x80010080` (the core's DCC register) during
+    `load_image`, then `downloaded <n> bytes` as if the load were complete.
+    MMU and caches were off at the load. The same message also appears in
+    loads that turn out complete (a full read-back matched the ELF), so a
+    check on it alone blocks every run. Open: why that write fails on this
+    board, and a reliable check that the load is complete (for example, a
+    read-back of the image's end) in `cmake/uos-hwd.tcl`.
 
 ## Reminders
 
