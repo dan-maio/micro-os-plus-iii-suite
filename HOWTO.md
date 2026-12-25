@@ -828,6 +828,10 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   at the first try (the 19 cases without USB in one run, then CDC and HID with
   their host scripts). Start the host script once the device is on the bus
   (`lsusb | grep cafe`): started too early, it exits and the test waits.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `3f8757b`, kernel `1f9ef2d7`), debug build, same probe: 21 of 21 at the
+  first try (the 19 cases without USB in one run, then CDC and HID, each host
+  script started once its device was on the bus; HID without `sudo`).
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
@@ -1230,8 +1234,7 @@ The other submodules are the same as on `smp`. The suite's `.gitmodules` names
 `smp-development-8.1` as the branch of the six forks above, so
 `git submodule update --remote` follows them.
 
-**Until they are pushed** to `dan-maio`, these branches exist only in the
-clone where they were made; the commands below need the push first.
+All seven were pushed to `dan-maio` on 2026-12-25.
 
 ### 13.3 Clone
 
@@ -1351,4 +1354,6 @@ generic timer unfired while all the vCPUs wait in `WFI`; it hung in about 1
 run of 5, alone, on QEMU 9.2.4 and 8.2.6 alike) and the `aarch64-rpi4b`
 validator (`RV_MsgQueue.c` line 188, once). Both pass when rerun.
 
-The hardware tests of section 8 have not been run on this branch.
+Hardware (section 8): the Pico 2, Cortex-M (`cortexm-pico2-cmake-gcc-debug`,
+section 8.5), 21 of 21 at the first try, USB CDC and HID included. The other
+boards have not been run on this branch yet.
