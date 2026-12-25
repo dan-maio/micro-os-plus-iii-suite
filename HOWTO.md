@@ -989,6 +989,19 @@ exit 2)`); rerun the test alone.
   (for example a 128 GB card as sold, exFAT) is read (`SD card ready`) but all
   four fail with `mount /sd/ FAILED (errno 61)`: the tests never format. The
   MangoPi has no USB test (the D1 build has no USB device stack).
+- **A new build folder: `setup` first.** If the bare `cmake` of the Wi-Fi
+  settings is the first to create the build folder, it runs the system CMake
+  and records Unix Makefiles and `/usr/bin/make`; `xpm run setup` then fails
+  (`generator : Ninja`, then "the detected version of Ninja (GNU Make …)").
+  Run `xpm run setup --config <C>` once before the bare `cmake`. A folder
+  already spoiled is mended without deleting it: in its `CMakeCache.txt` set
+  `CMAKE_GENERATOR:INTERNAL=Ninja`, remove the `CMAKE_MAKE_PROGRAM:FILEPATH`
+  line, and run `setup` (twice if the first stops on the cache).
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `1b69f4f`, kernel `1f9ef2d7`), debug build, only `xfel`, a card in the
+  slot: 22 of 22 in one run at the first try, `wifi-net`, `wifi-ram-disk`
+  (PC side started by CTest) and the four SD card tests (`SD card ready`,
+  60906 MiB) included.
 
 ### 8.10 Milk-V Duo (`riscv-milkv-duo`, 21 tests)
 
@@ -1404,5 +1417,6 @@ included. The Raspberry Pi Zero 2 W, AArch32
 included, with their host apps. The Luckfox Lyra
 (`aarch32-luckfox-lyra-cmake-gcc-debug`, section 8.4): 21 of 21 report PASS,
 USB with the host tool; the `kbd_forward` side of `smp_test_int3` and
-`smp_test_int4` not checked. The other boards have not been run on this
-branch yet.
+`smp_test_int4` not checked. The MangoPi MQ-Pro
+(`riscv-mangopi-mq-pro-cmake-gcc-debug`, section 8.9, `xfel`): 22 of 22, Wi-Fi
+and SD card included. The other boards have not been run on this branch yet.

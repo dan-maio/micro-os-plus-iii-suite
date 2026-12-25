@@ -81,7 +81,10 @@ result under the branch it ran on (HOWTO 8 per board, and 13.6 for
   firmware): copy them from an older clone (`smp-suite-setup`). Configure the
   Wi-Fi settings from the file inside one command (HOWTO 8.2); a bare `cmake`
   may return 1 in `FindPython`: check that the cache has both values by their
-  length only, then `setup` and `build`.
+  length only, then `setup` and `build`. In a **new** build folder run
+  `xpm run setup` before that bare `cmake`: otherwise the system CMake creates
+  the folder with Unix Makefiles and `/usr/bin/make`, and `setup` fails; mend
+  the cache (HOWTO 8.9), never delete the folder.
 - **Pico 2, RISC-V:** the Raspberry Pi OpenOCD is on the external disk
   (`/run/media/<user>/<uuid>/home/<user>/.pico-sdk/openocd/`). If it is not
   mounted, mount it as the user (`udisksctl mount -b <dev>`) before `setup`;
