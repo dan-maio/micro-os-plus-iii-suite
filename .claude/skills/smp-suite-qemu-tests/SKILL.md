@@ -9,6 +9,11 @@ The tests project is `rtos/tests` in the suite (not `tests/`). The setup of
 `smp-suite-setup` must have run (`install-latest`, `link-dependencies-latest`,
 `check-links` clean).
 
+Both suite branches (`smp`, `smp-development-8.1`) run the same matrix. After
+a switch between them, `xpm run clean --config <C>` for each configuration
+first (never delete a build folder); say in the report which branch and
+kernel commit were tested.
+
 ## The matrix comes from package.json
 
 Do not guess it; read it:

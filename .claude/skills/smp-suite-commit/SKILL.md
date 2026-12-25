@@ -25,7 +25,7 @@ being committed (for a submodule, from inside it):
 C=~/Work_SMP/micro-os-plus-iii-suite/.claude/skills/smp-suite-commit/check-secrets.sh
 bash $C staged                    # before git commit
 bash $C commit HEAD               # after git commit
-bash $C range origin/smp..HEAD    # before git push (the branch being pushed)
+bash $C range origin/<branch>..HEAD   # before git push (the branch being pushed)
 ```
 
 It finds the `wifi-credentials.h` files (under `~/Work_SMP` and `~/Work_SMP_`;
@@ -55,14 +55,17 @@ submodule commit not on GitHub breaks every clone.
 1. In the submodule (`rtos`, a port, a device package): its working tree is a
    detached HEAD in the suite. Go to its branch first:
    ```sh
+   b=$(git config -f .gitmodules submodule.rtos.branch)   # in the suite; or the port's path
    cd rtos
-   git switch smp-2026-11-27         # ports and devices: smp
-   git pull --ff-only
+   git switch $b                     # smp: smp-2026-11-27 (ports, devices: smp);
+   git pull --ff-only                # smp-development-8.1: the same name in rtos and the ports
    ```
    If local commits were made on the detached HEAD, keep them:
-   `git branch tmp HEAD && git switch smp-2026-11-27 && git merge --ff-only tmp`.
-2. Commit there, push there: `git push origin smp-2026-11-27`.
-3. In the suite: `git add rtos` (or the path), commit, `git push origin smp`.
+   `git branch tmp HEAD && git switch $b && git merge --ff-only tmp`.
+2. Commit there, push there: `git push origin $b`.
+3. In the suite: `git add rtos` (or the path), commit, and push the suite's
+   branch: `git push origin $(git branch --show-current)` (`smp` or
+   `smp-development-8.1`).
 4. Check: `git submodule status` (no `+`), and for each changed submodule
    `git -C <path> branch -r --contains HEAD` lists `origin/<branch>`.
 

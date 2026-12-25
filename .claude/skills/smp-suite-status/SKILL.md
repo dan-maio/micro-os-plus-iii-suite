@@ -16,11 +16,12 @@ git fetch -q origin && git fetch -q upstream
 ## 1. The suite against GitHub and upstream
 
 ```sh
+B=$(git branch --show-current)          # smp or smp-development-8.1
 git status --short
-echo "ahead of origin/smp:  $(git rev-list --count origin/smp..HEAD)"
-echo "behind origin/smp:    $(git rev-list --count HEAD..origin/smp)"
-echo "upstream/development commits not in smp: $(git rev-list --count HEAD..upstream/development)"
-echo "upstream/master commits not in smp:      $(git rev-list --count HEAD..upstream/master)"
+echo "ahead of origin/$B:  $(git rev-list --count origin/$B..HEAD)"
+echo "behind origin/$B:    $(git rev-list --count HEAD..origin/$B)"
+echo "upstream/development commits not in $B: $(git rev-list --count HEAD..upstream/development)"
+echo "upstream/master commits not in $B:      $(git rev-list --count HEAD..upstream/master)"
 git log -1 --format='upstream/development: %h %cs %s' upstream/development
 ```
 
@@ -50,8 +51,10 @@ while read k u; do
 done
 ```
 
-Twelve repositories: `rtos` (`smp-2026-11-27`), the five ports and the six
-device packages (`smp`). DIFFERENT means newer SMP work on GitHub that the suite
+Twelve repositories. On `smp`: `rtos` (`smp-2026-11-27`), the five ports and
+the six device packages (`smp`). On `smp-development-8.1`: `rtos` and the five
+ports on `smp-development-8.1`, the device packages on `smp`. The loop reads
+each branch from `.gitmodules`. DIFFERENT means newer SMP work on GitHub that the suite
 does not record yet (bring it in with `git -C <path> pull origin <branch>` and
 a suite commit "update submodules", when the user asks), or a suite pointer
 that was never pushed in its submodule (check `git -C <path> branch -r

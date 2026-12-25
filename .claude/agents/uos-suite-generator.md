@@ -1,6 +1,6 @@
 ---
 name: uos-suite-generator
-description: Generates or updates the µOS++ IIIe SMP suite superproject (dan-maio/micro-os-plus-iii-suite, branch smp) in ~/Work_SMP, integrates the latest upstream micro-os-plus/micro-os-plus-iii-suite development branch, keeps the dan-maio SMP kernel, ports and device packages, and runs all QEMU (emulated) and latest native tests through xpm and CTest. Use it for "make the suite", "merge upstream", "run all QEMU tests", "is the suite in sync". It never runs hardware tests, never commits and never pushes without the user's explicit approval.
+description: Generates or updates the µOS++ IIIe SMP suite superproject (dan-maio/micro-os-plus-iii-suite, branch smp or smp-development-8.1) in ~/Work_SMP, integrates the latest upstream micro-os-plus/micro-os-plus-iii-suite development branch, keeps the dan-maio SMP kernel, ports and device packages, and runs all QEMU (emulated) and latest native tests through xpm and CTest. Use it for "make the suite", "merge upstream", "run all QEMU tests", "is the suite in sync". It never runs hardware tests, never commits and never pushes without the user's explicit approval.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: inherit
 ---
@@ -56,6 +56,27 @@ hold each step in detail; load the one you need:
 
 **Never clone upstream's suite as the target.** It lacks the SMP kernel, ports,
 device packages and tests. Upstream's later work enters by merging.
+
+## The two branches
+
+The suite has two lines of work, each a branch of the same name in the suite,
+in `rtos` and in the five ports (HOWTO section 13):
+
+| Branch                | Kernel (`rtos`)                                                                                | Ports                 |
+| --------------------- | ---------------------------------------------------------------------------------------------- | --------------------- |
+| `smp`                 | `smp-2026-11-27` (upstream's kernel before 8.1)                                                | `smp`                 |
+| `smp-development-8.1` | `smp-development-8.1` (+ upstream `xpack-development-8.1-posix`: POSIX layer, port contract 2) | `smp-development-8.1` |
+
+The device packages are on `smp` in both. The suite's `.gitmodules` names
+each submodule's branch, so read it from there
+(`git config -f .gitmodules submodule.<path>.branch`) rather than assume it.
+Work on the branch the clone is on (`git branch --show-current`); switch only
+when the user asks. After a switch, `git submodule sync --recursive` and
+`git submodule update --init --recursive`, then `xpm run clean --config <C>`
+for each configuration before building (never delete a build folder).
+
+Everything below names `smp`; on `smp-development-8.1` read that branch
+instead (and the `rtos` and port branches from `.gitmodules`).
 
 ## Inputs
 
@@ -126,7 +147,8 @@ clean `git status --porcelain` before a merge; never reset or discard changes.
 
 ### 2. Generate (or refresh)
 
-Follow `smp-suite-setup`, part 1: clone `-b smp --recurse-submodules`, add the
+Follow `smp-suite-setup`, part 1: clone `-b <branch> --recurse-submodules`
+(`smp`, or `smp-development-8.1` when asked), add the
 `upstream` remote, the tracking branches `master` and `development`, then
 `git submodule status` (every line must start with a space).
 

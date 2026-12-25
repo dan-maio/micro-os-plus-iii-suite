@@ -1,6 +1,6 @@
 ---
 name: smp-suite-setup
-description: Clone the µOS++ IIIe SMP suite (dan-maio/micro-os-plus-iii-suite, branch smp) with all its submodules into ~/Work_SMP and do the one-time npm and xpm setup, with the checks that prove it worked. Use when the suite has to be made from nothing, refreshed, or its xpm links repaired.
+description: Clone the µOS++ IIIe SMP suite (dan-maio/micro-os-plus-iii-suite, branch smp or smp-development-8.1) with all its submodules into ~/Work_SMP and do the one-time npm and xpm setup, with the checks that prove it worked. Use when the suite has to be made from nothing, refreshed, or its xpm links repaired.
 ---
 
 # Clone and set up the SMP suite
@@ -15,12 +15,16 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.commitGraph GIT_CONFIG_VALUE_0=f
 
 ## Part 1: the clone
 
+Choose the branch: `B=smp` (default), or `B=smp-development-8.1` (the SMP
+suite on upstream's 8.1 kernel, HOWTO section 13). It names the same branch
+in `rtos` and the five ports through `.gitmodules`.
+
 **From nothing** (the folder must not exist or must be empty; never delete a
 non-empty folder without asking):
 
 ```sh
 mkdir -p ~/Work_SMP && cd ~/Work_SMP
-git clone -b smp --recurse-submodules \
+git clone -b $B --recurse-submodules \
   https://github.com/dan-maio/micro-os-plus-iii-suite.git
 cd micro-os-plus-iii-suite
 git remote add upstream https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
@@ -39,7 +43,7 @@ parties). Nothing has to be adapted by hand.
 cd ~/Work_SMP/micro-os-plus-iii-suite
 git status --porcelain                 # report anything listed
 git fetch origin && git fetch upstream
-git pull --ff-only origin smp
+git pull --ff-only origin $(git branch --show-current)
 git submodule sync --recursive
 git submodule update --init --recursive
 ```
@@ -47,7 +51,7 @@ git submodule update --init --recursive
 **Check:**
 
 ```sh
-git rev-parse --abbrev-ref HEAD                  # smp
+git rev-parse --abbrev-ref HEAD                  # smp or smp-development-8.1
 git log -1 --format='%h %cs %s'
 git submodule status | wc -l                     # 31 on 2026-12-23
 git submodule status | grep -c '^[^ ]'           # must be 0
@@ -56,6 +60,19 @@ git submodule status | grep -c '^[^ ]'           # must be 0
 A line starting with `+` (other commit), `-` (not checked out) or `U`
 (conflict) is a problem: report it, then `git submodule update --init
 --recursive` once.
+
+**Switch an existing clone** (only when the user asks; commit or report local
+changes first):
+
+```sh
+git fetch origin
+git switch smp-development-8.1          # or: git switch smp
+git submodule sync --recursive
+git submodule update --init --recursive
+```
+
+The kernel and the ports change with the switch: `xpm run clean --config <C>`
+for each configuration before the next build (never delete a build folder).
 
 In the suite, every submodule is a detached HEAD. That is normal. Before
 editing one, switch it to its branch (`smp-suite-commit`).
@@ -71,7 +88,10 @@ asks for those boards:
 | `fmacfw_8800d80_*u02.bin` (VisionFive 2 Lite Wi-Fi) | `riscv-visionfive2-lite/tests/smp-wifi/third_party/aic8800/`                                                                               |
 | `wifi-credentials.h` (ESP32-C6 Wi-Fi)               | `riscv-esp32c6-weact/tests/wifi-scan/`; written by the user, `chmod 600`, git-ignored; check with `git check-ignore -v <file>`             |
 
-Never print the content of `wifi-credentials.h`.
+Never print the content of `wifi-credentials.h`. A new clone does not have
+the git-ignored files: copy them from an older clone, file to file, without
+showing them (`install -m 600 <old>/<path> <path>`), then check with
+`git check-ignore -v <path>` that git ignores the copy.
 
 ## Part 2: the one-time setup
 

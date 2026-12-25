@@ -749,6 +749,17 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   `send_file.py <file> --get --terminate` started when `1d6b:0104` appeared
   (64 KiB, read back identical); `wifi-tcp-server` with `wifi-tcp-host.py`
   (256 KiB echoed, stream on the SD card).
+- 2026-12-25, `aarch32-rpi-zero-2w`, on the `smp-development-8.1` branches
+  (section 13; suite `35044d5`, kernel `1f9ef2d7`), debug build,
+  `PROBE=cmsis-dap`: 18 of 18, every reset fixture included. The 16 cases that
+  need nothing from the PC in one run, then `usb_test` with
+  `send_file.py <file> --get --terminate` once `1d6b:0104` appeared (64 KiB,
+  read back identical) and `wifi-tcp-server` with `wifi-tcp-host.py` given the
+  address found on the LAN (256 KiB echoed, 11.4 Mbit/s each way, stream on
+  the SD card). The first attempts did not reach the board: the JTAG chain
+  read `all ones`, then `all zeroes`, at every adapter speed, until the probe's
+  wiring was corrected; after that the chain answered (`0x4ba00477`) within
+  about a minute, and every case passed at the first try.
 - More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
@@ -1377,4 +1388,7 @@ and RISC-V (`riscv-pico2-cmake-gcc-debug`, section 8.7). The Raspberry Pi 4 B
 (`aarch64-rpi4b-cmake-gcc-debug`, section 8.1): 22 of 22 at the first try,
 USB and Ethernet included, with their host apps. The WeAct F411
 (`cortexm-weactf411-cmake-gcc-debug`, section 8.5): 5 of 5, `spi-pipeline`
-included. The other boards have not been run on this branch yet.
+included. The Raspberry Pi Zero 2 W, AArch32
+(`aarch32-rpi-zero-2w-cmake-gcc-debug`, section 8.2): 18 of 18, USB and Wi-Fi
+included, with their host apps. The other boards have not been run on this
+branch yet.

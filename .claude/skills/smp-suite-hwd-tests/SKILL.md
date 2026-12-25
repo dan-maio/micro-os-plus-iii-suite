@@ -54,21 +54,48 @@ power or cable problem, not a test failure).
 
 ## Boards (HOWTO section 8; counts of 2026-12)
 
-| Board                 | Configuration                                | Tests   | Probe / notes                                                                          |
-| --------------------- | -------------------------------------------- | ------- | -------------------------------------------------------------------------------------- |
-| Raspberry Pi 4 B      | `aarch64-rpi4b-cmake-gcc`                    | 21      | J-Link (or `PROBE=`); SD card with `config.txt` of 8.1; Ethernet, USB, PWM             |
-| Raspberry Pi Zero 2 W | `aarch32-` / `aarch64-rpi-zero-2w-cmake-gcc` | 18 each | `PROBE=jlink` (default), `olimex`, `cmsis-dap`                                         |
-| Raspberry Pi 3 B      | `aarch32-rpi3b` (15), `aarch64-rpi3b` (17)   |         | Ethernet tests (`eth-net`, `eth-tcp-server`) on AArch64 need the LAN and a host script |
-| Luckfox Lyra          | `aarch32-luckfox-lyra-cmake-gcc`             | 21      | RK3506                                                                                 |
-| Pico 2, Arm           | `cortexm-pico2-cmake-gcc`                    | 21      | Raspberry Pi Debug Probe                                                               |
-| Pico 2, RISC-V        | `riscv-pico2-cmake-gcc`                      | 21      | `-D UOS_RISCV_PICO_OPENOCD=` the Raspberry Pi OpenOCD                                  |
-| VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 26      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)          |
-| MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file                                                            |
-| Milk-V Duo            | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle  |
-| CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 9       | `-D UOS_RISCV_WCH_OPENOCD=`                                                            |
-| WeAct ESP32-C6-A      | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials             |
+| Board                 | Configuration                                | Tests   | Probe / notes                                                                               |
+| --------------------- | -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Raspberry Pi 4 B      | `aarch64-rpi4b-cmake-gcc`                    | 22      | CMSIS-DAP (Pico debugprobe) or J-Link; SD with `config.txt` of 8.1; Ethernet, USB host apps |
+| Raspberry Pi Zero 2 W | `aarch32-` / `aarch64-rpi-zero-2w-cmake-gcc` | 18 each | `PROBE=jlink` (default), `olimex`, `cmsis-dap`                                              |
+| Raspberry Pi 3 B      | `aarch32-rpi3b` (15), `aarch64-rpi3b` (17)   |         | Ethernet tests (`eth-net`, `eth-tcp-server`) on AArch64 need the LAN and a host script      |
+| Luckfox Lyra          | `aarch32-luckfox-lyra-cmake-gcc`             | 21      | RK3506                                                                                      |
+| Pico 2, Arm           | `cortexm-pico2-cmake-gcc`                    | 21      | Raspberry Pi Debug Probe                                                                    |
+| Pico 2, RISC-V        | `riscv-pico2-cmake-gcc`                      | 21      | the Raspberry Pi OpenOCD (found in `~/.pico-sdk`, here on the external disk)                |
+| VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 26      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
+| MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file                                                                 |
+| Milk-V Duo            | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle       |
+| CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 9       | `-D UOS_RISCV_WCH_OPENOCD=`                                                                 |
+| WeAct ESP32-C6-A      | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials                  |
 
 Check the counts with `ctest -N -L hwd`; they change with the tests.
+
+## Both branches
+
+The procedure is the same on `smp` and `smp-development-8.1`; record each
+result under the branch it ran on (HOWTO 8 per board, and 13.6 for
+`smp-development-8.1`, with the suite and kernel commits). Facts from the
+2026-12-25 runs on `smp-development-8.1`:
+
+- **A new clone lacks the git-ignored files** (`wifi-credentials.h`, Wi-Fi
+  firmware): copy them from an older clone (`smp-suite-setup`). Configure the
+  Wi-Fi settings from the file inside one command (HOWTO 8.2); a bare `cmake`
+  may return 1 in `FindPython`: check that the cache has both values by their
+  length only, then `setup` and `build`.
+- **Pico 2, RISC-V:** the Raspberry Pi OpenOCD is on the external disk
+  (`/run/media/<user>/<uuid>/home/<user>/.pico-sdk/openocd/`). If it is not
+  mounted, mount it as the user (`udisksctl mount -b <dev>`) before `setup`;
+  do not build OpenOCD. Remind the user to unmount it afterwards.
+- **Zero 2 W JTAG:** `scan chain interrogation failed: all ones` means nothing
+  drives TDO (board off, wire loose, probe on another board); `all zeroes`
+  means the board holds JTAG down (the probe's reset line on RUN, a loose
+  TRST). It is not the clock speed. After the user rewires or power-cycles,
+  scan once every 5 s (`init; shutdown`) until `tap/device found:
+0x4ba00477`, then run CTest; it took about a minute.
+- The host apps (USB, TCP) can be run by Claude when the user asks: build a
+  C++ host app into the scratchpad, start it when the device appears
+  (`lsusb`), and give the TCP client the address found on the LAN, never a
+  `--serial` port.
 
 ## Tests that need the PC
 
