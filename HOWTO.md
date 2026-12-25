@@ -1041,7 +1041,7 @@ exit 2)`); rerun the test alone.
   included; one `Examination failed` on an attach, recovered by the retry; no
   power cycle.
 
-### 8.11 CH32V307V-EVT (`riscv-ch32v307-evt`, 9 tests)
+### 8.11 CH32V307V-EVT (`riscv-ch32v307-evt`, 10 tests)
 
 - **Probe:** WCH-LinkE in RISC-V mode.
 - **Needs** the WCH OpenOCD fork, built once:
@@ -1056,6 +1056,15 @@ exit 2)`); rerun the test alone.
 - **Board:** a data cable from the board's **P6** (USB HS) to the PC, for
   `usb-cdc-stream`.
 - **Run:** `ctest --test-dir build/<C> -L hwd -V`; the host side is started by
+  CTest.
+- Once built and installed in `~/.local/openocd-wch/`, the WCH OpenOCD is
+  found by the platform at `setup` (`UOS_RISCV_WCH_OPENOCD` and its scripts
+  folder); the `-D` is needed only for another location. Each test has a
+  `-program` fixture that writes the flash first.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `e57716b`, kernel `1f9ef2d7`), debug build, WCH-LinkE (`1a86:8010`), the WCH
+  OpenOCD `0.11.0+dev-g266d7c8d3`: 10 of 10 in one run at the first try, every
+  `-program` fixture included; `usb-cdc-stream` with the PC side started by
   CTest.
 
 ### 8.12 WeAct ESP32-C6-A (`riscv-esp32c6-weact`, 20 tests)
@@ -1448,6 +1457,6 @@ and SD card included. The VisionFive 2 Lite
 (`riscv-visionfive2-lite-cmake-gcc-debug`, section 8.8): 24 of 24, the two
 Wi-Fi tests not built (firmware missing). The Milk-V Duo
 (`riscv-milkv-duo-cmake-gcc-debug`, section 8.10): 21 of 21, AMP and USB
-included. The WeAct ESP32-C6-A (`riscv-esp32c6-weact-cmake-gcc-debug`,
+included. The CH32V307V-EVT (`riscv-ch32v307-evt-cmake-gcc-debug`, section 8.11): 10 of 10, USB included. The WeAct ESP32-C6-A (`riscv-esp32c6-weact-cmake-gcc-debug`,
 section 8.12): 20 of 20, Wi-Fi and the flash file system included. The other
 boards have not been run on this branch yet.

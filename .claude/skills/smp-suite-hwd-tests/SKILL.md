@@ -65,7 +65,7 @@ power or cable problem, not a test failure).
 | VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 26      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
 | MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file                                                                 |
 | Milk-V Duo            | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle       |
-| CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 9       | `-D UOS_RISCV_WCH_OPENOCD=`                                                                 |
+| CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 10      | WCH OpenOCD in `~/.local/openocd-wch` (found at `setup`)                                    |
 | WeAct ESP32-C6-A      | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials                  |
 
 Check the counts with `ctest -N -L hwd`; they change with the tests.
