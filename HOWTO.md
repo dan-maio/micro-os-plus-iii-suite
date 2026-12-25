@@ -40,6 +40,7 @@ order, and to give the same result on any GNU/Linux machine. Written on
 10. [Troubleshooting](#10-troubleshooting)
 11. [Quick reference](#11-quick-reference)
 12. [Claude Code agent and skills](#12-claude-code-agent-and-skills)
+13. [development-8.x: the SMP suite on upstream's 8.1 kernel](#13-development-8x-the-smp-suite-on-upstreams-81-kernel)
 
 ## 1. What you get
 
@@ -1130,3 +1131,224 @@ bash .claude/skills/smp-suite-qemu-tests/run-latest.sh <log-folder> "$PWD" aarch
 
 The OpenCode version of the agent (`uos-suite-generator`, for
 `opencode run --agent`) does the same steps; it is kept outside the suite.
+
+## 13. development-8.x: the SMP suite on upstream's 8.1 kernel
+
+The branches named **`smp-development-8.1`** carry the SMP suite rebased on
+upstream's kernel branch `xpack-development-8.1-posix` (2026-12-24), which
+adds the POSIX layer (#207). Everything in sections 3 to 12 applies; this
+section lists only what is different.
+
+### 13.1 What changes
+
+**The POSIX layer, with prefixed names.** Upstream implements the POSIX
+threads, semaphores, message queues, clocks and timers as functions with
+the prefix `__posix_` (`__posix_pthread_create()`, `__posix_sem_post()`, and
+so on), as the other POSIX functions of the kernel already were. The standard
+names are only macros:
+
+```c
+#define pthread_create __posix_pthread_create
+```
+
+They are defined by `cmsis-plus/posix-layer/redefinitions.h`, so **only the
+files that include it** use the layer. This avoids the name conflicts in the
+tests: on the synthetic POSIX platform the port itself calls the host's
+`pthread_create()`, and must keep doing so. On a host, include
+`redefinitions.h` **after** the system headers. The layer is compiled only with
+`OS_INCLUDE_POSIX_LAYER` defined (in `os-app-config.h`).
+
+| What                | Where                                                                     |
+| ------------------- | ------------------------------------------------------------------------- |
+| sources             | `rtos/src/posix-layer/*.cpp` (11 files)                                   |
+| headers             | `rtos/include/cmsis-plus/posix-layer/` (`aliases/`, `standard/`)          |
+| the mapping header  | `rtos/include/cmsis-plus/posix-layer/redefinitions.h`                     |
+| xCDL components     | `micro-os-plus.iii-posix-layer`, `micro-os-plus.iii-posix-layer-standard` |
+| enabling definition | `OS_INCLUDE_POSIX_LAYER`                                                  |
+
+**The port contract, version 2** (#164). The kernel stops with an `#error`
+if a port does not define `OS_INTEGER_RTOS_PORT_CONTRACT_VERSION (2)`. Each
+port now has:
+
+- `OS_INTEGER_RTOS_PORT_CONTRACT_VERSION (2)` in `port/os-c-decls.h`;
+- `port/os-c-inlines.h`: `os_port_debug_break()`, `os_port_debug_is_connected()`
+  and `os_port_debug_keep_accessible()` (used by `trace.h`, `exit.c` and the
+  SEGGER RTT trace);
+- `port/terminate.h`: the default `os_terminate()` when semihosting is not
+  used (it was in the kernel's `exit.c`);
+- `port::interrupts::enable()` and `disable()`; on Cortex-M also
+  `set_stack_limit()`, called first by `_start()` (it sets MSPLIM on
+  Armv8-M, and does nothing on the earlier architectures).
+
+**Other upstream changes that the tests see.**
+
+- `message_queue::receive()` requires a buffer of at least the message size,
+  as `mq_receive()` does (#200). The queue still rounds its slots up to a
+  multiple of the pointer size internally, so a queue of `int` messages is
+  declared with `sizeof (int)`.
+- `cmsis-plus/semihosting.h` is generic; on this branch it also implements
+  the AArch64 (`HLT #0xF000`) and RISC-V (`slli`/`ebreak`/`srai`) traps.
+- The removed thread APIs (`thread::cancel()`, `set_cancel_state()`,
+  `set_cancel_type()`) are not used by the SMP tests or ports.
+- Upstream moved `docs/`, `config/` and `scripts/` of the kernel into
+  `maintenance/`: the PDFs are now made with
+  `sh rtos/maintenance/docs/scripts/md2pdf.sh <file.md>`.
+
+**What the SMP kernel keeps on top of upstream.**
+
+- the per-CPU `current_thread_[OS_NCPU]`, `ready_threads_list_` (upstream's
+  `internal_ready_threads_list_`), the kernel spinlock and
+  `kernel_critical_section` in the kernel objects;
+- per-CPU reschedule-pending and rotation flags (upstream has one of each),
+  and the pending request cleared on every switch;
+- the picker skips a thread still current on another CPU (with upstream's
+  waits a thread may be resumed before it has switched out);
+- with a port kernel lock (AArch64), a switch requested inside a kernel
+  critical section is performed when the lock is released, not at the next
+  tick;
+- on SMP only the idle threads destroy terminated threads: `join()` waits
+  for them, as before the merge (upstream's `join()` destroys the thread
+  itself, which raced with the idle thread of another CPU);
+- round-robin rotation of the running thread on SMP (upstream's POSIX order,
+  #196, applies on one CPU);
+- the POSIX layer itself is upstream's unchanged: its sections use
+  `scheduler::critical_section`, which on SMP is this-core only.
+
+### 13.2 The branches
+
+| Repository (folder)                     | Branch                | Made from                                                 |
+| --------------------------------------- | --------------------- | --------------------------------------------------------- |
+| suite (`.`)                             | `smp-development-8.1` | `smp`                                                     |
+| kernel (`rtos`)                         | `smp-development-8.1` | `smp-2026-11-27` + upstream `xpack-development-8.1-posix` |
+| `targets/architectures/cortexm`         | `smp-development-8.1` | the commit `smp` records                                  |
+| `targets/architectures/aarch32`         | `smp-development-8.1` | the commit `smp` records                                  |
+| `targets/architectures/aarch64`         | `smp-development-8.1` | the commit `smp` records                                  |
+| `targets/architectures/riscv`           | `smp-development-8.1` | the commit `smp` records                                  |
+| `targets/architectures/synthetic-posix` | `smp-development-8.1` | the commit `smp` records                                  |
+
+The other submodules are the same as on `smp`. The suite's `.gitmodules` names
+`smp-development-8.1` as the branch of the six forks above, so
+`git submodule update --remote` follows them.
+
+**Until they are pushed** to `dan-maio`, these branches exist only in the
+clone where they were made; the commands below need the push first.
+
+### 13.3 Clone
+
+A new clone:
+
+```sh
+cd ~/Work_SMP                     # any parent folder
+git clone -b smp-development-8.1 --recurse-submodules \
+  https://github.com/dan-maio/micro-os-plus-iii-suite.git
+cd micro-os-plus-iii-suite
+git submodule status              # no + or - in front
+```
+
+An existing clone of `smp`:
+
+```sh
+git fetch origin
+git switch smp-development-8.1
+git submodule sync --recursive
+git submodule update --init --recursive
+```
+
+To go back, `git switch smp`, then the same two `git submodule` commands. Each
+switch changes the kernel and the ports, so rebuild everything (section 13.4).
+
+### 13.4 Setup and tests
+
+The same as sections 4 and 5, from the suite's root:
+
+```sh
+npm install
+npm --prefix rtos/tests install
+npm --prefix rtos install         # the kernel's format scripts need glob
+xpm run xpm-link-submodules
+cd rtos/tests
+xpm install
+xpm run install-latest
+xpm run link-dependencies-latest
+xpm run check-groups
+xpm run check-links
+```
+
+After a switch between `smp` and `smp-development-8.1`, clean each
+configuration before building (`xpm run clean --config <C>`); do not delete
+the build folders. Then, as in section 5:
+
+```sh
+sh ../../.claude/skills/smp-suite-qemu-tests/run-latest.sh <log-folder>
+```
+
+or one configuration per port first:
+
+```sh
+for C in synthetic-posix-cmake-gcc-debug qemu-cortex-m3-cmake-gcc-debug \
+         aarch32-rpi3b-cmake-gcc-debug aarch64-rpi3b-cmake-gcc-debug \
+         qemu-riscv64-cmake-gcc-debug; do
+  xpm run build --config $C && xpm run test --config $C
+done
+```
+
+### 13.5 How the branches were made
+
+For the record, and to repeat it for a later upstream version.
+
+1. In `rtos`, add the upstream remote and merge its branch into a new branch
+   made from the SMP kernel:
+
+   ```sh
+   git remote add upstream https://github.com/micro-os-plus/micro-os-plus-iii.git
+   git fetch upstream
+   git switch -c smp-development-8.1 smp-2026-11-27
+   git merge upstream/xpack-development-8.1-posix
+   ```
+
+2. Resolve the conflicts with these rules (the merge commit's message lists
+   every file):
+   - `tests/`: the SMP version, whole;
+   - the build files (`CMakeLists.txt`, `meson.build`, `xcdl-package.jsonc`,
+     `package.json`): the SMP version, plus upstream's two POSIX layer
+     components in `xcdl-package.jsonc`, then `xpm run xcdl-export`;
+   - the scheduler (`os-sched.h`, `os-core.cpp`, `os-thread.cpp`,
+     `os-idle.cpp`): upstream's structure, with the SMP per-CPU parts
+     added back;
+   - every `scheduler::critical_section` of a kernel object becomes
+     `kernel_critical_section`;
+   - the rest: upstream's version.
+
+3. In each port, implement the contract of section 13.1, on a new branch
+   `smp-development-8.1`.
+4. In the suite, a new branch `smp-development-8.1`: the submodule pointers,
+   the `.gitmodules` branches, and the documents (`rtos/docs/` became
+   `rtos/maintenance/docs/`).
+5. The tests of section 13.4, then commit each repository, a submodule before
+   the suite, with `check-secrets.sh` before every commit (section 12).
+
+### 13.6 Status (2026-12-25)
+
+All 36 configurations of the `latest` group pass, 486 tests, the same count
+as on `smp` (`run-latest.sh`, section 5, in about 2 hours 10 minutes):
+
+| Configurations                              | Result                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| native `synthetic-posix`, GCC and clang (4) | 20/20 each                                                                                |
+| QEMU Cortex-M and Pico (16)                 | all passed                                                                                |
+| QEMU AArch32 (6)                            | all passed                                                                                |
+| QEMU AArch64 (6)                            | all passed; `aarch64-rpi-zero-2w` release passed on the rerun of `smp-pipeline-test-qemu` |
+| QEMU RISC-V 32 and 64 (4)                   | 17/17 each                                                                                |
+
+The first pass found two problems of this branch, fixed and passed:
+`aarch64-rpi4b` did not link (a second `__cxa_guard_*`, now upstream's in the
+kernel), and `qemu-riscv32` `smp-mat-test` failed (a user stack of exactly
+`stack::min_size()`, now used by upstream, lost 4 bytes to the alignment).
+
+Two intermittent QEMU failures remain, the same as on `smp` (section 5): the
+AArch64 `smp-pipeline-test-qemu` timer stall (QEMU leaves CPU 0's armed
+generic timer unfired while all the vCPUs wait in `WFI`; it hung in about 1
+run of 5, alone, on QEMU 9.2.4 and 8.2.6 alike) and the `aarch64-rpi4b`
+validator (`RV_MsgQueue.c` line 188, once). Both pass when rerun.
+
+The hardware tests of section 8 have not been run on this branch.
