@@ -858,8 +858,11 @@ needs no board.
 
 - **Needs** the Raspberry Pi OpenOCD fork (the xPack OpenOCD cannot drive the
   RISC-V cores). It is found in `~/.pico-sdk/openocd/` (installed by the Pico
-  SDK tools); otherwise build it from `https://github.com/raspberrypi/openocd`
-  and give its path:
+  VS Code extension, not by the Pico SDK itself), also when that home folder is
+  on a mounted disk (`/run/media/*/*/home/<user>/.pico-sdk/openocd/`). On this
+  PC it is on the external disk: mount it first (`udisksctl mount -b <dev>`),
+  before `setup`. Otherwise build it from
+  `https://github.com/raspberrypi/openocd` and give its path:
 
   ```sh
   cmake -S . -B build/<C> -D UOS_RISCV_PICO_OPENOCD=<path>/bin/openocd
@@ -876,6 +879,10 @@ needs no board.
   the final `reset init` ended `Target not examined yet`, after an Arm attempt
   on the same board; a **power cycle** of the board cleared it. Power-cycle
   after every switch between Arm and RISC-V.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `e33b64b`, kernel `1f9ef2d7`), debug build, the same Raspberry Pi OpenOCD
+  (`acff23f`, from the external disk) and probe: 21 of 21 at the first try in
+  about 5 minutes, USB CDC and HID included (host sides started by CTest).
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 26 tests)
 
@@ -1354,6 +1361,7 @@ generic timer unfired while all the vCPUs wait in `WFI`; it hung in about 1
 run of 5, alone, on QEMU 9.2.4 and 8.2.6 alike) and the `aarch64-rpi4b`
 validator (`RV_MsgQueue.c` line 188, once). Both pass when rerun.
 
-Hardware (section 8): the Pico 2, Cortex-M (`cortexm-pico2-cmake-gcc-debug`,
-section 8.5), 21 of 21 at the first try, USB CDC and HID included. The other
-boards have not been run on this branch yet.
+Hardware (section 8), each 21 of 21 at the first try, USB CDC and HID
+included: the Pico 2, Cortex-M (`cortexm-pico2-cmake-gcc-debug`, section 8.5)
+and RISC-V (`riscv-pico2-cmake-gcc-debug`, section 8.7). The other boards
+have not been run on this branch yet.
