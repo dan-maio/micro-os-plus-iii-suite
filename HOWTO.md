@@ -700,6 +700,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   client given the board's address (CRC-32 `15aff1b5`, about 65 Mbit/s each
   way). The board's address is the one the LAN gives it, found as above; with a
   wrong address the test ends `RESULT: FAIL (no TCP client connected)`.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `23df638`, kernel `1f9ef2d7`), debug build: 22 of 22 at the first try, every
+  reset fixture included. The 20 cases that need nothing from the PC in one run
+  (11 min); then `usb_big_test` with `usb_test_host --big 8388608` once
+  `1d6b:0104` appeared (8 MiB, echo identical, stored on the SD card), and
+  `eth-tcp-server` with the client given the address found on the LAN as above
+  (CRC-32 `15aff1b5`, 65.4 Mbit/s each way).
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
@@ -1363,5 +1370,7 @@ validator (`RV_MsgQueue.c` line 188, once). Both pass when rerun.
 
 Hardware (section 8), each 21 of 21 at the first try, USB CDC and HID
 included: the Pico 2, Cortex-M (`cortexm-pico2-cmake-gcc-debug`, section 8.5)
-and RISC-V (`riscv-pico2-cmake-gcc-debug`, section 8.7). The other boards
-have not been run on this branch yet.
+and RISC-V (`riscv-pico2-cmake-gcc-debug`, section 8.7). The Raspberry Pi 4 B
+(`aarch64-rpi4b-cmake-gcc-debug`, section 8.1): 22 of 22 at the first try,
+USB and Ethernet included, with their host apps. The other boards have not
+been run on this branch yet.
