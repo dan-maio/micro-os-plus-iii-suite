@@ -810,6 +810,16 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   fixture included; `eth-tcp-server` served by `eth-tcp-host.py` given the
   address found by the firmware MAC (`b8:27:eb:…`; 256 KiB echoed identical,
   CRC-32 `15aff1b5`, 5.5 Mbit/s each way).
+- 2026-12-25, `aarch32-rpi3b` (`arm_64bit=0`), the first hardware run of it,
+  on the `smp-development-8.1` branches (suite `16850ec`, kernel `1f9ef2d7`),
+  debug build, `PROBE=olimex`: **14 of 15**. `rtos-apis` fails every time:
+  after the load the board loops in nested Data Aborts and the JTAG link loses
+  the cores (once the Olimex probe also dropped off USB); a power cycle is
+  needed. The old `smp` image (kernel `5ceef2e8`) fails the same way, so it is
+  not from the 8.1 merge (`TODO.md` item 17). `smp-pro-cons-test` passed on a
+  rerun alone: its first attempt stopped before loading (`Invalid ACK`, core 3
+  not examined). The JTAG link through the Olimex is less steady on this board
+  than on the others.
 
 ### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 21 tests)
 
@@ -1463,6 +1473,6 @@ and SD card included. The VisionFive 2 Lite
 (`riscv-visionfive2-lite-cmake-gcc-debug`, section 8.8): 24 of 24, the two
 Wi-Fi tests not built (firmware missing). The Milk-V Duo
 (`riscv-milkv-duo-cmake-gcc-debug`, section 8.10): 21 of 21, AMP and USB
-included. The CH32V307V-EVT (`riscv-ch32v307-evt-cmake-gcc-debug`, section 8.11): 10 of 10, USB included. The Raspberry Pi 3 B, AArch64 (`aarch64-rpi3b-cmake-gcc-debug`, section 8.3): 17 of 17, Ethernet included. The WeAct ESP32-C6-A (`riscv-esp32c6-weact-cmake-gcc-debug`,
+included. The CH32V307V-EVT (`riscv-ch32v307-evt-cmake-gcc-debug`, section 8.11): 10 of 10, USB included. The Raspberry Pi 3 B, AArch64 (`aarch64-rpi3b-cmake-gcc-debug`, section 8.3): 17 of 17, Ethernet included. AArch32 (`aarch32-rpi3b-cmake-gcc-debug`): 14 of 15, `rtos-apis` failing, also with the old `smp` image (`TODO.md` item 17). The WeAct ESP32-C6-A (`riscv-esp32c6-weact-cmake-gcc-debug`,
 section 8.12): 20 of 20, Wi-Fi and the flash file system included. The other
 boards have not been run on this branch yet.
