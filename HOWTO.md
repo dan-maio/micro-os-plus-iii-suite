@@ -946,6 +946,13 @@ needs no board.
   both open the same `/dev/ttyACM<n>` and the helper's one fails with
   `[Errno 11] Resource temporarily unavailable` (`RESULT: FAIL (host side,
 exit 2)`); rerun the test alone.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `aa459ee`, kernel `1f9ef2d7`), debug build, `UOS_VF2_PROBE=picoprobe`, again
+  without the Wi-Fi firmware (linux-firmware has `fmacfw_8800d80_u02.bin` in
+  `/usr/lib/firmware/aic/aic8800d80/`, but not the `_h_` file the platform
+  also needs): 24 of 24 in one run at the first try, eMMC, Ethernet and the
+  four USB tests (host sides started by CTest) included. Configured with
+  `setup` first, then the bare `cmake` of `UOS_VF2_PROBE` (section 8.9).
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -1419,4 +1426,7 @@ included, with their host apps. The Luckfox Lyra
 USB with the host tool; the `kbd_forward` side of `smp_test_int3` and
 `smp_test_int4` not checked. The MangoPi MQ-Pro
 (`riscv-mangopi-mq-pro-cmake-gcc-debug`, section 8.9, `xfel`): 22 of 22, Wi-Fi
-and SD card included. The other boards have not been run on this branch yet.
+and SD card included. The VisionFive 2 Lite
+(`riscv-visionfive2-lite-cmake-gcc-debug`, section 8.8): 24 of 24, the two
+Wi-Fi tests not built (firmware missing). The other boards have not been run
+on this branch yet.
