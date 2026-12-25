@@ -760,6 +760,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   read `all ones`, then `all zeroes`, at every adapter speed, until the probe's
   wiring was corrected; after that the chain answered (`0x4ba00477`) within
   about a minute, and every case passed at the first try.
+- 2026-12-25, `aarch64-rpi-zero-2w` (the card's `config.txt` with
+  `arm_64bit=1`), on the `smp-development-8.1` branches (suite `a49f0be`,
+  kernel `1f9ef2d7`), debug build, `PROBE=cmsis-dap`: 18 of 18 at the first
+  try, every reset fixture included; `usb_test` (64 KiB, read back identical)
+  and `wifi-tcp-server` (256 KiB echoed, 10.9 Mbit/s each way) with their host
+  apps, as for AArch32. The existing build folder (from the QEMU runs) took the
+  Wi-Fi settings from the bare `cmake` directly.
 - More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
@@ -1429,8 +1436,9 @@ and RISC-V (`riscv-pico2-cmake-gcc-debug`, section 8.7). The Raspberry Pi 4 B
 (`aarch64-rpi4b-cmake-gcc-debug`, section 8.1): 22 of 22 at the first try,
 USB and Ethernet included, with their host apps. The WeAct F411
 (`cortexm-weactf411-cmake-gcc-debug`, section 8.5): 5 of 5, `spi-pipeline`
-included. The Raspberry Pi Zero 2 W, AArch32
-(`aarch32-rpi-zero-2w-cmake-gcc-debug`, section 8.2): 18 of 18, USB and Wi-Fi
+included. The Raspberry Pi Zero 2 W, AArch32 and
+AArch64 (`aarch32-` and `aarch64-rpi-zero-2w-cmake-gcc-debug`, section 8.2):
+18 of 18 each, USB and Wi-Fi
 included, with their host apps. The Luckfox Lyra
 (`aarch32-luckfox-lyra-cmake-gcc-debug`, section 8.4): 21 of 21 report PASS,
 USB with the host tool; the `kbd_forward` side of `smp_test_int3` and
