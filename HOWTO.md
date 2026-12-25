@@ -1028,6 +1028,11 @@ exit 2)`); rerun the test alone.
 - 2026-12-13, in the suite after the merge of upstream's `cae61f0`, debug
   build: 21 of 21, `smp-test-usb-cdc-acm` on a rerun (its first run failed on
   the PC side, section 7.3); no lost JTAG link in the run.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `bc43dda`, kernel `1f9ef2d7`), debug build: 21 of 21 in one run at the first
+  try, `amp-c906l-test` and the two USB tests (host sides started by CTest)
+  included; one `Examination failed` on an attach, recovered by the retry; no
+  power cycle.
 
 ### 8.11 CH32V307V-EVT (`riscv-ch32v307-evt`, 9 tests)
 
@@ -1428,5 +1433,6 @@ USB with the host tool; the `kbd_forward` side of `smp_test_int3` and
 (`riscv-mangopi-mq-pro-cmake-gcc-debug`, section 8.9, `xfel`): 22 of 22, Wi-Fi
 and SD card included. The VisionFive 2 Lite
 (`riscv-visionfive2-lite-cmake-gcc-debug`, section 8.8): 24 of 24, the two
-Wi-Fi tests not built (firmware missing). The other boards have not been run
-on this branch yet.
+Wi-Fi tests not built (firmware missing). The Milk-V Duo
+(`riscv-milkv-duo-cmake-gcc-debug`, section 8.10): 21 of 21, AMP and USB
+included. The other boards have not been run on this branch yet.
