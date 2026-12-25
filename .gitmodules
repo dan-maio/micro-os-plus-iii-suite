@@ -17,23 +17,23 @@
 [submodule "targets/architectures/synthetic-posix"]
 	path = targets/architectures/synthetic-posix
 	url = https://github.com/dan-maio/micro-os-plus-iii-posix-arch.git
-	branch = smp
+	branch = smp-development-8.1
 [submodule "targets/architectures/cortexm"]
 	path = targets/architectures/cortexm
 	url = https://github.com/dan-maio/micro-os-plus-iii-cortexm.git
-	branch = smp
+	branch = smp-development-8.1
 [submodule "targets/architectures/aarch32"]
 	path = targets/architectures/aarch32
 	url = https://github.com/dan-maio/micro-os-plus-iii-aarch32.git
-	branch = smp
+	branch = smp-development-8.1
 [submodule "targets/architectures/aarch64"]
 	path = targets/architectures/aarch64
 	url = https://github.com/dan-maio/micro-os-plus-iii-aarch64.git
-	branch = smp
+	branch = smp-development-8.1
 [submodule "targets/architectures/riscv"]
 	path = targets/architectures/riscv
 	url = https://github.com/dan-maio/micro-os-plus-iii-riscv.git
-	branch = smp
+	branch = smp-development-8.1
 [submodule "targets/devices/qemu-cortexm"]
 	path = targets/devices/qemu-cortexm
 	url = https://github.com/micro-os-plus/micro-os-plus-iii-devices-qemu-cortexm-xpack.git
