@@ -1078,6 +1078,11 @@ exit 2)`); rerun the test alone.
   build: 20 of 20 at the first try, with Espressif's OpenOCD
   `v0.12.0-esp32-20260831`; `wifi-scan` and `wifi-echo` passed (CTest started
   the PC side of `wifi-echo`).
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `5c16d9e`, kernel `1f9ef2d7`), debug build, the same Espressif OpenOCD: 20 of
+  20 in one run at the first try, `fs-test`, `wifi-scan` and `wifi-echo`
+  (PC side started by CTest) included; the credentials file copied from the
+  previous clone, as above.
 - More: `platforms/riscv-esp32c6-weact/README.md`, and the package's
   `docs/ESP32-C6.md`.
 
@@ -1435,4 +1440,6 @@ and SD card included. The VisionFive 2 Lite
 (`riscv-visionfive2-lite-cmake-gcc-debug`, section 8.8): 24 of 24, the two
 Wi-Fi tests not built (firmware missing). The Milk-V Duo
 (`riscv-milkv-duo-cmake-gcc-debug`, section 8.10): 21 of 21, AMP and USB
-included. The other boards have not been run on this branch yet.
+included. The WeAct ESP32-C6-A (`riscv-esp32c6-weact-cmake-gcc-debug`,
+section 8.12): 20 of 20, Wi-Fi and the flash file system included. The other
+boards have not been run on this branch yet.
