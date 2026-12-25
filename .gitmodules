@@ -13,7 +13,7 @@
 [submodule "rtos"]
 	path = rtos
 	url = https://github.com/dan-maio/micro-os-plus-iii.git
-	branch = smp-2026-11-27
+	branch = smp-development-8.1
 [submodule "targets/architectures/synthetic-posix"]
 	path = targets/architectures/synthetic-posix
 	url = https://github.com/dan-maio/micro-os-plus-iii-posix-arch.git
