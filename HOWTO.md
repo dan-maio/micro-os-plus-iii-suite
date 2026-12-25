@@ -828,6 +828,17 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   the console. `smp_test6`, `smp_test_int3` and `smp_test_int4` report PASS
   even without their PC side (`TODO.md` item 10): check the host tool's own
   result.
+- 2026-12-25, on the `smp-development-8.1` branches (section 13; suite
+  `092e157`, kernel `1f9ef2d7`), debug build, the same WCH-Link: 21 of 21
+  report PASS. The 17 cases without the PC in one run, `smp_test5` included,
+  every reset fixture passing; `smp_test6` with `usb_test_host --big 1048576`
+  started 5 s after `2207:0019` appeared (1 MiB identical, after a few
+  retried `LIBUSB_ERROR_TIMEOUT`); `smp_test7` with an 8000-byte text file
+  (echo identical) and `y` on the console; `smp_test_int3` and
+  `smp_test_int4` (the latter on a second run: the first failed while
+  loading, `Failed to write memory at 0x80110080`) with `kbd_forward` left to
+  the user, whose output was not checked, so their keyboard path is not
+  confirmed (`TODO.md` item 10).
 
 ### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 21 tests)
 
@@ -1390,5 +1401,8 @@ USB and Ethernet included, with their host apps. The WeAct F411
 (`cortexm-weactf411-cmake-gcc-debug`, section 8.5): 5 of 5, `spi-pipeline`
 included. The Raspberry Pi Zero 2 W, AArch32
 (`aarch32-rpi-zero-2w-cmake-gcc-debug`, section 8.2): 18 of 18, USB and Wi-Fi
-included, with their host apps. The other boards have not been run on this
+included, with their host apps. The Luckfox Lyra
+(`aarch32-luckfox-lyra-cmake-gcc-debug`, section 8.4): 21 of 21 report PASS,
+USB with the host tool; the `kbd_forward` side of `smp_test_int3` and
+`smp_test_int4` not checked. The other boards have not been run on this
 branch yet.
