@@ -855,6 +855,9 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
   system) included; `rtos-apis`, `mutex-stress` and `cmsis-os-validator` run
   the kernel's SMP scheduler on its one Cortex-M4F. The board's console is
   USART1 (PA9/PA10); CTest reads the verdict over semihosting.
+- 2026-12-25, `cortexm-weactf411`, on the `smp-development-8.1` branches
+  (section 13; suite `762d47a`, kernel `1f9ef2d7`), debug build, the same
+  WCH-Link: 5 of 5 at the first try, `spi-pipeline` included (52 s).
 
 ### 8.6 The same boards under QEMU
 
@@ -1372,5 +1375,6 @@ Hardware (section 8), each 21 of 21 at the first try, USB CDC and HID
 included: the Pico 2, Cortex-M (`cortexm-pico2-cmake-gcc-debug`, section 8.5)
 and RISC-V (`riscv-pico2-cmake-gcc-debug`, section 8.7). The Raspberry Pi 4 B
 (`aarch64-rpi4b-cmake-gcc-debug`, section 8.1): 22 of 22 at the first try,
-USB and Ethernet included, with their host apps. The other boards have not
-been run on this branch yet.
+USB and Ethernet included, with their host apps. The WeAct F411
+(`cortexm-weactf411-cmake-gcc-debug`, section 8.5): 5 of 5, `spi-pipeline`
+included. The other boards have not been run on this branch yet.
