@@ -699,7 +699,7 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   client given the board's address (CRC-32 `15aff1b5`, about 65 Mbit/s each
   way). The board's address is the one the LAN gives it, found as above; with a
   wrong address the test ends `RESULT: FAIL (no TCP client connected)`.
-- More: `rtos/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
+- More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
 
@@ -741,7 +741,7 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   `send_file.py <file> --get --terminate` started when `1d6b:0104` appeared
   (64 KiB, read back identical); `wifi-tcp-server` with `wifi-tcp-host.py`
   (256 KiB echoed, stream on the SD card).
-- More: `rtos/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
+- More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
 
@@ -835,7 +835,7 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
 - The other Cortex-M boards (`cortexm-pico`, `cortexm-pico2-pizero`,
   `cortexm-pico2-rp2350b-psram`, `cortexm-nucleof411`, `cortexm-weactf411`,
   `cortexm-weactf412`) run the same way, with the probe of
-  `rtos/docs/tests/RUNNING-TESTS.md` §7.2.
+  `rtos/maintenance/docs/tests/RUNNING-TESTS.md` §7.2.
 - 2026-12-13, `cortexm-weactf411`, in the suite after the merge of upstream's
   `cae61f0`, debug build, with a WCH-Link in its Arm (CMSIS-DAP) mode
   (`1a86:8011`, accepted by the platform's `openocd.cfg`): 5 of 5 at the first
@@ -1046,7 +1046,7 @@ exit 2)`); rerun the test alone.
 | a Wi-Fi test fails at once                                                      | the build was configured without `WIFI_TEST_SSID`/`WIFI_TEST_PASS`                                                      |
 | a board test waits for ever                                                     | read the console: it may wait for the PC's side or for `y`                                                              |
 
-More in `rtos/docs/tests/RUNNING-TESTS.md` §10.
+More in `rtos/maintenance/docs/tests/RUNNING-TESTS.md` §10.
 
 ## 11. Quick reference
 

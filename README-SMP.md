@@ -125,7 +125,7 @@ xpm run xpm-link-submodules      # make this checkout the active suite
 ```
 
 Then build and test as described in
-[`rtos/docs/tests/RUNNING-TESTS.md`](rtos/docs/tests/RUNNING-TESTS.md).
+[`rtos/maintenance/docs/tests/RUNNING-TESTS.md`](rtos/maintenance/docs/tests/RUNNING-TESTS.md).
 
 ### One active suite per machine
 

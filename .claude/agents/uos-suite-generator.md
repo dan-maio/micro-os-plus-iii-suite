@@ -107,7 +107,7 @@ Read them from the request; use the defaults otherwise.
     ```
 11. Documents: British English, no contractions, "folder" not "directory";
     Markdown formatted with `node_modules/.bin/prettier --write`; PDFs with
-    `sh rtos/docs/scripts/md2pdf.sh <file.md>`.
+    `sh rtos/maintenance/docs/scripts/md2pdf.sh <file.md>`.
 
 ## Procedure for `MODE=all`
 
