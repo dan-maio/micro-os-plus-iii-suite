@@ -3,8 +3,8 @@
     "synthetic-posix",
     "qemu-cortex-m0",
     "qemu-cortex-m3",
-    "qemu-cortex-m4f",
-    "qemu-cortex-m7f",
+    "qemu-cortex-m4",
+    "qemu-cortex-m7",
     "qemu-cortex-m33",
     "qemu-cortex-m55",
     "nucleo-f411re",
@@ -29,7 +29,10 @@
   ],
   "tests": [
     "rtos-apis",
-    "unit",
+    "unit-cpp-api",
+    "unit-c-api",
+    "unit-posix-io",
+    "unit-posix-layer",
     "mutex-stress",
     "cmsis-os-validator"
   ],

@@ -219,7 +219,7 @@
       "configs-ci": [
         "qemu-cortex-m0-cmake-gcc",
         "qemu-cortex-m33-cmake-gcc",
-        "qemu-cortex-m7f-cmake-gcc"
+        "qemu-cortex-m7-cmake-gcc"
       ],
       "configs-selected-non-darwin": [
         "synthetic-posix-cmake-gcc"
@@ -227,7 +227,7 @@
       "configs-selected": [
         "synthetic-posix-cmake-clang",
         "qemu-cortex-m0-cmake-gcc",
-        "qemu-cortex-m7f-cmake-gcc",
+        "qemu-cortex-m7-cmake-gcc",
         "qemu-cortex-m33-cmake-gcc",
         "qemu-cortex-m55-cmake-gcc"
       ],
@@ -317,8 +317,8 @@
       "qemu-cortex-variants": [
         "m0",
         "m3",
-        "m4f",
-        "m7f",
+        "m4",
+        "m7",
         "m33",
         "m55"
       ],
