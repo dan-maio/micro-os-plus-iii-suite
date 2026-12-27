@@ -1,0 +1,211 @@
+---
+name: smp-suite-integrate-81
+description: Integrate the µOS++ IIIe SMP suite on upstream's 8.1 kernel line in a chosen folder. Create or refresh the superproject on branch smp-development-8.1, take in upstream's suite branch development and the upstream kernel branch xpack-development-8.1-posix, resolve conflicts with upstream's single-core RTOS always winning, build the kernel and its tests on every port, run the full emulated test set (native POSIX and QEMU), and push to dan-maio only if every configuration passes. Use when the 8.1 line must be made from nothing, or brought level with upstream.
+---
+
+# Integrate the SMP suite on the 8.1 line
+
+The agent `uos-smp-integrator` follows this skill at each start. The folder
+is the first argument (default `~/Work_SMP`); the branch is always
+`smp-development-8.1`. Every command runs with the git 2.56.1 workaround:
+
+```sh
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.commitGraph GIT_CONFIG_VALUE_0=false
+```
+
+## Step 1: the superproject
+
+Variables:
+
+```sh
+FOLDER="${1:-$HOME/Work_SMP}"
+SUITE="$FOLDER/micro-os-plus-iii-suite"
+B=smp-development-8.1
+```
+
+If the folder does not exist or is empty (never delete a non-empty folder
+without asking):
+
+```sh
+mkdir -p "$FOLDER" && cd "$FOLDER"
+git clone -b $B --recurse-submodules \
+  https://github.com/dan-maio/micro-os-plus-iii-suite.git
+```
+
+If it exists, refresh it:
+
+```sh
+cd "$SUITE"
+git fetch origin
+git switch $B
+git submodule sync --recursive
+git submodule update --init --recursive
+```
+
+Check: `git submodule status` shows no `+` or `-` in front of any of the 31
+submodules; `git branch --show-current` says `$B`.
+
+## Step 2: the upstream remotes and the freshness check
+
+```sh
+cd "$SUITE"
+git remote add upstream \
+  https://github.com/micro-os-plus/micro-os-plus-iii-suite.git 2>/dev/null || true
+git fetch upstream
+cd rtos
+git remote add upstream \
+  https://github.com/micro-os-plus/micro-os-plus-iii.git 2>/dev/null || true
+git fetch upstream
+```
+
+Compare, both from the folder that holds the branch:
+
+```sh
+# suite: upstream commits not in the local branch
+cd "$SUITE" && git log --oneline $B..upstream/development | head -20
+# kernel: upstream commits not in the local branch
+cd "$SUITE/rtos" && git log --oneline $B..upstream/xpack-development-8.1-posix | head -20
+```
+
+If both lists are empty, there is nothing to merge: report that the line is
+level with upstream and go to step 5 (setup and tests) or step 6 (push).
+
+## Step 3: the suite takes upstream in
+
+Only if the suite list above is not empty:
+
+```sh
+cd "$SUITE"
+git merge upstream/development
+```
+
+Resolve the conflicts:
+
+- `.gitmodules`: keep the dan-maio entries — the six forks (suite, `rtos`,
+  the five ports) on branch `$B`, and lwIP at its tag; take upstream's URLs
+  and branches for the rest.
+- the submodule pointers: keep the SMP commits of the six forks; take
+  upstream's for the unchanged submodules, unless the SMP suite deliberately
+  pins another commit.
+- the suite's own files (`README.md`, `BUILD-AND-TEST.md`, the workflows):
+  take upstream's, then re-add the SMP entries (the six device packages,
+  lwIP, the SMP documents).
+
+Do not commit yet; the commit comes in step 6, after the tests.
+
+## Step 4: the kernel takes upstream in, and the SMP work is rebuilt on it
+
+Only if the kernel list above is not empty (or the user asks to redo it):
+
+```sh
+cd "$SUITE/rtos"
+git switch $B            # or: git switch -c $B smp-2026-11-27, when new
+git merge upstream/xpack-development-8.1-posix
+```
+
+Resolve with the agent's rules, in this order:
+
+1. **Upstream's single-core RTOS always wins.** SMP is a guarded layer on
+   top of it (`OS_USE_SMP_SCHEDULER`, `OS_NCPU`), never a replacement. Where
+   upstream and SMP differ and SMP is not strictly necessary for multicore,
+   take upstream.
+2. File-level rules (HOWTO section 13.5):
+   - `tests/`: the SMP version, whole;
+   - the build files (`CMakeLists.txt`, `meson.build`, `xcdl-package.jsonc`,
+     `package.json`): the SMP version, plus upstream's two POSIX layer
+     components in `xcdl-package.jsonc`, then `xpm run xcdl-export`;
+   - the scheduler (`os-sched.h`, `os-core.cpp`, `os-thread.cpp`,
+     `os-idle.cpp`): upstream's structure, with the SMP per-CPU parts added
+     back (`current_thread_[OS_NCPU]`, per-CPU ready lists, per-CPU
+     reschedule-pending and rotation flags, the picker skipping a thread
+     still current on another CPU);
+   - every `scheduler::critical_section` of a kernel object becomes
+     `kernel_critical_section`;
+   - the rest: upstream's version.
+3. **Semantic conflicts escalate.** When the SMP code implies a change to
+   upstream's single-core behaviour (a difference of meaning, not a text
+   conflict), state the problem, propose at least two solutions with their
+   trade-offs, and ask the user to choose one or to propose another. Wait
+   for the answer before continuing.
+
+Then make the kernel and its tests build, single core and SMP, on every
+port. The build philosophy of upstream is strictly respected: xpm packages,
+`xpm link`, xCDL generating CMake, one `build/<configuration>` folder with
+the pinned tools. Apply every SMP update or correction this needs (port
+contract version 2, the POSIX layer enabled with `OS_INCLUDE_POSIX_LAYER`,
+the SMP guards). Iterate build and fix until:
+
+```sh
+cd "$SUITE/rtos/tests"
+xpm run build --config synthetic-posix-cmake-gcc-debug   # native, single core
+xpm run build --config 2xcortex-m33-cmake-gcc-debug      # SMP, two cores
+```
+
+pass (and, for the record, one configuration per port: `qemu-cortex-m3`,
+`aarch32-rpi3b`, `aarch64-rpi3b`, `qemu-riscv64`, each debug).
+
+## Step 5: setup and the full emulated tests
+
+```sh
+cd "$SUITE"
+npm install
+npm --prefix rtos/tests install
+npm --prefix rtos install
+xpm run xpm-link-submodules
+cd rtos/tests
+xpm install
+xpm run install-latest
+xpm run link-dependencies-latest
+xpm run check-groups
+xpm run check-links
+```
+
+After a switch between `smp` and `smp-development-8.1`, clean each
+configuration before building (`xpm run clean --config <C>`); never delete
+the build folders. Then the whole `latest` group:
+
+```sh
+sh ../../.claude/skills/smp-suite-qemu-tests/run-latest.sh <log-folder>
+```
+
+or, one configuration per port first (HOWTO section 13.4):
+
+```sh
+for C in synthetic-posix-cmake-gcc-debug qemu-cortex-m3-cmake-gcc-debug \
+         aarch32-rpi3b-cmake-gcc-debug aarch64-rpi3b-cmake-gcc-debug \
+         qemu-riscv64-cmake-gcc-debug; do
+  xpm run build --config $C && xpm run test --config $C
+done
+```
+
+A passing configuration ends with `100% tests passed, 0 tests failed out of
+<n>`. One rerun of a failed case is allowed (the two known intermittent QEMU
+failures: the AArch64 `smp-pipeline-test-qemu` timer stall, and the
+`aarch64-rpi4b` validator); a second failure of the same case is a real
+failure.
+
+## Step 6: publish, only if all pass
+
+If and only if every configuration of the group passed:
+
+```sh
+cd "$SUITE"
+sh .claude/skills/smp-suite-commit/check-secrets.sh   # before every commit
+# rtos first, then the five ports, then the suite; one commit per repository
+cd rtos && git add -A && git commit -m "..." && git push origin $B
+cd .. && for p in targets/architectures/*; do
+  (cd $p && git add -A && git commit -m "..." && git push origin $B)
+done
+git add -A && git commit -m "..." && git push origin $B
+```
+
+The commit messages follow the skill `smp-suite-commit` (the format, the
+issue references, the closing comment). If any configuration failed, push
+nothing and report the failures with their CTest summaries.
+
+## The report
+
+One line per configuration (`<configuration>: <n> passed, <m> failed`), the
+merge commits taken in (suite and kernel), the commits made, and the pushed
+branches. State plainly what passed and what did not; never soften a
+failure.
