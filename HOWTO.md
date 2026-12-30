@@ -560,7 +560,10 @@ release `cmsis-os-validator-qemu`) passed on rerun. The restored SMP critical
 sections fixed the concurrent heap and list corruption in the Pi 4 B QEMU
 configuration (`smp-list-storage-test-qemu`, `smp-shapes-test-qemu`). The
 system-compiler configuration (`synthetic-posix-cmake-sys`, GCC 16.2.1) also
-passed 20 of 20 in debug and release.
+passed 20 of 20 in debug and release. After the RPi4B test fixes, the 10
+affected AArch Pi configurations (debug and release) were rerun and passed;
+the known intermittent `aarch32-rpi3b` debug `cmsis-os-validator-qemu` passed
+on rerun.
 
 Running `xpm run build --config <C>` on a build folder that `setup` never
 configured lets CMake pick the system compiler and write it into the cache; the
