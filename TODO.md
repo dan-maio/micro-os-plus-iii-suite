@@ -68,7 +68,8 @@ lessons in Chapter 25. What remains, most important first. Written on
    branch: its `development` mirrors upstream's, and `smp` is upstream's
    `development` plus the SMP commits (`HOWTO.md` section 3.2); upstream's
    `development` was merged again on 2026-12-09 (`b672fc4`, merge `02f364e`),
-   and the fork's `development` and `master` were brought level with it. This
+   on 2026-12-19 (`39a29c9`) and on 2026-12-30 (`dfa8177`), and the fork's
+   `development` and `master` were brought level with it. This
    `~/Work_SMP` folder is a clone of the fork (`origin`, with `upstream` as a
    second remote), and `smp` is pushed from it; the fork's workflows run on
    GNU/Linux, and on macOS as non-blocking jobs (item 4).
@@ -219,16 +220,16 @@ lessons in Chapter 25. What remains, most important first. Written on
    `link-dependencies` of `raspberrypi-pico` now passes, and close this item
    if it does.
 
-9. **The USB CDC host script gives up when the new tty is busy.** On
-   2026-12-13, on the Milk-V Duo (`smp-test-usb-cdc-acm`), the host script
-   (`rtos/tests/platforms/riscv-pico2/usb-host.py cdc`, started by
-   `cmake/uos-hwd-host.py`) found `/dev/ttyACM1` as soon as the board's device
-   enumerated, and failed to open it with `[Errno 11] Resource temporarily
-unavailable`: another program had just opened it, most likely ModemManager,
-   which probes every new `ttyACM` device. The test failed on the PC side
-   while the board waited for its line; the same script run by hand a minute
-   later passed, and so did the test rerun alone. Fix: retry the open for a
-   few seconds on `EAGAIN` and `EBUSY` before giving up.
+9. **The USB CDC host script gives up when the new tty is busy (fixed
+   2026-12-30).** On 2026-12-13, on the Milk-V Duo (`smp-test-usb-cdc-acm`),
+   the host script (`rtos/tests/platforms/riscv-pico2/usb-host.py cdc`,
+   started by `cmake/uos-hwd-host.py`) found `/dev/ttyACM1` as soon as the
+   board's device enumerated, and failed to open it with `[Errno 11] Resource
+   temporarily unavailable`: another program had just opened it, most likely
+   ModemManager, which probes every new `ttyACM` device. On 2026-12-30, on the
+   VisionFive 2 Lite, the same race hit the test; the script now retries the
+   open for up to 10 s on `EAGAIN` and `EBUSY`, and the test passed alone in
+   14.9 s.
 
 10. **Lyra tests that pass without their PC side.** On 2026-12-13
     `smp_test6` reported `RESULT: PASS` in a full run in which its host tool
@@ -251,7 +252,7 @@ unavailable`: another program had just opened it, most likely ModemManager,
     `test-qemu-cortex-latest`, `run-qemu-cortex-latest`, `clean-cortex-cmake`,
     `clean-synthetic-posix-cmake`, `clean-native-cmake`); the two family chains
     became upstream's `test-qemu-cortex-cmake-all` and
-    `test-synthetic-posix-cmake-all` (`rtos/docs/tests/RUNNING-TESTS.md`). Left:
+    `test-synthetic-posix-cmake-all` (`rtos/maintenance/docs/tests/RUNNING-TESTS.md`). Left:
     the `native-cmake-*` configurations and the `prepare` alias, and `link-deps`
     in the README of the `riscv` and `cortexm` ports.
 
@@ -281,12 +282,17 @@ unavailable`: another program had just opened it, most likely ModemManager,
 16. **Merge upstream into the kernel and port forks.** The suite merge keeps
     the kernel and the five ports at the SMP commits, so upstream's changes to
     them arrive only by merging upstream's `xpack-development` into each fork.
-    On 2026-12-13: the kernel lacks 165 upstream commits (shared history since
-    2026-10-01; 24 patches missing, 103 diverged), including fixes #144 to
-    #162; `cortexm` 30 (its review fixes #1 to #12, Armv8-M stack limits);
-    `synthetic-posix` 26 (fixes #3 to #6); `aarch32`, `aarch64` and `riscv` 1
-    each. Do it in a separate branch per fork, then QEMU everywhere and the
-    boards. HOWTO section 1.1 has the table.
+    On 2026-12-30 the kernel (`rtos`) merged upstream's `xpack-development` at
+    `116dd953` and was adapted to the single package
+    `@micro-os-plus/micro-os-plus-iii-rtos` / target `micro-os-plus::iii-rtos`
+    (including the restoration of the SMP kernel and interrupt critical
+    sections lost in the merge); the five ports were aligned with contract
+    version 2 and their local SMP commits, and `targets/devices/storage` now
+    links against the renamed kernel package. The kernel side is done; the
+    port forks still lack upstream `xpack-development` commits (`cortexm` 64,
+    `synthetic-posix` 55, `aarch32`, `aarch64` and `riscv` 3 each, counted on
+    2026-12-30). Merge them in a separate branch per fork, then QEMU
+    everywhere and the boards. HOWTO section 1.1 has the table.
 
 ## Reminders
 

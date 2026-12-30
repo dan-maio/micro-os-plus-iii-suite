@@ -86,7 +86,7 @@ When behaviour or results changed, update the documents before committing:
   documents (`TESTS-CATALOG.md`, `RUNNING-TESTS.md`, the platform READMEs).
 - British English, no contractions, "folder" not "directory".
 - Format: `node_modules/.bin/prettier --write <file.md>` (from the suite root).
-- PDFs: `sh rtos/docs/scripts/md2pdf.sh <file.md>` for each Markdown file that
+- PDFs: `sh rtos/maintenance/docs/scripts/md2pdf.sh <file.md>` for each Markdown file that
   has a PDF next to it; commit both.
 - No absolute paths to the user's folders in the kernel (`rtos`): the kernel
   must build anywhere.

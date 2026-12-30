@@ -62,8 +62,10 @@ There are four kinds:
   addition).
 
 The states below are those of 2026-12-13 (suite `smp` after the Pi 3 B
-Ethernet work); the merge of 2026-12-19 (upstream `39a29c9`) moved the
-third-party xPacks to `external/` and renamed their CMake targets (section 3.2).
+Ethernet work), with the merges of 2026-12-19 (upstream `39a29c9`) and
+2026-12-30 (upstream `dfa8177`). The latter merged upstream's kernel
+`xpack-development` (`116dd953`) and aligned the five ports with contract
+version 2 (section 3.2, `TODO.md` item 16).
 
 ### 1.1 The SMP forks (7)
 
@@ -88,26 +90,29 @@ third-party xPacks to `external/` and renamed their CMake targets (section 3.2).
   `micro-os-plus-iii-architecture-<name>-xpack`); GitHub still redirects the
   former names.
 - **How they follow upstream.** The suite itself follows upstream's
-  `development` by merging (section 3.2); on 2026-12-13 it contained all of
-  upstream's `development` (`cae61f0`) and `master`, and after the merge of
-  2026-12-19 it contains upstream's `development` at `39a29c9`. The fork
-  counts below are those of 2026-12-13. But the merge keeps the six
-  code forks at the SMP commits: upstream's changes to the kernel and the ports
-  reach the SMP suite only when each fork merges upstream's `xpack-development`
-  on its own. That has not been done for the kernel since 2026-10-01:
+  `development` by merging (section 3.2); on 2026-12-30 it contains upstream's
+  `development` at `dfa8177`. On the same day the kernel fork (`rtos`) merged
+  upstream's `xpack-development` at `116dd953` (#177), and the five ports were
+  aligned with the contract version 2 commits. The kernel package is now
+  `@micro-os-plus/micro-os-plus-iii-rtos`, with target
+  `micro-os-plus::iii-rtos`; the former split component targets
+  (`iii-posix-io`, `iii-startup`, `iii-newlib-reent`, `iii-semihosting`,
+  `iii-trace-*`) are replaced by it, while the SMP port declarations and test
+  support remain additive (`micro-os-plus::iii-port-smp-decls`,
+  `micro-os-plus::iii-test-support`, with their old aliases). The SMP work
+  stays guarded (`OS_USE_SMP_SCHEDULER`, `OS_NCPU`), and the old port aliases
+  (`micro-os-plus::cortexm`, `posix-arch`, `aarch32`, `aarch64`, `riscv`) are
+  kept. The port forks still have upstream `xpack-development` commits to
+  merge:
 
-  | Fork                          | Upstream commits not in it   | Shared history since | Of those, patch missing / code diverged |
-  | ----------------------------- | ---------------------------- | -------------------- | --------------------------------------- |
-  | kernel (`rtos`)               | 165 (37 more already ported) | 2026-10-01           | 24 / 103 (1 present)                    |
-  | `cortexm`                     | 30                           | 2025-09-24           | 9 / 21                                  |
-  | `synthetic-posix`             | 26                           | 2025-08-24           | 6 / 20                                  |
-  | `aarch32`, `aarch64`, `riscv` | 1 each (`package.json`)      | 2026-09-23           | trivial                                 |
+  | Fork                          | Upstream commits not in it (2026-12-30) |
+  | ----------------------------- | --------------------------------------- |
+  | kernel (`rtos`)               | 0 (merged `116dd953`)                   |
+  | `cortexm`                     | 64                                      |
+  | `synthetic-posix`             | 55                                      |
+  | `aarch32`, `aarch64`, `riscv` | 3 each                                  |
 
-  Among the missing ones are kernel fixes (#144 to #162: `flags_wait()`,
-  `condvar`, `kill()`, mutex failure paths, consumed wake-ups, deferred
-  reschedule, element alignment, FPU barriers, `argc`/`argv`), the Cortex-M
-  port's review fixes (#1 to #12, Armv8-M stack limits) and the POSIX port's
-  (#3 to #6). See `TODO.md` item 16.
+  See `TODO.md` item 16.
 
 ### 1.2 The SMP device packages (6)
 
@@ -350,6 +355,15 @@ package-lock.json` and `git add package-lock.json`), then `npm install`
    `xpack` section. The SMP `rtos/tests` CMake files and dependency versions
    were adapted to the renamed targets (section 5).
 
+   The merge of 2026-12-30 (upstream's `dfa8177`) brought upstream's updated
+   submodules and test project. In the same session the `rtos` fork merged
+   upstream's `xpack-development` (`116dd953`), the five ports took contract
+   version 2 and `storage` links against the renamed
+   `@micro-os-plus/micro-os-plus-iii-rtos` package (old port aliases kept);
+   the SMP kernel and tests were adapted and the kernel's critical sections
+   restored for SMP. The upstream documents moved to `rtos/maintenance/docs`;
+   the links in the suite documents were updated to that folder.
+
    With git 2.56.1, `git merge` may stop at once with
    `fatal: invalid commit position. commit-graph is likely corrupt`, even in a
    fresh clone and with `git commit-graph verify` clean in every repository.
@@ -538,6 +552,16 @@ xPacks now come from `external/`, with renamed CMake targets and split
 `libucontext` components; the SMP `rtos/tests` CMake files and dependency
 versions were adapted accordingly.
 
+On 2026-12-30, after merging upstream's `development` (`dfa8177`) and the
+kernel and port updates (section 3.2), all 36 configurations of `test-latest`
+passed: 486 tests, 0 failed; two known intermittent QEMU failures
+(`aarch32-rpi3b` debug `smp-pipeline-test-qemu`, `aarch64-rpi-zero-2w`
+release `cmsis-os-validator-qemu`) passed on rerun. The restored SMP critical
+sections fixed the concurrent heap and list corruption in the Pi 4 B QEMU
+configuration (`smp-list-storage-test-qemu`, `smp-shapes-test-qemu`). The
+system-compiler configuration (`synthetic-posix-cmake-sys`, GCC 16.2.1) also
+passed 20 of 20 in debug and release.
+
 Running `xpm run build --config <C>` on a build folder that `setup` never
 configured lets CMake pick the system compiler and write it into the cache; the
 configuration then fails with `This platform must be built with the pinned xPack
@@ -629,11 +653,10 @@ Some tests need a program on the PC during the run.
   tests of the VisionFive 2 Lite and MangoPi (`cmake/uos-hwd-host.py` starts the
   host script once the board's USB device appears, or finds the board on the LAN
   by its beacon). The USB CDC test's host script opens the new `/dev/ttyACM<n>`
-  at once; if another program has just opened it (most likely ModemManager,
-  which probes every new `ttyACM` device), it fails with `[Errno 11] Resource
-temporarily unavailable` and the test fails on the PC side (`RESULT: FAIL
-(host side, exit 2)`) while the board waits. Rerun the test alone
-  (`TODO.md` item 9).
+  with a retry for up to 10 s on `EAGAIN`/`EBUSY` (ModemManager probes every
+  new `ttyACM` device); if another program keeps it longer, the test fails on
+  the PC side (`RESULT: FAIL (host side, exit 2)`) while the board waits:
+  rerun the test alone.
 - **Started by you**, from a second terminal while the test waits; each case is
   listed in its board's section. Run the Python scripts as `python3 <script>`
   (not `python3 -I`: they import a module from their own folder).
@@ -699,7 +722,14 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   client given the board's address (CRC-32 `15aff1b5`, about 65 Mbit/s each
   way). The board's address is the one the LAN gives it, found as above; with a
   wrong address the test ends `RESULT: FAIL (no TCP client connected)`.
-- More: `rtos/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
+- 2026-12-30, in the suite after the merge of upstream's `dfa8177`, debug build:
+  22 of 22 at the first try. The 20 cases that need nothing from the PC
+  (`ctest -L hwd -E 'eth-tcp-server|usb_big_test'`) passed in one run;
+  `usb_big_test` passed with `host/output/usb_test_host --big 8388608` started
+  when `1d6b:0104` appeared (8 MiB, echo identical); `eth-tcp-server` passed
+  with `eth-tcp-host.py 192.168.1.191` (262144 bytes, CRC-32 `15aff1b5`, about
+  69 Mbit/s each way; the board's address was found on the LAN as above).
+- More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
 
@@ -741,7 +771,14 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   `send_file.py <file> --get --terminate` started when `1d6b:0104` appeared
   (64 KiB, read back identical); `wifi-tcp-server` with `wifi-tcp-host.py`
   (256 KiB echoed, stream on the SD card).
-- More: `rtos/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
+- 2026-12-30, `aarch64-rpi-zero-2w`, in the suite after the merge of upstream's
+  `dfa8177`, debug build, `PROBE=cmsis-dap`: 18 of 18 (36 CTest cases with the
+  reset fixtures). `usb_test` with `send_file.py ... --get --terminate`
+  started when `1d6b:0104` appeared (64 KiB, read-back identical);
+  `wifi-tcp-server` with `wifi-tcp-host.py` (256 KiB echoed, CRC-32
+  `ff1d2b6f`, about 6.4 Mbit/s each way; the board at `192.168.1.66`, found
+  by its `88:a2:9e` MAC on the LAN).
+- More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
 
@@ -827,6 +864,12 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   at the first try (the 19 cases without USB in one run, then CDC and HID with
   their host scripts). Start the host script once the device is on the bus
   (`lsusb | grep cafe`): started too early, it exits and the test waits.
+- 2026-12-30, a Raspberry Pi Pico 2, in the suite after the merge of upstream's
+  `dfa8177`, debug build: 21 of 21 at the first try. The board was switched
+  from RISC-V with the RP2350 rescue reset through the Arm OpenOCD; the 19
+  non-USB cases passed in one run, then the CDC and HID cases passed with
+  `platforms/riscv-pico2/usb-host.py` waiting for their Cafe devices. Console
+  output on UART0, 115200 8N1.
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
@@ -835,7 +878,7 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
 - The other Cortex-M boards (`cortexm-pico`, `cortexm-pico2-pizero`,
   `cortexm-pico2-rp2350b-psram`, `cortexm-nucleof411`, `cortexm-weactf411`,
   `cortexm-weactf412`) run the same way, with the probe of
-  `rtos/docs/tests/RUNNING-TESTS.md` §7.2.
+  `rtos/maintenance/docs/tests/RUNNING-TESTS.md` §7.2.
 - 2026-12-13, `cortexm-weactf411`, in the suite after the merge of upstream's
   `cae61f0`, debug build, with a WCH-Link in its Arm (CMSIS-DAP) mode
   (`1a86:8011`, accepted by the platform's `openocd.cfg`): 5 of 5 at the first
@@ -871,6 +914,11 @@ needs no board.
   the final `reset init` ended `Target not examined yet`, after an Arm attempt
   on the same board; a **power cycle** of the board cleared it. Power-cycle
   after every switch between Arm and RISC-V.
+- 2026-12-30, a Raspberry Pi Pico 2, in the suite after the merge of upstream's
+  `dfa8177`, debug build, with the Raspberry Pi OpenOCD fork at `acff23f`
+  built locally: 21 of 21 at the first try, USB included; console output on
+  UART0, 115200 8N1. The board was then left in Arm mode for the Cortex-M run
+  (section 8.5).
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 26 tests)
 
@@ -895,13 +943,21 @@ needs no board.
   without the Wi-Fi firmware (so 24 tests; the two Wi-Fi tests are not built):
   24 of 24. The Ethernet tests (`smp-net-ram-disk`, `smp-test-usb-cdc-net`)
   and the four USB tests passed with the host sides started by CTest.
+- 2026-12-30, in the suite after the merge of upstream's `dfa8177`, debug build,
+  `UOS_VF2_PROBE=picoprobe`, with the AIC8800 firmware and the Wi-Fi settings
+  from the credentials file: 26 of 26. The full run passed 25 of 26; the
+  `smp-test-usb-cdc-acm` host side failed with `[Errno 11] Resource
+  temporarily unavailable` while ModemManager probed the new tty, and after
+  `platforms/riscv-pico2/usb-host.py` retried the open for 10 s on
+  `EAGAIN`/`EBUSY` the test passed alone in 14.9 s. The two Wi-Fi tests
+  (`smp-wifi`, 33 s; `vf2-wifi-ram-disk`, 38 s) passed, and the Ethernet and
+  USB host sides ran from CTest.
 - **Connect the USB-C to the PC before the run,** and let CTest start the host
   side. The helper (`cmake/uos-hwd-host.py`) waits for a _new_ `cafe:4013`
   device; the tests reuse the Pico 2's USB descriptors, so the board shows on
   the PC as `TinyUSB Pico2 CDC-ACM`. Do not start a second host script by hand:
-  both open the same `/dev/ttyACM<n>` and the helper's one fails with
-  `[Errno 11] Resource temporarily unavailable` (`RESULT: FAIL (host side,
-exit 2)`); rerun the test alone.
+  both open the same `/dev/ttyACM<n>`; the host script retries the open for
+  10 s, and if it still fails rerun the test alone.
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -1041,12 +1097,12 @@ exit 2)`); rerun the test alone.
 | a host script with `--serial` sees nothing                                      | your terminal holds the port: close it, or give the board's address                                                     |
 | `fatal: invalid commit position. commit-graph is likely corrupt` in `git merge` | git 2.56.1: turn the commit-graph off for the session (section 3.2, step 2) and merge again                             |
 | `must be built with the pinned xPack … but found /usr/bin/cc`                   | `build` ran before `setup`: remove `build/<C>/CMakeCache.txt` and `build/<C>/CMakeFiles` (not the folder), then `setup` |
-| a USB test fails with `[Errno 11] Resource temporarily unavailable`             | another program opened the new `ttyACM` first (section 7.3): rerun the test alone                                       |
+| a USB test fails with `[Errno 11] Resource temporarily unavailable`             | another program kept the new `ttyACM` busy past the 10 s retry (section 7.3): rerun the test alone            |
 | `ctest -R name` matches nothing                                                 | anchor the full name: `-R '^<platform>-<test>-<variant>$'`                                                              |
 | a Wi-Fi test fails at once                                                      | the build was configured without `WIFI_TEST_SSID`/`WIFI_TEST_PASS`                                                      |
 | a board test waits for ever                                                     | read the console: it may wait for the PC's side or for `y`                                                              |
 
-More in `rtos/docs/tests/RUNNING-TESTS.md` §10.
+More in `rtos/maintenance/docs/tests/RUNNING-TESTS.md` §10.
 
 ## 11. Quick reference
 

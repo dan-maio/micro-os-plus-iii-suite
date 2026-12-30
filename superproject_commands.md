@@ -448,9 +448,9 @@ node_modules/.bin/prettier --check HOWTO.md
 **8.2 Make a PDF beside its Markdown** (pandoc and WeasyPrint):
 
 ```sh
-sh rtos/docs/scripts/md2pdf.sh HOWTO.md
-sh rtos/docs/scripts/md2pdf.sh superproject_commands.md
-sh rtos/docs/scripts/md2pdf.sh rtos/docs/tests/TESTS-CATALOG.md
+sh rtos/maintenance/docs/scripts/md2pdf.sh HOWTO.md
+sh rtos/maintenance/docs/scripts/md2pdf.sh superproject_commands.md
+sh rtos/maintenance/docs/scripts/md2pdf.sh rtos/maintenance/docs/tests/TESTS-CATALOG.md
 ```
 
 ## 9. Checks: is everything where it should be

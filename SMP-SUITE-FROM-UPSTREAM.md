@@ -506,6 +506,13 @@ the script restores `foreach-submodule.mjs --has-property=xpack -- xpm link`
 in the SMP `package.json`. The SMP `rtos/tests` CMake files and dependency
 versions were adapted to the new packages in the `rtos` submodule.
 
+The merge of 2026-12-30 (upstream's `dfa8177`) updated upstream's submodules
+and test project; in the same session the `rtos` fork merged upstream's
+`xpack-development` (`116dd953`) and the five ports took contract version 2.
+The kernel package was renamed to `@micro-os-plus/micro-os-plus-iii-rtos`
+(target `micro-os-plus::iii-rtos`), the SMP `rtos/tests` files and documents
+were adapted, and upstream's documents now live in `rtos/maintenance/docs/`.
+
 If a new upstream change conflicts somewhere not listed here, the rule is:
 **upstream's version for upstream's files and structure, the SMP version for the
 SMP pointers and the SMP files**, and both sides where they only add.
@@ -1064,7 +1071,7 @@ repository, as pull requests to the `micro-os-plus` repositories, and the fork's
 
 1. **The kernel** (`micro-os-plus-iii-rtos-xpack`, branch `xpack-development`):
    the SMP commits, in small steps. A plan exists in
-   `rtos/docs/smp-integration/GITHUB-PROGRESSIVE-PR-GUIDE.md`; it was written
+   `rtos/maintenance/docs/smp-integration/GITHUB-PROGRESSIVE-PR-GUIDE.md`; it was written
    before 2026-12-09 and needs a review.
 2. **The ports**: `cortexm` and `posix-arch`, their SMP code; `aarch32`,
    `aarch64` and `riscv`, where upstream has only placeholders, the SMP work

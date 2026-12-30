@@ -104,11 +104,25 @@ an `xpm-link` action, which the SMP submodules lack; the SMP `package.json`
 keeps the `foreach-submodule.mjs --has-property=xpack -- xpm link` action,
 which links every submodule with an `xpack` section. The SMP `rtos/tests`
 CMake files and dependency versions were adapted to the new packages; all 36
-configurations (486 tests, native and QEMU) passed on 2026-12-19. `README.md` and `.claude/project.md` are
+configurations (486 tests, native and QEMU) passed on 2026-12-19. The merge
+of 2026-12-30 (upstream's `dfa8177`) updated upstream's submodules and test
+project; the `rtos` fork also merged upstream's `xpack-development`
+(`116dd953`) and the five ports took contract version 2, with the kernel
+package renamed to `@micro-os-plus/micro-os-plus-iii-rtos` and target
+`micro-os-plus::iii-rtos` (old port aliases kept; the SMP tests and documents
+were adapted, and the upstream documents moved to
+`rtos/maintenance/docs/`). `README.md` and `.claude/project.md` are
 upstream's, unchanged; this file
 is the SMP's. Work on a submodule is done in it (or in its own clone next to
 this folder), pushed to its GitHub branch, and only then recorded here: never
 record a commit that is not pushed.
+
+The 2026-12-30 test session passed all 36 emulated configurations (486
+tests, 0 failed; two known intermittent QEMU cases passed on rerun), the
+system-compiler pair (20 tests each, debug and release), and the hardware
+sets: Pico 2 RISC-V 21/21, Pico 2 Arm 21/21,
+Raspberry Pi 4 B 22/22, VisionFive 2 Lite 26/26 and AArch64 Raspberry Pi Zero
+2 W 18/18.
 
 ## Getting started
 
@@ -125,7 +139,7 @@ xpm run xpm-link-submodules      # make this checkout the active suite
 ```
 
 Then build and test as described in
-[`rtos/docs/tests/RUNNING-TESTS.md`](rtos/docs/tests/RUNNING-TESTS.md).
+[`rtos/maintenance/docs/tests/RUNNING-TESTS.md`](rtos/maintenance/docs/tests/RUNNING-TESTS.md).
 
 ### One active suite per machine
 
