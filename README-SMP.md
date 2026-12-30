@@ -120,9 +120,10 @@ record a commit that is not pushed.
 The 2026-12-30 test session passed all 36 emulated configurations (486
 tests, 0 failed; two known intermittent QEMU cases passed on rerun), the
 system-compiler pair (20 tests each, debug and release), and the hardware
-sets: Pico 2 RISC-V 21/21, Pico 2 Arm 21/21,
-Raspberry Pi 4 B 22/22, VisionFive 2 Lite 26/26 and AArch64 Raspberry Pi Zero
-2 W 18/18.
+sets: Pico 2 RISC-V 21/21, Pico 2 Arm 21/21, Raspberry Pi 4 B 22/22 (after
+pinning the Pi test `main` threads to core 0 and routing AArch64 `printf`
+through the port's UART writer), VisionFive 2 Lite 26/26 and AArch64
+Raspberry Pi Zero 2 W 18/18.
 
 ## Getting started
 

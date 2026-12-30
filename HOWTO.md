@@ -723,12 +723,20 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   way). The board's address is the one the LAN gives it, found as above; with a
   wrong address the test ends `RESULT: FAIL (no TCP client connected)`.
 - 2026-12-30, in the suite after the merge of upstream's `dfa8177`, debug build:
-  22 of 22 at the first try. The 20 cases that need nothing from the PC
-  (`ctest -L hwd -E 'eth-tcp-server|usb_big_test'`) passed in one run;
-  `usb_big_test` passed with `host/output/usb_test_host --big 8388608` started
-  when `1d6b:0104` appeared (8 MiB, echo identical); `eth-tcp-server` passed
-  with `eth-tcp-host.py 192.168.1.191` (262144 bytes, CRC-32 `15aff1b5`, about
-  69 Mbit/s each way; the board's address was found on the LAN as above).
+  22 of 22 after fixing two merge regressions. The merged scheduler's wake
+  placement moved an unpinned `main` waking from sleep to an idle secondary
+  core, where OpenOCD does not resume a semihosting trap: the test `main`
+  threads (and the same unpinned start-ups on the other multi-core AArch
+  boards) are now pinned to core 0. A worker thread's `printf` then trapped
+  on core 1 through the kernel's semihosting `__posix_write`; the AArch64
+  platform start-ups now override `__posix_write` to use the port's UART
+  `_write`. The 20 cases that need nothing from the PC
+  (`ctest -L hwd -E 'eth-tcp-server|usb_big_test'`, 40 CTest cases with
+  the reset fixtures) passed in one run; `usb_big_test` passed with
+  `host/output/usb_test_host --big 8388608` started when `1d6b:0104`
+  appeared (8 MiB, echo identical); `eth-tcp-server` passed with
+  `eth-tcp-host.py 192.168.1.191` (262144 bytes, CRC-32 `15aff1b5`, about
+  71.9 Mbit/s each way; the board's address was found on the LAN as above).
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
@@ -947,7 +955,7 @@ needs no board.
   `UOS_VF2_PROBE=picoprobe`, with the AIC8800 firmware and the Wi-Fi settings
   from the credentials file: 26 of 26. The full run passed 25 of 26; the
   `smp-test-usb-cdc-acm` host side failed with `[Errno 11] Resource
-  temporarily unavailable` while ModemManager probed the new tty, and after
+temporarily unavailable` while ModemManager probed the new tty, and after
   `platforms/riscv-pico2/usb-host.py` retried the open for 10 s on
   `EAGAIN`/`EBUSY` the test passed alone in 14.9 s. The two Wi-Fi tests
   (`smp-wifi`, 33 s; `vf2-wifi-ram-disk`, 38 s) passed, and the Ethernet and
@@ -1097,7 +1105,7 @@ needs no board.
 | a host script with `--serial` sees nothing                                      | your terminal holds the port: close it, or give the board's address                                                     |
 | `fatal: invalid commit position. commit-graph is likely corrupt` in `git merge` | git 2.56.1: turn the commit-graph off for the session (section 3.2, step 2) and merge again                             |
 | `must be built with the pinned xPack … but found /usr/bin/cc`                   | `build` ran before `setup`: remove `build/<C>/CMakeCache.txt` and `build/<C>/CMakeFiles` (not the folder), then `setup` |
-| a USB test fails with `[Errno 11] Resource temporarily unavailable`             | another program kept the new `ttyACM` busy past the 10 s retry (section 7.3): rerun the test alone            |
+| a USB test fails with `[Errno 11] Resource temporarily unavailable`             | another program kept the new `ttyACM` busy past the 10 s retry (section 7.3): rerun the test alone                      |
 | `ctest -R name` matches nothing                                                 | anchor the full name: `-R '^<platform>-<test>-<variant>$'`                                                              |
 | a Wi-Fi test fails at once                                                      | the build was configured without `WIFI_TEST_SSID`/`WIFI_TEST_PASS`                                                      |
 | a board test waits for ever                                                     | read the console: it may wait for the PC's side or for `y`                                                              |
