@@ -23,8 +23,9 @@ Unless the user names a part, review in this order:
    `os::rtos::port` in `rtos/include/cmsis-plus/rtos/os-decls.h`, and
    their implementations in `targets/architectures/cortexm` and
    `targets/architectures/synthetic-posix` (the headers
-   `rtos/port/os-decls.h`, `os-c-decls.h`, and `os-inlines.h`, and
-   `src/rtos/os-core.cpp`);
+   `rtos/port/os-decls.h`, `os-c-decls.h`, `os-inlines.h`, and
+   `os-c-inlines.h`, the headers with the startup definitions of the
+   cross builds, and `src/rtos/os-core.cpp`);
 3. the structure of the suite (the submodules, their names, and the
    instructions to the users).
 

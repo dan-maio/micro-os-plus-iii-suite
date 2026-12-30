@@ -38,7 +38,14 @@ script.
 
 The folders passed to the compiler are:
 
-- `include`, with `<cmsis-plus/platform.h>`
+- `include`, with `<cmsis-plus/platform.h>`, and the headers used only by
+  the optional tests:
+  - the blinky test, `<blink-led.h>` and `<qemu-cortex-m3/led-green.h>` (the
+    `platform::led_green` driver of the first LED of the board, `USERLED0`,
+    at 0x4002_8000)
+  - the tiny-usart test, `<test-tiny-usart.h>` and `<qemu-cortex-m3/tiny-usart.h>` (the
+    `platform::tiny_usart` driver of the first UART of the board, `UART0`, at
+    0x4000_4000)
 
 ## Source files
 
@@ -66,15 +73,42 @@ The tests are run by CTest, with `add_qemu_test()`
 arguments:
 
 ```sh
-qemu-system-arm --machine mps2-an385 --cpu cortex-m3 --kernel unit-test.elf --nographic -d unimp,guest_errors --semihosting-config enable=on,target=native,arg=unit-test -D unit-test-qemu.log
+qemu-system-arm --machine mps2-an385 --cpu cortex-m3 --kernel unit-cpp-api-test.elf --nographic -d unimp,guest_errors --semihosting-config enable=on,target=native,arg=unit-cpp-api-test -D unit-cpp-api-test-qemu.log
 ```
 
 For a debug session, start QEMU as a GDB server, halted, by passing both
 `-s` and `-S`:
 
 ```sh
-qemu-system-arm --machine mps2-an385 --cpu cortex-m3 --kernel unit-test.elf --nographic -d unimp,guest_errors --semihosting-config enable=on,target=native,arg=unit-test -s -S
+qemu-system-arm --machine mps2-an385 --cpu cortex-m3 --kernel unit-cpp-api-test.elf --nographic -d unimp,guest_errors --semihosting-config enable=on,target=native,arg=unit-cpp-api-test -s -S
 ```
+
+## Blinky test
+
+The blinky test (`blinky-test`) is disabled by default; to enable it,
+configure the build with `-D XPACK_ENABLE_BLINKY_TEST=ON`.
+
+QEMU does not display the LED. The test is run with
+`-trace led_change_intensity`, so that QEMU writes each change of an LED to
+`blinky-test-qemu.log`; then `blinky-test-led` counts the changes of the LED
+(`cmake/check-led-changes.cmake`).
+
+## USART test
+
+The `tiny-usart` test (`tiny-usart-test`) is disabled by default; to enable it,
+configure the build with `-D XPACK_ENABLE_TINY_USART_TEST=ON`.
+
+The test sends a few lines of text through `UART0`, with the minimal
+`platform::tiny_usart` driver (`open()`, `write()`, and `close()`, by polling, for
+the Arm CMSDK APB UART clocked at 25 MHz by QEMU). The test is run with
+`-monitor none -chardev stdio,id=uart0,logfile=tiny-usart-test-serial.log -serial
+chardev:uart0`, so that QEMU writes the characters sent to `UART0` both to
+the terminal and to a file (the monitor is disabled, since `--nographic`
+already connects it to the terminal); then `tiny-usart-test-output` compares the
+file with `expected-output.txt` of the test sources
+(`cmake/check-file-content.cmake`).
+
+The driver uses no interrupts, no DMA, and no buffers, and cannot receive.
 
 ## Links
 

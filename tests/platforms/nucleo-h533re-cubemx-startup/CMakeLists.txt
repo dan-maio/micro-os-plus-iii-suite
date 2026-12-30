@@ -55,6 +55,10 @@ target_compile_definitions (
 
 set (
   xpack_platform_common_options
+  # The unit-* debug binaries are large and the flash is only 512K; The
+  # workaround is to use the `-Og` option, which is a compromise between `-O0`
+  # and `-O1` that reduces the size to about 490K.
+  $<$<CONFIG:Debug>:-Og>
   # The Cortex-M33 core of the STM32H533 has the single precision FPU and
   # the DSP extension.
   -mcpu=cortex-m33
@@ -109,8 +113,9 @@ if ("${CMAKE_C_COMPILER_VERSION}" VERSION_GREATER_EQUAL "12.0.0")
 endif ()
 
 target_link_libraries (
-  micro-os-plus-platform-interface INTERFACE micro-os-plus::iii-architecture-cortexm
-                                             micro-os-plus::device-stm32h533re
+  micro-os-plus-platform-interface
+  INTERFACE micro-os-plus::iii-architecture-cortexm
+            micro-os-plus::device-stm32h533re
 )
 
 if (COMMAND xpack_display_target_lists)
