@@ -854,6 +854,13 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   the console. `smp_test6`, `smp_test_int3` and `smp_test_int4` report PASS
   even without their PC side (`TODO.md` item 10): check the host tool's own
   result.
+- 2026-12-30, in the suite after the merge of upstream's `dfa8177` and the
+  RPi4B test fixes, debug build: 21 of 21. The 17 automatic cases passed in one
+  run (34 CTest entries with the reset fixtures); `smp_test6` passed with
+  `usb_test_host --big 1048576` (1 MiB echoed identical); `smp_test7` passed
+  with the 8000-byte text file (echo identical) and `y` on the console;
+  `smp_test_int3` and `smp_test_int4` passed with their gadget configured by
+  the host (the `kbd_forward` tool needs evdev/root access, not used here).
 
 ### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 21 tests)
 
