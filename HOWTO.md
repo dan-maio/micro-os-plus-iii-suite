@@ -982,8 +982,10 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
   `rtos/maintenance/docs/tests/RUNNING-TESTS.md` §7.2.
 - 2026-12-31, `cortexm-pico2-pizero` (RP2350B with PSRAM), on the
   `smp-development-8.1` branches (kernel `d7ae9d23`, port `0d0ff0e`), debug
-  build, with the XV-Link probe: the 12 cases without USB passed at the first
-  try, `psram-exec` and `psram-mat-test-250` included; USB CDC and HID not run.
+  build, with the XV-Link probe: 14 of 14 at the first try, `psram-exec` and
+  `psram-mat-test-250` included (the 12 cases without USB in one run, then CDC
+  and HID, each host script started once its device was on the bus; HID without
+  `sudo`).
   The board was in RISC-V mode and was put back in Arm mode over the probe, as
   above.
 - 2026-12-13, `cortexm-weactf411`, in the suite after the merge of upstream's
