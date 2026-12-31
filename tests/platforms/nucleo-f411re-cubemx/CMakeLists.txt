@@ -55,6 +55,10 @@ target_compile_definitions (
 
 set (
   xpack_platform_common_options
+  # The unit-* debug binaries are large and the flash is only 512K; The
+  # workaround is to use the `-Og` option, which is a compromise between `-O0`
+  # and `-O1` that reduces the size to about 490K.
+  $<$<CONFIG:Debug>:-Og>
   -mcpu=cortex-m4
   -mthumb
   -mfloat-abi=hard
@@ -107,8 +111,9 @@ if ("${CMAKE_C_COMPILER_VERSION}" VERSION_GREATER_EQUAL "12.0.0")
 endif ()
 
 target_link_libraries (
-  micro-os-plus-platform-interface INTERFACE micro-os-plus::iii-architecture-cortexm
-                                             micro-os-plus::device-stm32f411re
+  micro-os-plus-platform-interface
+  INTERFACE micro-os-plus::iii-architecture-cortexm
+            micro-os-plus::device-stm32f411re
 )
 
 if (COMMAND xpack_display_target_lists)

@@ -42,8 +42,12 @@ the suite, and the agreement between the submodules.
 
 - The files that the core includes by fixed paths
   (`rtos/port/os-decls.h`, `os-c-decls.h`, `os-inlines.h`,
-  `src/rtos/os-core.cpp`) exist in each implemented port
-  (`cortexm` and `synthetic-posix`).
+  `os-c-inlines.h`, `src/rtos/os-core.cpp`) exist in each implemented
+  port (`cortexm` and `synthetic-posix`), and
+  `rtos/port/exception-handlers.h`, `initialize-hardware.h`, and
+  `terminate.h` in each port for the cross builds (`cortexm`).
+- The ports define the same `OS_INTEGER_RTOS_PORT_CONTRACT_VERSION`, the
+  one which the RTOS requires.
 - The platforms of `rtos/tests/platforms/` resolve the ports from
   `xpacks/@micro-os-plus/micro-os-plus-iii-architecture-cortexm` and
   `micro-os-plus-iii-architecture-synthetic-posix`, and these names match the packages

@@ -2,8 +2,14 @@
   "descriptiveName": "µOS++ IIIe Suite",
   "permalinkName": "micro-os-plus-iii-suite",
   "preferredName": "µOS++ IIIe Suite",
-  "clangFormatPatterns": [],
-  "cmakeFormatPatterns": [],
+  "clangFormatPatterns": [
+    "tests/platforms/*/{include,src}/**/*.{cpp,c,h}"
+  ],
+  "cmakeFormatPatterns": [
+    "tests/CMakeLists.txt",
+    "tests/platforms/**/CMakeLists.txt",
+    "tests/platforms/**/*.cmake"
+  ],
   "jsoncFormatPatterns": [],
   "xcdlExportPatterns": [],
   "githubActionsNodeVersions": [

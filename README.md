@@ -37,7 +37,18 @@ page.
 To only run the tests, the submodules are not needed:
 
 ```sh
+rm -rf micro-os-plus-iii-suite
 git clone https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
+
+cd micro-os-plus-iii-suite
+```
+
+This clones the stable version. To use the latest development version, use:
+
+```sh
+rm -rf micro-os-plus-iii-suite
+git clone --branch development \
+  https://github.com/micro-os-plus/micro-os-plus-iii-suite.git
 
 cd micro-os-plus-iii-suite
 ```
