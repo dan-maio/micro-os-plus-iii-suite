@@ -35,34 +35,34 @@ on:
   push:
     # ... on the active branches ...
     branches:
-      - "smp"
-      - "smp-development-8.1"
+      - 'smp'
+      - 'smp-development-8.1'
     # ... skip tags only ...
     tags-ignore:
-      - "**"
+      - '**'
     # ... include everything except ...
     paths-ignore:
-      - ".claude/**"
-      - ".github/skills"
-      - ".github/skills/**"
-      - ".github/workflows/test-all.yml"
-      - ".github/copilot-instructions.md"
-      - ".github/FUNDING.yml"
-      - "maintenance/**"
-      - "LICENSE*"
-      - "**.md"
-      - "**.pdf"
-      - ".gitignore"
-      - "**/README**"
+      - '.claude/**'
+      - '.github/skills'
+      - '.github/skills/**'
+      - '.github/workflows/test-all.yml'
+      - '.github/copilot-instructions.md'
+      - '.github/FUNDING.yml'
+      - 'maintenance/**'
+      - 'LICENSE*'
+      - '**.md'
+      - '**.pdf'
+      - '.gitignore'
+      - '**/README**'
 
 # Allow one concurrent run per branch; new pushes cancel older runs.
 concurrency:
-  group: "tests-ci-${{ github.ref_name }}"
+  group: 'tests-ci-${{ github.ref_name }}'
   cancel-in-progress: true
 
 jobs:
   ci-test:
-    name: "µOS++ IIIe SMP CI tests"
+    name: 'µOS++ IIIe SMP CI tests'
 
     runs-on: ${{ matrix.os }}
 
@@ -83,11 +83,17 @@ jobs:
         # (the secondary CPUs never run a thread, MACOS-NATIVE-TESTS.md), so
         # its jobs are non-blocking (continue-on-error, below). GitHub may
         # also cancel the Apple Silicon jobs for lack of runners.
-        os: ["ubuntu-26.04", "ubuntu-26.04-arm", "macos-26-intel", "macos-26"]
+        os:
+          [
+            'ubuntu-26.04',
+            'ubuntu-26.04-arm',
+            'macos-26-intel',
+            'macos-26',
+          ]
         # https://nodejs.org/en - use LTS
-        node-version: ["24"]
+        node-version: ['24']
         # https://www.npmjs.com/package/xpm
-        xpm-version: ["0.23.3"]
+        xpm-version: ['0.23.3']
 
     steps:
       - name: Checkout, with the submodules
@@ -102,7 +108,7 @@ jobs:
         uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
-          cache: "npm"
+          cache: 'npm'
 
       - name: Install xpm@${{ matrix.xpm-version }} on ${{ matrix.os }}
         run: npm install -g xpm@${{ matrix.xpm-version }}
