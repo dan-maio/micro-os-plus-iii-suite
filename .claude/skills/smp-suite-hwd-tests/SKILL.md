@@ -115,8 +115,11 @@ Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
 - **Pico 2, Arm or RISC-V:** the image in the flash decides the mode, not the
   power cycle. To switch without BOOTSEL, program an image of the wanted kind
   over the probe, with the OpenOCD of the mode the board is in (HOWTO 8.5).
-- **Pico 2, Arm:** `rtos-apis` may hang until its 300 s limit (`TODO.md` item
-  18, cause unknown). Report it, run it once more, and do not call it fixed.
+- **Pico and Pico 2, Arm:** the hang of `rtos-apis` is solved since kernel
+  `d7ae9d23` (`TODO.md` item 18): the board programs did not open the
+  semihosting console, so `printf()` went to OpenOCD's standard input and
+  blocked when nothing read it. If a test hangs there again, it is a new fault:
+  report it, and do not just run it once more.
 - **`Invalid ACK` while loading** (Pi 4, Zero 2 W) is the debug link, not the
   test: ask the user to reset the board, then repeat that test.
 - **Pi 4 tutor:** 42 more cases, `tutor-NN-name-Ncpu`; lessons 19 and 21 have
