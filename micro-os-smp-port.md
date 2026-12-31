@@ -16,7 +16,6 @@ Yes, mostly. The difference is in Work_SMP_smp: its kernel isn't on smp, but on 
 │ POSIX layer                          │ yes                                 │ no                        │
 └──────────────────────────────────────┴─────────────────────────────────────┴───────────────────────────┘
 
-- Work_tutor: it uses the same suite, kernel and AArch64 port commits as Work_SMP, so it is on the 8.1 line you asked for. My changes on top are uncommitted.
 - Version numbers: they are misleading, because the 8.1 line still says 7.2.0-pre.1.
 - Source: I read this from your local copies and didn't fetch, so anything newer on GitHub won't show here.
 
@@ -69,9 +68,7 @@ Here is the earlier table in its original layout, with the GitHub details added:
 │ POSIX layer                                                │ yes                                                  │ no                                         │
 └────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────┴────────────────────────────────────────────┘
 
-Work_tutor is at the same dan-maio branches and commits as the Work_SMP column, plus my uncommitted changes. All of this comes from your local copies without a fetch, so GitHub may have newer commits.
-
-The Work_tutor work is still paused, with the Pi 3 validator failures and the lesson 20 build errors open. Tell me to go on and I'll start with those two.
+All of this comes from your local copies without a fetch, so GitHub may have newer commits.
 
 
 
@@ -88,7 +85,7 @@ dan-maio/micro-os-plus-iii                           (your fork)
   smp-development-8.1  (1f9ef2d7) = upstream 8.1 + 122 commits on your side (SMP)
                       │
                       ▼
-~/Work_SMP and ~/Work_tutor                          (same kernel commit)
+~/Work_SMP                                           (same kernel commit)
 
 ┌──────────────────────────────────────────────┬───────────────────────┐
 │        8.1 feature used in the tutor         │    Upstream commit    │
