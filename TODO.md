@@ -229,6 +229,9 @@ unavailable`: another program had just opened it, most likely ModemManager,
    while the board waited for its line; the same script run by hand a minute
    later passed, and so did the test rerun alone. Fix: retry the open for a
    few seconds on `EAGAIN` and `EBUSY` before giving up.
+   Seen again on 2026-12-31, on the VisionFive 2 Lite, same test: no other
+   program had the port open when looked at a little later, ModemManager was
+   running, and the rerun passed.
 
 10. **Lyra tests that pass without their PC side.** On 2026-12-13
     `smp_test6` reported `RESULT: PASS` in a full run in which its host tool
@@ -287,6 +290,13 @@ unavailable`: another program had just opened it, most likely ModemManager,
     `synthetic-posix` 26 (fixes #3 to #6); `aarch32`, `aarch64` and `riscv` 1
     each. Do it in a separate branch per fork, then QEMU everywhere and the
     boards. HOWTO section 1.1 has the table.
+    On 2026-12-31, for the `smp-development-8.1` branches (HOWTO section 13.7):
+    the kernel, `aarch32`, `aarch64` and `riscv` are merged up to upstream's
+    commits of that day and tested; eight fixes for `cortexm` and two for
+    `synthetic-posix` are on their branches `upstream-fixes-8.1`, tested. Left:
+    decide whether the suite uses those two branches; the restructuring
+    (`cortexm` #10 and #11, `synthetic-posix` #7) and the MVE part of the FPU
+    save; and the same work for the `smp` branches.
 17. **An incomplete load on the AArch32 Pi 3 B.** On 2026-12-25
     (`aarch32-rpi3b-cmake-gcc-debug`, `PROBE=olimex`) `rtos-apis` crashed in
     nested Data Aborts when it ran straight after `mutex-stress`; after a
@@ -301,6 +311,14 @@ unavailable`: another program had just opened it, most likely ModemManager,
     check on it alone blocks every run. Open: why that write fails on this
     board, and a reliable check that the load is complete (for example, a
     read-back of the image's end) in `cmake/uos-hwd.tcl`.
+18. **`rtos-apis` sometimes hangs on the Pico 2, Cortex-M.** On 2026-12-31
+    (`cortexm-pico2-cmake-gcc-debug`) it hung until the 300 s time limit in 2 of
+    3 full runs, the first of them without the port fixes of
+    `upstream-fixes-8.1`, so they are not the cause; in the other of the two,
+    `mutex-stress`, run next, hung as well. Core 0 was waiting in a semihosting
+    `SYS_WRITE` (`semihosting.h:120`) at the first line of the test's output,
+    with no fault. No power cycle was needed: the later runs passed. Open: the
+    cause, on the board's side or in OpenOCD or the probe.
 
 ## Reminders
 

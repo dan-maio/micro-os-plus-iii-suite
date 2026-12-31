@@ -110,6 +110,11 @@ third-party xPacks to `external/` and renamed their CMake targets (section 3.2).
   port's review fixes (#1 to #12, Armv8-M stack limits) and the POSIX port's
   (#3 to #6). See `TODO.md` item 16.
 
+  This is the state of the `smp` branches. On the `smp-development-8.1`
+  branches the kernel, `aarch32`, `aarch64` and `riscv` contain upstream's work
+  up to 2026-12-31 (section 13.7); the fixes of `cortexm` and `synthetic-posix`
+  are on separate branches, `upstream-fixes-8.1`.
+
 ### 1.2 The SMP device packages (6)
 
 | Folder                    | Repository (`dan-maio`)             | Branch | For                                     |
@@ -635,6 +640,10 @@ Some tests need a program on the PC during the run.
 temporarily unavailable` and the test fails on the PC side (`RESULT: FAIL
 (host side, exit 2)`) while the board waits. Rerun the test alone
   (`TODO.md` item 9).
+  The board goes on waiting until the test's time limit; to end it sooner, run
+  the same script by hand (`python3 platforms/riscv-pico2/usb-host.py cdc`): the
+  case still counts as failed. Close any serial terminal that waits for a new
+  `/dev/ttyACM<n>` (such as `tio`) before these tests, for the same reason.
 - **Started by you**, from a second terminal while the test waits; each case is
   listed in its board's section. Run the Python scripts as `python3 <script>`
   (not `python3 -I`: they import a module from their own folder).
@@ -729,6 +738,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   one (100 of 100 answers right, round trip 1.8 ms at the median). Lessons 05 to
   07 and 09 to 13 were run again after their last edits: 16 of 16. The 22 tests
   above were not repeated on the board.
+- 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
+  section 13.7 merged, debug build (run before the merges were committed): the
+  tutor 42 of 42, lessons 19 (512 KiB over USB, read back identical) and 21 (100
+  of 100 answers right, round trip 1.8 to 1.9 ms at the median) included; the
+  first load of lesson 19 for four CPUs broke the debug link (`Invalid ACK`),
+  and the case passed after a reset of the board. Of the 22 tests above, 20 of
+  20; `usb_big_test` and `eth-tcp-server` were not run.
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
@@ -798,6 +814,9 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   reset, the second time only after several minutes; the cases it interrupted
   passed when repeated. The last 12 ran in one go with
   `UOS_HW_ADAPTER_KHZ=4000`.
+- 2026-12-31, `aarch64-rpi-zero-2w`, on the `smp-development-8.1` branches with
+  the upstream updates of section 13.7 merged, debug build, `PROBE=cmsis-dap`:
+  15 of 15, again without `usb_test` and the two Wi-Fi tests.
 - More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
@@ -900,6 +919,13 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   loading, `Failed to write memory at 0x80110080`) with `kbd_forward` left to
   the user, whose output was not checked, so their keyboard path is not
   confirmed (`TODO.md` item 10).
+- 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
+  section 13.7 merged, debug build, the same WCH-Link: 19 of 19, all at the first
+  try and each started by its own `ctest`. The 17 cases without the PC, with no
+  failed load; `smp_test6` with `usb_test_host --big 1048576` (1 MiB identical,
+  after a few retried `LIBUSB_ERROR_TIMEOUT`); `smp_test7` with an 8000-byte
+  text file (echo identical) and `y` on the console. `smp_test_int3` and
+  `smp_test_int4` were not run: they need `kbd_forward`.
 
 ### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 21 tests)
 
@@ -922,11 +948,23 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   `3f8757b`, kernel `1f9ef2d7`), debug build, same probe: 21 of 21 at the
   first try (the 19 cases without USB in one run, then CDC and HID, each host
   script started once its device was on the bus; HID without `sudo`).
+- 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
+  section 13.7 merged, debug build, same probe: the 19 cases without USB passed,
+  `rtos-apis` on the second try (it hung in the first run, `TODO.md` item 18).
+  With the port fixes of the `upstream-fixes-8.1` branch added: 21 of 21, USB
+  CDC and HID included, in a repeated run; the run before it hung in
+  `rtos-apis`, then in `mutex-stress`.
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
   Arm core): put the board back in Arm mode (BOOTSEL and an Arm `.uf2`), then
   run again.
+  The image in the flash decides: a power cycle alone does not change the mode
+  while the flash holds an image for the other cores. Without BOOTSEL, program
+  an image of the wanted kind over the probe, from the mode the board is in
+  (`program <elf> verify; reset run`): to go to RISC-V, a RISC-V `.elf` with
+  the Arm configuration of OpenOCD; to come back, an Arm `.elf` with the
+  Raspberry Pi OpenOCD of section 8.7. Both ways were used on 2026-12-31.
 - The other Cortex-M boards (`cortexm-pico`, `cortexm-pico2-pizero`,
   `cortexm-pico2-rp2350b-psram`, `cortexm-nucleof411`, `cortexm-weactf411`,
   `cortexm-weactf412`) run the same way, with the probe of
@@ -941,6 +979,9 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
 - 2026-12-25, `cortexm-weactf411`, on the `smp-development-8.1` branches
   (section 13; suite `762d47a`, kernel `1f9ef2d7`), debug build, the same
   WCH-Link: 5 of 5 at the first try, `spi-pipeline` included (52 s).
+- 2026-12-31, `cortexm-weactf411`, on the `smp-development-8.1` branches with
+  the upstream updates of section 13.7 merged, debug build, the same WCH-Link: 5
+  of 5; and 5 of 5 again with the port fixes of the `upstream-fixes-8.1` branch.
 
 ### 8.6 The same boards under QEMU
 
@@ -976,6 +1017,10 @@ needs no board.
   `e33b64b`, kernel `1f9ef2d7`), debug build, the same Raspberry Pi OpenOCD
   (`acff23f`, from the external disk) and probe: 21 of 21 at the first try in
   about 5 minutes, USB CDC and HID included (host sides started by CTest).
+- 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
+  section 13.7 merged, debug build, the same OpenOCD and probe: 21 of 21, USB
+  CDC and HID included. The first attempt found the board in Arm mode, because
+  its flash held an Arm image (section 8.5, "Arm or RISC-V").
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 26 tests)
 
@@ -1014,6 +1059,18 @@ exit 2)`); rerun the test alone.
   also needs): 24 of 24 in one run at the first try, eMMC, Ethernet and the
   four USB tests (host sides started by CTest) included. Configured with
   `setup` first, then the bare `cmake` of `UOS_VF2_PROBE` (section 8.9).
+- **Beside another board:** with `UOS_VF2_PROBE=picoprobe` the tests' OpenOCD
+  uses the GDB ports 3334 to 3337 (one for each hart), Tcl 6667 and telnet
+  4445 (`jh7110_picoprobe.cfg`), so that it can run while another OpenOCD, for
+  example the Milk-V Duo's, holds the default ones. Before, it stopped with
+  `couldn't bind gdb to socket on port 3333`. The configuration for GDB by hand
+  (`jh7110_picoprobe_semihost.cfg`) keeps 3333. Do not run the USB serial tests
+  of two boards at the same time: both use `cafe:4013`.
+- 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
+  section 13.7 merged, debug build, `UOS_VF2_PROBE=picoprobe`, without the Wi-Fi
+  firmware: 24 of 24, the first ones while the Milk-V Duo was being tested.
+  `smp-test-usb-cdc-acm` failed once on the PC side (`[Errno 11]`, section 7.3)
+  and passed on a rerun.
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -1094,6 +1151,9 @@ exit 2)`); rerun the test alone.
   try, `amp-c906l-test` and the two USB tests (host sides started by CTest)
   included; one `Examination failed` on an attach, recovered by the retry; no
   power cycle.
+- 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
+  section 13.7 merged, debug build: 21 of 21, `amp-c906l-test` and the two USB
+  tests included.
 
 ### 8.11 CH32V307V-EVT (`riscv-ch32v307-evt`, 10 tests)
 
@@ -1218,11 +1278,14 @@ ctest --test-dir build/$C -R '^<case>$' -V      # one case
 
 Sections 3 to 8 are also written for Claude Code, so that it can do them the
 same way, with the same rules. The files are in the suite, on the `smp` branch
-(since `462b72a`, 2026-12-23), next to upstream's skills:
+(since `462b72a`, 2026-12-23) and on `smp-development-8.1`, next to upstream's
+skills; the two marked 8.1 are only on the latter:
 
 | File                                       | What it does                                                                                                                                          |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.claude/agents/uos-suite-generator.md`    | the agent: generates or updates the suite, merges upstream's `development`, sets it up, runs every QEMU and native test and reports, using the skills |
+| `.claude/agents/uos-smp-integrator.md`     | 8.1: the agent that takes upstream's 8.1 kernel, ports and suite in, builds, and runs every QEMU and native test (section 13)                         |
+| `.claude/skills/smp-suite-integrate-81/`   | 8.1: the commands of that agent: the merge rules, the port fixes on `upstream-fixes-8.1`, the tests, the commit order                                 |
 | `.claude/skills/smp-suite-setup/`          | section 3 (the clone) and section 4 (the one-time setup), with the checks that prove it worked                                                        |
 | `.claude/skills/smp-suite-merge-upstream/` | section 3.2: `smp-merge-upstream.sh`, the conflicts it leaves, renamed targets, the kernel and port forks (`TODO.md` item 16)                         |
 | `.claude/skills/smp-suite-qemu-tests/`     | section 5: every configuration of the `latest` group with `run-latest.sh`, one rerun of failed cases, the report                                      |
@@ -1375,6 +1438,10 @@ The other submodules are the same as on `smp`. The suite's `.gitmodules` names
 
 All seven were pushed to `dan-maio` on 2026-12-25.
 
+`cortexm` and `synthetic-posix` have one more branch, `upstream-fixes-8.1`, made
+from `smp-development-8.1`: upstream's fixes, one commit each (section 13.7).
+The suite does not use it.
+
 ### 13.3 Clone
 
 A new clone:
@@ -1469,6 +1536,16 @@ For the record, and to repeat it for a later upstream version.
 5. The tests of section 13.4, then commit each repository, a submodule before
    the suite, with `check-secrets.sh` before every commit (section 12).
 
+**A later update** (as on 2026-12-31) is a merge into the existing
+`smp-development-8.1` branches, with the same rules:
+
+- the kernel: upstream's `xpack-development-8.1-posix`; `aarch32`, `aarch64` and
+  `riscv`: upstream's `xpack-development`; the suite: upstream's `development`
+  (section 3.2);
+- `cortexm` and `synthetic-posix` have diverged too much to merge: bring over
+  one fix at a time, on a separate branch;
+- commit nothing until every configuration of section 13.4 has passed.
+
 ### 13.6 Status (2026-12-25)
 
 All 36 configurations of the `latest` group pass, 486 tests, the same count
@@ -1514,3 +1591,56 @@ Wi-Fi tests not built (firmware missing). The Milk-V Duo
 included. The CH32V307V-EVT (`riscv-ch32v307-evt-cmake-gcc-debug`, section 8.11): 10 of 10, USB included. The Raspberry Pi 3 B, AArch64 (`aarch64-rpi3b-cmake-gcc-debug`, section 8.3): 17 of 17, Ethernet included. AArch32 (`aarch32-rpi3b-cmake-gcc-debug`): 15 of 15, `rtos-apis` after a power cycle; run straight after another test, its image can be loaded incompletely (`TODO.md` item 17). The WeAct ESP32-C6-A (`riscv-esp32c6-weact-cmake-gcc-debug`,
 section 8.12): 20 of 20, Wi-Fi and the flash file system included. The other
 boards have not been run on this branch yet.
+
+### 13.7 Upstream updates of 2026-12-31
+
+Merged into the `smp-development-8.1` branches:
+
+| Repository | Upstream branch               | Up to      | New commits |
+| ---------- | ----------------------------- | ---------- | ----------- |
+| suite      | `development`                 | `dfa8177`  | 21          |
+| kernel     | `xpack-development-8.1-posix` | `df1162b6` | 5           |
+| `aarch32`  | `xpack-development`           | `980408d`  | 3           |
+| `aarch64`  | `xpack-development`           | `f0a3537`  | 3           |
+| `riscv`    | `xpack-development`           | `65a94d7`  | 3           |
+
+**Native and QEMU:** all 36 configurations pass, 570 tests: the 486 of section
+13.6 and the tutor's 42 lessons, in debug and in release. Two passed only on a
+rerun, both release builds: `cmsis-os-validator-qemu` of `aarch64-rpi-zero-2w`
+and `tutor-10-flags-4cpu-qemu` of `aarch64-rpi4b`.
+
+**Hardware** (debug builds, details in section 8):
+
+| Board                 | Result                                                   |
+| --------------------- | -------------------------------------------------------- |
+| Raspberry Pi 4 B      | tutor 42 of 42; other tests 20 of 20, two not run        |
+| Raspberry Pi Zero 2 W | AArch64, 15 of 15; USB and Wi-Fi not run                 |
+| Pico 2, Cortex-M      | 19 of 19 without USB, `rtos-apis` on the second try      |
+| Pico 2, RISC-V        | 21 of 21                                                 |
+| WeAct F411            | 5 of 5                                                   |
+| Milk-V Duo            | 21 of 21                                                 |
+| VisionFive 2 Lite     | 24 of 24, one on a rerun; the two Wi-Fi tests not built  |
+| Luckfox Lyra          | 19 of 19; the two keyboard tests (`kbd_forward`) not run |
+
+Not run with these updates: the Raspberry Pi 3 B, the Zero 2 W in AArch32, the
+MangoPi MQ-Pro, the CH32V307V-EVT and the WeAct ESP32-C6-A.
+
+**Port fixes,** on the branches `upstream-fixes-8.1`, not used by the suite:
+
+| Port              | Fix                                                       | Upstream  |
+| ----------------- | --------------------------------------------------------- | --------- |
+| `cortexm`         | stack size assertion in bytes                             | #4        |
+| `cortexm`         | unmatched diagnostic `pop`                                | #5        |
+| `cortexm`         | `is_priority_valid()` false for NMI and HardFault         | #6        |
+| `cortexm`         | stop when `SysTick_Config()` fails                        | #7        |
+| `cortexm`         | static fake thread at the start (smaller than upstream's) | #8        |
+| `cortexm`         | initial main stack pointer from `__stack`                 | #9        |
+| `cortexm`         | Cortex-M7 erratum 837070                                  | #12       |
+| `cortexm`         | `PSPLIM` set for the running thread, Armv8-M              | `78b6094` |
+| `synthetic-posix` | tick period in seconds and nanoseconds                    | #3        |
+| `synthetic-posix` | clock ticks do not nest                                   | #8        |
+
+With them, the 22 native and Cortex-M configurations they affect pass, the
+WeAct F411 passes 5 of 5 and the Pico 2 21 of 21 (section 8.5). Left out: the
+fixes these ports already have, the restructuring (`cortexm` #10 and #11,
+`synthetic-posix` #7), the MVE part of the FPU save, and a clang 20 warning.

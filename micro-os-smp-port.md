@@ -58,7 +58,7 @@ Here is the earlier table in its original layout, with the GitHub details added:
 ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┼────────────────────────────────────────────┤
 │ Suite: micro-os-plus-iii-suite                             │ set as upstream; branch not checked                  │ set as upstream; branch not checked        │
 ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┼────────────────────────────────────────────┤
-│ Kernel: micro-os-plus-iii                                  │ xpack-development-8.1-posix, eeccccf4, merged 25 Dec │ xpack-development, 116dd953, merged 29 Dec │
+│ Kernel: micro-os-plus-iii                                  │ xpack-development-8.1-posix, df1162b6, merged 31 Dec │ xpack-development, 116dd953, merged 29 Dec │
 ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┼────────────────────────────────────────────┤
 │ AArch64 port: micro-os-plus-iii-architecture-aarch64-xpack │ set as upstream; no merge commit found               │ set as upstream; no merge commit found     │
 ├────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┼────────────────────────────────────────────┤
@@ -110,4 +110,4 @@ dan-maio/micro-os-plus-iii                           (your fork)
 
 - Not in upstream's main branches: when last fetched, xpack-development and xpack did not contain these commits.
 - "8.1" is only in the branch name: package.json still says 7.2.0-pre.1, and your merge message calls it 8.0.0.
-- Upstream has moved: the 8.1 branch is now at df1162b6, and your fork has everything up to eeccccf4. I haven't fetched or merged the newer commits.
+- Update, 31 Dec: upstream's 8.1 branch up to df1162b6 is merged, tested and committed on smp-development-8.1. HOWTO.md section 13.7 has the commits and the results. The tables above show the state of 27 to 30 Dec, except the kernel's upstream row.
