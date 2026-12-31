@@ -330,6 +330,17 @@ unavailable`: another program had just opened it, most likely ModemManager,
     Fixed in the kernel repository (`d7ae9d23`): the console is opened at the
     first write. Results in `HOWTO.md`, section 8.5.
 
+19. **Six patches of the RP2350 OS projects, to be tested.** On 2027-01-01 they
+    were put on local branches `os-patches-8.1`, made from
+    `smp-development-8.1`, not merged and not pushed: `rtos` (hooks at a context
+    switch, `e5006d7f`; core 1 of the RISC-V Pico 2 starts with `mscratch` 0,
+    `0524c792`; weak C++ exception globals, `48298a25`), `cortexm` (`734dcbe`: the
+    save of a thread without privilege) and `riscv` (`d8ee086`, `a94c133`:
+    applications in U-mode, frames kept off an M-mode thread's stack). To do:
+    QEMU, at least the native, Cortex-M and RISC-V configurations; the Pico 2 on
+    the board, Arm and RISC-V; then merge, and the two projects no longer patch
+    µOS++.
+
 ## Reminders
 
 - One suite is active on a machine at a time: the machine-wide `xpm link`
