@@ -957,6 +957,14 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
 - 2026-12-31, the **WeAct RP2350 board**, on the `smp-development-8.1` branches
   with the `scheduler::locked()` fix of the port (`0d0ff0e`, section 13.7), debug
   build, same probe: the 19 cases without USB passed at the first try.
+- 2026-12-31, the hang of `rtos-apis` solved (`TODO.md` item 18; kernel
+  `d7ae9d23`), debug builds, same probe. OpenOCD's standard input was a full
+  socket that nothing reads, which made `mutex-stress` hang before the fix. The
+  WeAct RP2350 board passed the 19 cases without USB, and a **Raspberry Pi Pico
+  (RP2040, `cortexm-pico`)** its 18 cases without USB, each at the first try.
+  The `printf()` text of `rtos-apis` and `mutex-stress` is now in the log; before,
+  only the `RESULT:` line was. Under QEMU, `cortexm-pico2`, `cortexm-pico` and
+  `cortexm-pico2-rp2350b-psram` pass, debug and release, 30 of 30.
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no

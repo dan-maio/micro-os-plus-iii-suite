@@ -311,14 +311,18 @@ unavailable`: another program had just opened it, most likely ModemManager,
     check on it alone blocks every run. Open: why that write fails on this
     board, and a reliable check that the load is complete (for example, a
     read-back of the image's end) in `cmake/uos-hwd.tcl`.
-18. **`rtos-apis` sometimes hangs on the Pico 2, Cortex-M.** On 2026-12-31
-    (`cortexm-pico2-cmake-gcc-debug`) it hung until the 300 s time limit in 2 of
-    3 full runs, the first of them without the port fixes of
-    `upstream-fixes-8.1`, so they are not the cause; in the other of the two,
-    `mutex-stress`, run next, hung as well. Core 0 was waiting in a semihosting
-    `SYS_WRITE` (`semihosting.h:120`) at the first line of the test's output,
-    with no fault. No power cycle was needed: the later runs passed. Open: the
-    cause, on the board's side or in OpenOCD or the probe.
+18. **Solved: `rtos-apis` sometimes hung on the Pico 2, Cortex-M.** On
+    2026-12-31 (`cortexm-pico2-cmake-gcc-debug`) it hung until the 300 s time
+    limit in 2 of 3 full runs; in one of them `mutex-stress`, run next, hung as
+    well. That one was examined: core 0 was waiting in a semihosting
+    `SYS_WRITE` at the first line of the test's output, with no fault. Cause:
+    the board programs of `cortexm-pico` and `cortexm-pico2` replace the
+    kernel's startup and never called `initialise_monitor_handles()`, so
+    `printf()` wrote to handle 0, which for OpenOCD is its own standard input.
+    The text was lost, and when that input was a socket that nothing read, it
+    filled up and the write blocked. Reproduced on demand with such an input.
+    Fixed in the kernel repository (`d7ae9d23`): the console is opened at the
+    first write. Results in `HOWTO.md`, section 8.5.
 
 ## Reminders
 
