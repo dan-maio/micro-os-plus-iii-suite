@@ -954,6 +954,9 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   With the port fixes of the `upstream-fixes-8.1` branch added: 21 of 21, USB
   CDC and HID included, in a repeated run; the run before it hung in
   `rtos-apis`, then in `mutex-stress`.
+- 2026-12-31, the **WeAct RP2350 board**, on the `smp-development-8.1` branches
+  with the `scheduler::locked()` fix of the port (`0d0ff0e`, section 13.7), debug
+  build, same probe: the 19 cases without USB passed at the first try.
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
@@ -1644,3 +1647,19 @@ With them, the 22 native and Cortex-M configurations they affect pass, the
 WeAct F411 passes 5 of 5 and the Pico 2 21 of 21 (section 8.5). Left out: the
 fixes these ports already have, the restructuring (`cortexm` #10 and #11,
 `synthetic-posix` #7), the MVE part of the FPU save, and a clang 20 warning.
+
+**Port fix after the merge,** on `smp-development-8.1` of `cortexm` (`0d0ff0e`),
+used by the suite: `scheduler::locked()` of the dual-core variants (RP2350,
+RP2040, dual Cortex-M33) reads the core number and that core's lock state with
+the interrupts masked. Before, a thread that moved to the other core between the
+two reads got the wrong core's state, and an assertion of the kernel
+(`clock::sleep_for()`) could stop the system; seen once, with another project
+under a QEMU model of the RP2350. The RISC-V port did this already, and the
+single-core variant does not need it.
+
+With it, `cortexm-pico2`, `2xcortex-m33`, `cortexm-pico`,
+`cortexm-pico2-rp2350b-psram` and `pico2-1cpu` pass under QEMU, debug and
+release, 46 of 46, and a WeAct RP2350 board passes the 19 Cortex-M cases without
+USB at the first try (debug build). These tests never showed the fault, so they
+show no regression only. It is not the cause of the `rtos-apis` hang (`TODO.md`
+item 18): that test is a single-core build.
