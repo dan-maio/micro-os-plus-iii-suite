@@ -24,7 +24,8 @@ shared steps.
 | the five ports (`targets/architectures/*`)    | `smp-development-8.1` | the commit `smp` records                                  |
 
 The last update from upstream (2026-12-31: the commits, the results, the port
-fixes) is in HOWTO section 13.7; add a section like it for the next one.
+fixes) is in HOWTO section 13.7, and the kernel patches added after it in 13.8;
+add a section like them for the next one.
 
 Upstream's suite branch is `development`; upstream's kernel branch is
 `xpack-development-8.1-posix` (the POSIX layer with the `__posix_` names,
@@ -58,8 +59,9 @@ port contract version 2, issue #207). There is **no** upstream branch named
    `install-latest`, `link-dependencies-latest`, `check-groups`, `check-links`,
    then the whole `latest` group with `run-latest.sh`: native POSIX and every
    emulated platform, debug and release. One rerun of a failed case is
-   allowed (the known intermittent QEMU failure, `TODO.md` item 5); a second failure of the
-   same case is a real failure.
+   allowed (the known intermittent QEMU failure, `TODO.md` item 5); a second
+   failure of the same case is a real failure, and so is any failure of
+   `cmsis-os-validator` (item 6, solved).
 6. **Publish, only if all pass.** If and only if every configuration passed:
    commit and push each dan-maio repository on `smp-development-8.1`, a
    submodule before the suite, `check-secrets.sh` before every commit. If any
@@ -95,7 +97,8 @@ Modes, named in the request (the default is the full procedure):
    (`os-sched.h`, `os-core.cpp`, `os-thread.cpp`, `os-idle.cpp`) keep
    upstream's structure with the SMP per-CPU parts added back; every
    `scheduler::critical_section` of a kernel object becomes
-   `kernel_critical_section`; the rest takes upstream's version.
+   `kernel_critical_section`; the rest takes upstream's version. The patches of
+   HOWTO section 13.8 stay (the skill lists them).
 4. **Semantic conflicts escalate.** When the SMP code implies a change to
    upstream's single-core behaviour — a difference of meaning, not a text
    conflict — do not choose silently. State the problem, propose at least two

@@ -122,6 +122,13 @@ Resolve with the agent's rules, in this order:
    - every `scheduler::critical_section` of a kernel object becomes
      `kernel_critical_section`;
    - the rest: upstream's version.
+   - Changes of this line that a merge must not lose (HOWTO section 13.8):
+     `thread::resume()` sends an IPI to an idle CPU; `scheduler::cpu_online()`;
+     the mutex constructed before the scheduler takes no kernel lock; and in the
+     ports `aarch32` and `aarch64`, `interrupts::uncritical_section::enter()`
+     unmasks the interrupts only outside a handler (`in_handler_mode ()`). The
+     tests that catch a loss: `smp-wake-test` (a board only),
+     `smp-cpu-online-test`, and `cmsis-os-validator`.
 3. **Semantic conflicts escalate.** When the SMP code implies a change to
    upstream's single-core behaviour (a difference of meaning, not a text
    conflict), state the problem, propose at least two solutions with their

@@ -61,7 +61,7 @@ A case passes on its `RESULT: PASS` line. The AArch boards first run a
 `-hwd-reset` fixture; if it cannot reach the board, the test is not run (a
 power or cable problem, not a test failure).
 
-## Boards (HOWTO section 8; counts of 2026-12)
+## Boards (HOWTO section 8; counts of 2026-12-31, `smp-development-8.1`)
 
 | Board                 | Configuration                                | Tests   | Probe / notes                                                                               |
 | --------------------- | -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
@@ -77,14 +77,32 @@ power or cable problem, not a test failure).
 | CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 10      | WCH OpenOCD in `~/.local/openocd-wch` (found at `setup`)                                    |
 | WeAct ESP32-C6-A      | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials                  |
 
-Check the counts with `ctest -N -L hwd`; they change with the tests.
+Check the counts with `ctest -N -L hwd`; they change with the tests. The `smp`
+branch does not have `smp-wake-test` and `smp-cpu-online-test`. The Pi 4 B's
+count is without the tutor's 42 cases, the VisionFive 2's is 26 without the Wi-Fi
+firmware file.
+
+## Before a run
+
+1. The user has said that this board is on; the probe with its serial number is
+   on the bus (`lsusb`, `/sys/bus/usb/devices/*/serial`).
+2. No other `ctest`, `openocd` or `ninja` runs. Note which ports a `tio` holds
+   (`pgrep -af '^tio '`): it must not be the one a USB serial test will get.
+3. The build has ended without an error. After a change of a kernel or port
+   header it takes minutes (the Pi 4 B with its tutor has 5200 steps), and the
+   console stays silent until the first test starts: tell the user.
+4. The test commands name the right OpenOCD
+   (`ctest --test-dir build/$C -N -V -L hwd | grep 'Test command'`).
+
+When every case fails within a second or two, no test has run: read one log
+before blaming the board.
 
 ## Both branches
 
 The procedure is the same on `smp` and `smp-development-8.1`; record each
 result under the branch it ran on (HOWTO 8 per board, and 13.6 for
 `smp-development-8.1`, with the suite and kernel commits; 13.7 for the upstream
-update of 2026-12-31). Facts from the
+update and 13.8 for the kernel patches of 2026-12-31). Facts from the
 2026-12-25 runs on `smp-development-8.1`:
 
 - **A new clone lacks the git-ignored files** (`wifi-credentials.h`, Wi-Fi
@@ -124,6 +142,18 @@ Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
   test: ask the user to reset the board, then repeat that test.
 - **Pi 4 tutor:** 42 more cases, `tutor-NN-name-Ncpu`; lessons 19 and 21 have
   their own `run.sh` (HOWTO 8.1).
+- **Pi 4 B, everything (66 cases):** first the 60 that need nothing from the PC,
+  `ctest --test-dir build/$C -L hwd -E 'eth-tcp-server|usb_big_test|tutor-(19|21)-' -V`
+  (21 min); then `usb_big_test` and `eth-tcp-server` with their host programs,
+  and lessons 19 and 21 with `run.sh 1cpu` and `run.sh 4cpu`. It needs the
+  Ethernet cable and the USB-C port on the PC. Set `TMPDIR` to the scratchpad:
+  the `run.sh` scripts write their logs and files there.
+- **Pico 2, Arm (23 cases):** CTest does not start the PC side of the two USB
+  tests. Run the others with `-E usb`; then start each USB case, wait for its
+  device (`cafe:4013` CDC, `cafe:4012` HID), and run
+  `platforms/riscv-pico2/usb-host.py cdc` or `hid`.
+- **After a switch from Arm to RISC-V**, ask the user to power-cycle the board
+  before the first test.
 - **`--- core N: resumed after a served semihosting call ---`** (AArch64 boards)
   is normal: `uos-hwd.tcl` freed a core that OpenOCD had left halted.
 - **RISC-V Pico 2, every case fails at once**, OpenOCD not finding
