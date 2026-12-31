@@ -749,6 +749,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   build: 21 of 21 at the first try, `smp-wake-test` and `smp-cpu-online-test`
   included; the validator passed a second time as well. The USB and Ethernet
   tests and the tutor were not run.
+- 2026-12-31, the same sources, a second and complete run, debug build: 66 of 66
+  at the first try, every reset fixture included. The 60 cases that need nothing
+  from the PC in one run (21 min; 38 of them the tutor's); then `usb_big_test`
+  (8 MiB, echo identical), `eth-tcp-server` (CRC-32 `15aff1b5`, 71.9 Mbit/s each
+  way), lesson 19 (512 KiB over USB, read back identical) and lesson 21 (100 of
+  100 answers right, round trip 1.8 ms at the median), the lessons for one and
+  for four CPUs.
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (20 tests each)
@@ -983,6 +990,9 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
 - 2026-12-31, the **Pico 2**, with the kernel patches of section 13.8, from a
   scratch copy, before they were merged, debug build: 19 of 19 without USB, and
   `smp-wake-test` and `smp-cpu-online-test`.
+- 2026-12-31, the **Pico 2**, on the `smp-development-8.1` branches (kernel
+  `c54ae076`, section 13.8), debug build, same probe: 23 of 23 at the first try
+  (21 in one run, then CDC and HID with their host scripts; HID without `sudo`).
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
@@ -1060,6 +1070,13 @@ needs no board.
   section 13.7 merged, debug build, the same OpenOCD and probe: 21 of 21, USB
   CDC and HID included. The first attempt found the board in Arm mode, because
   its flash held an Arm image (section 8.5, "Arm or RISC-V").
+- 2026-12-31, the **Pico 2**, with the kernel of section 13.8 (`c54ae076`), debug
+  build, the same OpenOCD and probe: 21 of 21, USB CDC and HID included. An
+  attempt just before it failed in all 21 cases without reaching the board
+  (`Can't find target/rp2350-riscv.cfg`): the build folder had been configured
+  while the external disk was not mounted, so the cases used the xPack OpenOCD.
+  Mount the disk, configure again (`cmake build/<C>`), and check that
+  `ctest --test-dir build/<C> -N -V -L hwd` shows the Raspberry Pi OpenOCD.
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 28 tests)
 
@@ -1112,7 +1129,12 @@ exit 2)`); rerun the test alone.
   and passed on a rerun.
 - 2026-12-31, with the kernel patches of section 13.8, from a scratch copy, debug
   build, `UOS_VF2_PROBE=picoprobe`: `smp-wake-test` and `smp-cpu-online-test`, 4
-  of 4 each, and `mutex-stress`. The other tests were not repeated.
+  of 4 each, and `mutex-stress`.
+- 2026-12-31, the same patches merged (kernel `c54ae076`), debug build, same
+  probe, without the Wi-Fi firmware: 25 of 26 at the first try.
+  `smp-test-usb-cdc-file` failed once on the PC side (`bad reply header`: the
+  first 140 bytes of the board's reply were missing), then passed 6 of 6 alone;
+  the cause is not proven (`TODO.md` item 9).
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -1739,17 +1761,16 @@ configurations: 336 passed, 26 skipped (they need a board), 0 failed. The
 configurations passed with the new tests too; the other Cortex-M ones were not
 repeated.
 
-**Hardware** (debug builds, without the USB and network tests, details in
-section 8):
+**Hardware** (2026-12-31, debug builds, details in section 8):
 
-| Board                 | Result                                    | Port fix included |
-| --------------------- | ----------------------------------------- | ----------------- |
-| Raspberry Pi 4 B      | 21 of 21                                  | yes               |
-| Raspberry Pi Zero 2 W | AArch64 17 of 17, AArch32 17 of 17        | yes               |
-| Luckfox Lyra          | 15 of 15                                  | yes               |
-| Pico 2, Cortex-M      | 19 of 19 and the two new tests            | not concerned     |
-| PiZero                | 12 of 12 and the two new tests            | not concerned     |
-| VisionFive 2 Lite     | the two new tests and `mutex-stress` only | not concerned     |
+| Board                 | Result                                                     | Not run                   |
+| --------------------- | ---------------------------------------------------------- | ------------------------- |
+| Raspberry Pi 4 B      | 24 of 24, and the tutor 42 of 42                           |                           |
+| Raspberry Pi Zero 2 W | AArch64 17 of 17, AArch32 17 of 17                         | USB, 2 Wi-Fi              |
+| Luckfox Lyra          | 15 of 15                                                   | 8 USB and interrupt tests |
+| Pico 2, Cortex-M      | 23 of 23                                                   |                           |
+| Pico 2, RISC-V        | 21 of 21                                                   |                           |
+| VisionFive 2 Lite     | 26 of 26, `smp-test-usb-cdc-file` on a rerun (section 8.8) | 2 Wi-Fi                   |
+| PiZero                | 14 of 14 (from a scratch copy, before the merge)           | 2 USB                     |
 
-Not run with these changes: the Raspberry Pi 3 B, the Pico 2 in RISC-V mode, and
-the rest of the VisionFive 2 Lite's tests.
+Not run with these changes: the Raspberry Pi 3 B on the board.

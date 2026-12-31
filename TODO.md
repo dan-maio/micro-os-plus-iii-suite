@@ -231,6 +231,13 @@ unavailable`: another program had just opened it, most likely ModemManager,
    Seen again on 2026-12-31, on the VisionFive 2 Lite, same test: no other
    program had the port open when looked at a little later, ModemManager was
    running, and the rerun passed.
+   A related failure the same day, on the same board: `smp-test-usb-cdc-file`
+   ended with `bad reply header`, once; the first 140 bytes of the board's reply
+   (the 12-byte header and 128 bytes of the file) did not reach the host script,
+   and the rest was in order. A `tio` had been open on `/dev/ttyACM1`, the name
+   the device then got, shortly before the run, and may have read them; 6 of 6
+   runs without it passed. Not proven: a loss in the board's USB driver would
+   look the same. If it comes back with no other program on the port, look there.
 
 10. **Lyra tests that pass without their PC side.** On 2026-12-13
     `smp_test6` reported `RESULT: PASS` in a full run in which its host tool

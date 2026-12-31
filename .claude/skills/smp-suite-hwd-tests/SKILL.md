@@ -126,6 +126,12 @@ Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
   their own `run.sh` (HOWTO 8.1).
 - **`--- core N: resumed after a served semihosting call ---`** (AArch64 boards)
   is normal: `uos-hwd.tcl` freed a core that OpenOCD had left halted.
+- **RISC-V Pico 2, every case fails at once**, OpenOCD not finding
+  `target/rp2350-riscv.cfg`: the build folder was configured while the disk with
+  the Raspberry Pi OpenOCD was not mounted. Mount it, `cmake build/<C>`, and
+  check the command with `ctest -N -V -L hwd` before the run.
+- **USB serial tests:** no `tio` may wait on the `/dev/ttyACM<n>` the board's
+  device gets; it can take the first bytes (`TODO.md` item 9).
 - **Lyra, no answer to the reset fixture** (`did not reach the board`): ask the
   user to power-cycle the board, then repeat the cases marked `Not Run`.
 - **Lyra:** `smp_test6` and `smp_test7` need `usb_test_host`, started 5 s after
