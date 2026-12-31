@@ -573,7 +573,7 @@ cd ../..
 ```
 
 A known intermittent QEMU failure under heavy load is rerun alone (`TODO.md`
-items 5 and 6). The boards, if the change can affect them, as in `HOWTO.md`
+item 5). The boards, if the change can affect them, as in `HOWTO.md`
 chapter 8.
 
 ### 5.8 Commit and push
@@ -765,7 +765,7 @@ cd ../..
 - `test-latest` runs 36 configurations (native GCC and clang, and every QEMU
   platform, in Debug and Release) and takes hours. Every line printed by the
   `grep` must say `100% tests passed`. A QEMU test that fails only under heavy
-  load is rerun alone (`TODO.md` items 5 and 6).
+  load is rerun alone (`TODO.md` item 5).
 
 #### Block D — commit, and give the machine back
 

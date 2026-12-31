@@ -197,10 +197,11 @@ keep going after a failure.
 
 ## Known intermittent failures
 
-They pass on a rerun; record them as "passed on retry" (`TODO.md` items 5 to 7):
+They pass on a rerun; record them as "passed on retry" (`TODO.md` items 5 and 7;
+item 6, the validator, is fixed on `smp-development-8.1` only):
 
-- the CMSIS RTOS validator (`RV_MsgQueue`, `RV_MailQueue`) under QEMU on
-  `aarch32-rpi3b` and `aarch64-rpi4b`;
+- on the `smp` branches only, the CMSIS RTOS validator (`RV_MsgQueue`,
+  `RV_MailQueue`) under QEMU on the Raspberry Pi platforms;
 - `smp-pipeline-test-qemu` stalls or times out on `aarch32-rpi3b`,
   `aarch32-rpi-zero-2w`, `aarch64-rpi3b` release (QEMU only, never on the
   boards);

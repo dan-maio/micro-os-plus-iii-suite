@@ -17,11 +17,11 @@ shared steps.
 
 ## The line you work on
 
-| What                                             | Branch                | Made from                                                  |
-| ------------------------------------------------ | --------------------- | ---------------------------------------------------------- |
-| suite (`dan-maio/micro-os-plus-iii-suite`)       | `smp-development-8.1` | `smp`                                                      |
-| kernel (`rtos`, `dan-maio/micro-os-plus-iii`)    | `smp-development-8.1` | `smp-2026-11-27` + upstream `xpack-development-8.1-posix`  |
-| the five ports (`targets/architectures/*`)       | `smp-development-8.1` | the commit `smp` records                                   |
+| What                                          | Branch                | Made from                                                 |
+| --------------------------------------------- | --------------------- | --------------------------------------------------------- |
+| suite (`dan-maio/micro-os-plus-iii-suite`)    | `smp-development-8.1` | `smp`                                                     |
+| kernel (`rtos`, `dan-maio/micro-os-plus-iii`) | `smp-development-8.1` | `smp-2026-11-27` + upstream `xpack-development-8.1-posix` |
+| the five ports (`targets/architectures/*`)    | `smp-development-8.1` | the commit `smp` records                                  |
 
 The last update from upstream (2026-12-31: the commits, the results, the port
 fixes) is in HOWTO section 13.7; add a section like it for the next one.
@@ -58,7 +58,7 @@ port contract version 2, issue #207). There is **no** upstream branch named
    `install-latest`, `link-dependencies-latest`, `check-groups`, `check-links`,
    then the whole `latest` group with `run-latest.sh`: native POSIX and every
    emulated platform, debug and release. One rerun of a failed case is
-   allowed (the two known intermittent QEMU failures); a second failure of the
+   allowed (the known intermittent QEMU failure, `TODO.md` item 5); a second failure of the
    same case is a real failure.
 6. **Publish, only if all pass.** If and only if every configuration passed:
    commit and push each dan-maio repository on `smp-development-8.1`, a
@@ -67,12 +67,12 @@ port contract version 2, issue #207). There is **no** upstream branch named
 
 Modes, named in the request (the default is the full procedure):
 
-| Mode        | What it does                                              |
-| ----------- | --------------------------------------------------------- |
-| `full`      | steps 1 to 6                                              |
-| `integrate` | steps 1 to 4 (merge and build, no test run)               |
-| `test`      | steps 5 to 6 on an existing suite                         |
-| `status`    | only the checks of `smp-suite-status` on this line        |
+| Mode        | What it does                                       |
+| ----------- | -------------------------------------------------- |
+| `full`      | steps 1 to 6                                       |
+| `integrate` | steps 1 to 4 (merge and build, no test run)        |
+| `test`      | steps 5 to 6 on an existing suite                  |
+| `status`    | only the checks of `smp-suite-status` on this line |
 
 ## The resolution rules (always)
 
@@ -114,7 +114,7 @@ Modes, named in the request (the default is the full procedure):
   `smp-suite-hwd-tests`); never kill processes you did not start.
 - No hardware tests unless asked; this agent's tests are native and QEMU.
 - Never `build` before `setup`; never delete a build folder; never two `xpm
-  install` at once; never `npm version` in `rtos`.
+install` at once; never `npm version` in `rtos`.
 - Git 2.56.1 needs
   `export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.commitGraph GIT_CONFIG_VALUE_0=false`.
 - Documents: British English, no contractions, "folder" not "directory".

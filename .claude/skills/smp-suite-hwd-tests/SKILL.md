@@ -65,13 +65,13 @@ power or cable problem, not a test failure).
 
 | Board                 | Configuration                                | Tests   | Probe / notes                                                                               |
 | --------------------- | -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| Raspberry Pi 4 B      | `aarch64-rpi4b-cmake-gcc`                    | 22      | CMSIS-DAP (Pico debugprobe) or J-Link; SD with `config.txt` of 8.1; Ethernet, USB host apps |
-| Raspberry Pi Zero 2 W | `aarch32-` / `aarch64-rpi-zero-2w-cmake-gcc` | 18 each | `PROBE=jlink` (default), `olimex`, `cmsis-dap`                                              |
-| Raspberry Pi 3 B      | `aarch32-rpi3b` (15), `aarch64-rpi3b` (17)   |         | Ethernet tests (`eth-net`, `eth-tcp-server`) on AArch64 need the LAN and a host script      |
-| Luckfox Lyra          | `aarch32-luckfox-lyra-cmake-gcc`             | 21      | RK3506                                                                                      |
-| Pico 2, Arm           | `cortexm-pico2-cmake-gcc`                    | 21      | Raspberry Pi Debug Probe                                                                    |
+| Raspberry Pi 4 B      | `aarch64-rpi4b-cmake-gcc`                    | 24      | CMSIS-DAP (Pico debugprobe) or J-Link; SD with `config.txt` of 8.1; Ethernet, USB host apps |
+| Raspberry Pi Zero 2 W | `aarch32-` / `aarch64-rpi-zero-2w-cmake-gcc` | 20 each | `PROBE=jlink` (default), `olimex`, `cmsis-dap`                                              |
+| Raspberry Pi 3 B      | `aarch32-rpi3b` (17), `aarch64-rpi3b` (19)   |         | Ethernet tests (`eth-net`, `eth-tcp-server`) on AArch64 need the LAN and a host script      |
+| Luckfox Lyra          | `aarch32-luckfox-lyra-cmake-gcc`             | 23      | RK3506                                                                                      |
+| Pico 2, Arm           | `cortexm-pico2-cmake-gcc`                    | 23      | Raspberry Pi Debug Probe                                                                    |
 | Pico 2, RISC-V        | `riscv-pico2-cmake-gcc`                      | 21      | the Raspberry Pi OpenOCD (found in `~/.pico-sdk`, here on the external disk)                |
-| VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 26      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
+| VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 28      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
 | MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file                                                                 |
 | Milk-V Duo            | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle       |
 | CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 10      | WCH OpenOCD in `~/.local/openocd-wch` (found at `setup`)                                    |
@@ -124,6 +124,10 @@ Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
   test: ask the user to reset the board, then repeat that test.
 - **Pi 4 tutor:** 42 more cases, `tutor-NN-name-Ncpu`; lessons 19 and 21 have
   their own `run.sh` (HOWTO 8.1).
+- **`--- core N: resumed after a served semihosting call ---`** (AArch64 boards)
+  is normal: `uos-hwd.tcl` freed a core that OpenOCD had left halted.
+- **Lyra, no answer to the reset fixture** (`did not reach the board`): ask the
+  user to power-cycle the board, then repeat the cases marked `Not Run`.
 - **Lyra:** `smp_test6` and `smp_test7` need `usb_test_host`, started 5 s after
   `2207:0019` appears; its own result counts, not only the board's (`TODO.md`
   item 10). `smp_test7` then waits up to 20 minutes for the user's `y` on the

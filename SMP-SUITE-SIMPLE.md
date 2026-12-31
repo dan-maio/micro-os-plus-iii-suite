@@ -271,5 +271,5 @@ Done.
 | `check-links` says a link points to another folder | Run `xpm run xpm-link-submodules` at the root of this suite, then again `xpm run check-links -C rtos/tests`. |
 | B3 is refused (`non-fast-forward`)                 | Someone committed to the fork's `development` or `master`. Stop and find out what.                           |
 | B5 says a folder has uncommitted or unpushed work  | Finish and push that work in the repository first, then run B5 again.                                        |
-| One QEMU test fails, and passes when run again     | Known (`TODO.md` items 5 and 6). Run that configuration again: `xpm run test-<platform>-cmake-gcc`.          |
+| One QEMU test fails, and passes when run again     | Known (`TODO.md` items 5 and 7). Run that configuration again: `xpm run test-<platform>-cmake-gcc`.          |
 | You want to give up the merge                      | `git merge --abort`, then `git submodule update --init --recursive`.                                         |

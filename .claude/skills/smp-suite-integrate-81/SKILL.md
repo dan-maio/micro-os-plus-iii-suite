@@ -199,10 +199,10 @@ done
 ```
 
 A passing configuration ends with `100% tests passed, 0 tests failed out of
-<n>`. One rerun of a failed case is allowed (the two known intermittent QEMU
-failures: the AArch64 `smp-pipeline-test-qemu` timer stall, and the
-`aarch64-rpi4b` validator; HOWTO 13.7 has two more, seen once each); a second
-failure of the same case is a real
+<n>`. One rerun of a failed case is allowed (the known intermittent QEMU
+failure: the AArch64 `smp-pipeline-test-qemu` timer stall; HOWTO 13.7 has one
+more, `tutor-10-flags-4cpu-qemu`, seen once; the validator's is fixed, HOWTO
+13.8, so a new one is a real failure); a second failure of the same case is a real
 failure.
 
 ## Step 6: publish, only if all pass

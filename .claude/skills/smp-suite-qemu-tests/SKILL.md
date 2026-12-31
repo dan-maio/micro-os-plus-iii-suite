@@ -92,16 +92,18 @@ If `ctest` cannot find QEMU, put the folder's tools first:
 ## Judging the results
 
 - PASS only with the CTest line `100% tests passed`.
-- **Known intermittent failures** (`TODO.md` items 5 to 7). A rerun normally
+- **Known intermittent failures** (`TODO.md` items 5 and 7). A rerun normally
   passes; record "passed on retry" and name the case:
-  - `cmsis-os-validator` (`RV_MsgQueue`, `RV_MailQueue`) under QEMU on
-    `aarch32-rpi3b` and `aarch64-rpi4b`;
   - `smp-pipeline-test-qemu` stalls or times out on `aarch32-rpi3b`,
     `aarch32-rpi-zero-2w` and `aarch64-rpi3b` release (QEMU only);
-  - on 2026-12-31, once each, release builds: `cmsis-os-validator-qemu` on
-    `aarch64-rpi-zero-2w` and `tutor-10-flags-4cpu-qemu` on `aarch64-rpi4b`;
+  - on 2026-12-31, once, release build: `tutor-10-flags-4cpu-qemu` on
+    `aarch64-rpi4b`;
   - `smp-pipeline-test-host` crashes now and then on the native gcc debug and
     clang release builds.
+- **`cmsis-os-validator` is no longer on that list**: its intermittent failure
+  (`RV_MsgQueue`, `RV_MailQueue`) was a fault of the AArch32 and AArch64 ports,
+  fixed on 2026-12-31 on `smp-development-8.1` (`TODO.md` item 6). There, a new
+  failure is a new fault: report it. The `smp` branches do not have the fix.
 - A failure the rerun does not fix: report the case names, a short extract of
   the failed output (`$D/<config>.log.rerun`), and the log path. Do not
   delete the build folder, and do not change sources to make it pass unless
@@ -120,4 +122,6 @@ commit tested; "no hardware test was run". Results from earlier runs, for
 comparison: 2026-12-19, 36 configurations, 486 tests, 0 failed, 0 retries;
 2026-12-31, on `smp-development-8.1` with upstream's updates, 36 configurations,
 570 tests (the 486 and the Pi 4 tutor's 42, debug and release), 0 failed,
-2 passed on retry.
+2 passed on retry; the same day, with the kernel patches of HOWTO 13.8, 570
+tests, 0 failed, 0 retries (`smp-cpu-online-test`, added after it, makes 10
+more).

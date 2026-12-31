@@ -227,7 +227,7 @@ xpm run test-latest
 ```
 
 It stops at the first failing configuration. A known intermittent QEMU failure
-(`TODO.md` items 5 and 6) is rerun, then the configurations left are run one
+(`TODO.md` item 5) is rerun, then the configurations left are run one
 by one.
 
 **4.2 One configuration** (debug, then release):

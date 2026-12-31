@@ -404,7 +404,7 @@ package-lock.json` and `git add package-lock.json`), then `npm install`
 
 5. **Run the tests** (section 5): at least the native and every QEMU platform
    (`xpm run test-latest`; a known intermittent QEMU failure is rerun, `TODO.md`
-   items 5 and 6). `test-latest` stops at the first failing configuration:
+   item 5). `test-latest` stops at the first failing configuration:
    continue as section 5 says, with the pair actions or with `setup`, `build`
    and `test` for each configuration left, never `build` alone on a folder
    that was not set up.
@@ -668,7 +668,7 @@ The counts are the hardware tests that passed on 2026-12-03, debug builds. `<C>`
 is the board's `-cmake-gcc-debug` configuration; every command is run from
 `rtos/tests`.
 
-### 8.1 Raspberry Pi 4 B (`aarch64-rpi4b`, 22 tests)
+### 8.1 Raspberry Pi 4 B (`aarch64-rpi4b`, 24 tests)
 
 - **Board:** its SD card boots the µOS++ JTAG-enabled firmware; Ethernet cable
   to the LAN; the USB-C port to the PC for `usb_big_test`.
@@ -745,9 +745,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   first load of lesson 19 for four CPUs broke the debug link (`Invalid ACK`),
   and the case passed after a reset of the board. Of the 22 tests above, 20 of
   20; `usb_big_test` and `eth-tcp-server` were not run.
+- 2026-12-31, on the `smp-development-8.1` branches (kernel `c54ae076`, ports `56ca57b` and `ab34bbe`, section 13.8), debug
+  build: 21 of 21 at the first try, `smp-wake-test` and `smp-cpu-online-test`
+  included; the validator passed a second time as well. The USB and Ethernet
+  tests and the tutor were not run.
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
-### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
+### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (20 tests each)
 
 - **Board:** the SD card's `config.txt` must boot the port's width
   (`arm_64bit=0` for `aarch32-rpi-zero-2w`, `arm_64bit=1` for
@@ -817,9 +821,13 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
 - 2026-12-31, `aarch64-rpi-zero-2w`, on the `smp-development-8.1` branches with
   the upstream updates of section 13.7 merged, debug build, `PROBE=cmsis-dap`:
   15 of 15, again without `usb_test` and the two Wi-Fi tests.
+- 2026-12-31, AArch64 and then AArch32, on the `smp-development-8.1` branches
+  (kernel `c54ae076`, ports `56ca57b` and `ab34bbe`, section 13.8), debug builds, `PROBE=cmsis-dap`: 17 of 17 each, at the first
+  try, `smp-wake-test` and `smp-cpu-online-test` included; the validator passed 3
+  of 3 on each. `usb_test` and the two Wi-Fi tests were not run.
 - More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
-### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
+### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 17 tests, `aarch64-rpi3b` 19 tests)
 
 As the Zero 2 W (8.2): same probes and SD-card rule (`arm_64bit=1` for
 `aarch64-rpi3b`). No USB gadget test: the BCM2837's DWC2 port is wired to
@@ -878,7 +886,7 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   board before `rtos-apis`. `smp-pro-cons-test` passed on a rerun alone: its
   first attempt stopped before loading (`Invalid ACK`, core 3 not examined).
 
-### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 21 tests)
+### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 23 tests)
 
 - **Board:** its USB1 port to the PC for the USB tests.
 - **Probe:** WCH-Link in CMSIS-DAP mode. Run the Lyra **alone**, with no other
@@ -926,8 +934,15 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   after a few retried `LIBUSB_ERROR_TIMEOUT`); `smp_test7` with an 8000-byte
   text file (echo identical) and `y` on the console. `smp_test_int3` and
   `smp_test_int4` were not run: they need `kbd_forward`.
+- 2026-12-31, on the `smp-development-8.1` branches (kernel `c54ae076`, ports `56ca57b` and `ab34bbe`, section 13.8), debug
+  build, the same WCH-Link: 15 of 15, `smp-wake-test` and `smp-cpu-online-test`
+  included; `smp_test5` to `smp_test7` and `smp_test_int` to `smp_test_int5` were
+  not run. Ten cases needed a second run: nine had not started, because the board
+  did not answer its probe, and `smp-mat-sdcard-test` was cut off when the board
+  stopped answering; it then passed 3 of 3. The board was restarted by hand in
+  between. The reset fixture now waits 6 s for the board, not 3.
 
-### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 21 tests)
+### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 23 tests)
 
 - **Probe:** the Raspberry Pi Debug Probe; the board's USB port to the PC for
   the two USB tests.
@@ -965,6 +980,9 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   The `printf()` text of `rtos-apis` and `mutex-stress` is now in the log; before,
   only the `RESULT:` line was. Under QEMU, `cortexm-pico2`, `cortexm-pico` and
   `cortexm-pico2-rp2350b-psram` pass, debug and release, 30 of 30.
+- 2026-12-31, the **Pico 2**, with the kernel patches of section 13.8, from a
+  scratch copy, before they were merged, debug build: 19 of 19 without USB, and
+  `smp-wake-test` and `smp-cpu-online-test`.
 - **Arm or RISC-V:** an RP2350 runs the cores its last boot chose. When it was
   left in RISC-V mode, every case fails in a few seconds with `Failed to read
 memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
@@ -988,6 +1006,8 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
   `sudo`).
   The board was in RISC-V mode and was put back in Arm mode over the probe, as
   above.
+  The same day, with the kernel patches of section 13.8, from a scratch copy: 12
+  of 12 without USB, and `smp-wake-test` and `smp-cpu-online-test`.
 - 2026-12-13, `cortexm-weactf411`, in the suite after the merge of upstream's
   `cae61f0`, debug build, with a WCH-Link in its Arm (CMSIS-DAP) mode
   (`1a86:8011`, accepted by the platform's `openocd.cfg`): 5 of 5 at the first
@@ -1041,7 +1061,7 @@ needs no board.
   CDC and HID included. The first attempt found the board in Arm mode, because
   its flash held an Arm image (section 8.5, "Arm or RISC-V").
 
-### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 26 tests)
+### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 28 tests)
 
 - **Board:** stopped at the U-Boot prompt; Ethernet cable (it links at 100
   Mb/s); USB to the PC for the USB tests.
@@ -1090,6 +1110,9 @@ exit 2)`); rerun the test alone.
   firmware: 24 of 24, the first ones while the Milk-V Duo was being tested.
   `smp-test-usb-cdc-acm` failed once on the PC side (`[Errno 11]`, section 7.3)
   and passed on a rerun.
+- 2026-12-31, with the kernel patches of section 13.8, from a scratch copy, debug
+  build, `UOS_VF2_PROBE=picoprobe`: `smp-wake-test` and `smp-cpu-online-test`, 4
+  of 4 each, and `mutex-stress`. The other tests were not repeated.
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -1587,7 +1610,8 @@ Two intermittent QEMU failures remain, the same as on `smp` (section 5): the
 AArch64 `smp-pipeline-test-qemu` timer stall (QEMU leaves CPU 0's armed
 generic timer unfired while all the vCPUs wait in `WFI`; it hung in about 1
 run of 5, alone, on QEMU 9.2.4 and 8.2.6 alike) and the `aarch64-rpi4b`
-validator (`RV_MsgQueue.c` line 188, once). Both pass when rerun.
+validator (`RV_MsgQueue.c` line 188, once). Both pass when rerun. (The
+validator's was a fault of the ports, fixed on 2026-12-31: section 13.8.)
 
 Hardware (section 8), each 21 of 21 at the first try, USB CDC and HID
 included: the Pico 2, Cortex-M (`cortexm-pico2-cmake-gcc-debug`, section 8.5)
@@ -1679,3 +1703,53 @@ release, 46 of 46, and a WeAct RP2350 board passes the 19 Cortex-M cases without
 USB at the first try (debug build). These tests never showed the fault, so they
 show no regression only. It is not the cause of the `rtos-apis` hang (`TODO.md`
 item 18): that test is a single-core build.
+
+### 13.8 Kernel patches and port fix of 2026-12-31
+
+**The kernel** (`c54ae076` on `smp-development-8.1`), six patches that came from
+the two RP2350 projects:
+
+- a woken thread goes to an idle CPU of its affinity, not to the CPU that runs
+  the clock (`739b5d86`);
+- `scheduler::cpu_online()`: a CPU leaves the scheduler and comes back
+  (`5c99281e`);
+- a mutex constructed before the scheduler starts takes no kernel lock
+  (`1fd89038`);
+- the Pico 2's PSRAM start-up drains its receive FIFO (`5bce6b58`), and two
+  warnings of the board code are gone (`4583f2e3`, `e96cc64d`).
+
+**The ports** `aarch32` (`ab34bbe`) and `aarch64` (`56ca57b`): in an interrupt
+handler, `interrupts::uncritical_section` keeps the interrupts masked. This was
+the validator's intermittent failure under QEMU (`TODO.md` item 6).
+
+**The tests:**
+
+- `smp-wake-test` (boards only) and `smp-cpu-online-test`, on the Raspberry Pi
+  boards, the Lyra, the VisionFive 2 Lite, the Pico 2 and the PiZero;
+- the main thread may now wake, and end, on any CPU, and a debugger may not serve
+  the semihosting of every CPU: `smp_test2` hung on the Lyra. The common end of
+  the portable tests now reports from CPU 0, and on the AArch64 boards
+  `uos-hwd.tcl` resumes a core that OpenOCD left halted (the Pi 4 B's
+  `smp_mem_test` and `smp_mem_inter_test`).
+
+**QEMU:** with the six patches, all 36 configurations passed, 570 tests, without
+a rerun. With the port fix and the new tests, the ten Raspberry Pi
+configurations: 336 passed, 26 skipped (they need a board), 0 failed. The
+`qemu-riscv*`, `cortexm-pico2` and `synthetic-posix` (GCC and clang)
+configurations passed with the new tests too; the other Cortex-M ones were not
+repeated.
+
+**Hardware** (debug builds, without the USB and network tests, details in
+section 8):
+
+| Board                 | Result                                    | Port fix included |
+| --------------------- | ----------------------------------------- | ----------------- |
+| Raspberry Pi 4 B      | 21 of 21                                  | yes               |
+| Raspberry Pi Zero 2 W | AArch64 17 of 17, AArch32 17 of 17        | yes               |
+| Luckfox Lyra          | 15 of 15                                  | yes               |
+| Pico 2, Cortex-M      | 19 of 19 and the two new tests            | not concerned     |
+| PiZero                | 12 of 12 and the two new tests            | not concerned     |
+| VisionFive 2 Lite     | the two new tests and `mutex-stress` only | not concerned     |
+
+Not run with these changes: the Raspberry Pi 3 B, the Pico 2 in RISC-V mode, and
+the rest of the VisionFive 2 Lite's tests.

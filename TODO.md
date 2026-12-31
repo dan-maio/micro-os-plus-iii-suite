@@ -166,25 +166,24 @@ lessons in Chapter 25. What remains, most important first. Written on
    in AArch32 (38.2 s), the Pi 4 B, the Lyra and the MangoPi; the stall is
    QEMU's alone.
 
-6. **The CMSIS RTOS validator fails now and then under QEMU** on the Pi 3 B and
-   the Pi 4 B (`RV_MailQueue.c`, `RV_MsgQueue.c`); a rerun passes. Probably QEMU
-   timing; worth confirming. Again on 2026-12-04: `aarch32-rpi3b` debug, 58 of
-   60 checks (the same two), in the HOWTO run of `test-latest`. On 2026-12-05:
-   `aarch32-rpi3b` debug (in two runs) and `aarch64-rpi3b` debug, each time
-   `RV_MailQueue.c` line 238; each passed on a rerun. In a third run of the same
-   day (on `~/Work_SMP`, after the merge of upstream's `development`), all 36
-   configurations passed the first time. On 2026-12-09, after the next merge,
-   the same: all 36 passed the first time (482 tests), in a fresh clone in
-   `/tmp`, with the configurations run one at a time (no parallel load); and
-   again in `~/Work_SMP` the same day, after the removal of the former action
-   names (suite `b6cad90`): all 36 passed the first time. In a second full run
-   of the same day (suite `3818c54`), `aarch64-rpi4b` debug failed 3 checks at
-   `RV_MsgQueue.c` line 188 (`TC_MsgFromThreadToISR`); it passed in 2 reruns.
-   On 2026-12-13, after the merge of upstream's `development` (`cae61f0`), in
-   a fresh clone in `~/Work_SMP`: `aarch32-rpi3b` debug (59 of 60, `RV_MsgQueue.c`
-   line 188; it passed in 2 reruns) and `aarch64-rpi4b` debug (58 of 60,
-   `RV_MailQueue.c` line 238 and `RV_MsgQueue.c` line 188; it passed in 3
-   reruns).
+6. **Solved: the CMSIS RTOS validator failed now and then under QEMU**, on the
+   Pi 3 B, the Pi 4 B and the Zero 2 W, AArch32 and AArch64 (`RV_MsgQueue.c` line
+   188, `TC_MsgFromThreadToISR`; `RV_MailQueue.c` line 238,
+   `TC_MailFromThreadToISR`); seen since 2026-12-04, and a rerun usually passed.
+   It was not QEMU timing, as first thought, but a fault of the AArch32 and
+   AArch64 ports. The validator's interrupt handler receives a message;
+   `message_queue::try_receive()` copies it in an
+   `interrupts::uncritical_section`, which unmasked the interrupts although the
+   caller was a handler. A pending tick then ran a second handler inside the
+   first, which took the next message before the first one was delivered: out of
+   order. A busy PC only makes a pending tick more likely; a board could show it
+   too, rarely.
+   Fixed on 2026-12-31 (`aarch64` `56ca57b`, `aarch32` `ab34bbe`): in a handler,
+   the interrupts stay masked. Reproduced on demand by running the test 12 at a
+   time (`aarch64-rpi4b` debug): without the fix 30 of 30 runs failed, with it 30
+   of 30 passed. The RISC-V validator passed 12 of 12 under the same kind of
+   load, without a change. Results in `HOWTO.md`, section 13.8. If the validator
+   fails again, it is a new fault: do not just run it once more.
 
 7. **`smp-pipeline-test-host` crashes now and then on native clang release**: a
    null read in `os::rtos::port::scheduler::switch_stacks()` on CPU 1, from
