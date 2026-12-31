@@ -15,7 +15,9 @@ tests that need something on the PC.
 
 - **Never open a serial port** (`/dev/ttyACM*`, `/dev/ttyUSB*`,
   `/dev/serial/by-id/*`): the user's `tio` is on it. Ask the user to read the
-  console when needed.
+  console when needed. The one exception is a USB serial test, whose host script
+  (`usb-host.py`, `usb-file-host.py`) opens the board's **own** test port
+  (`cafe:4013`): only after the user has allowed it for that board.
 - **Never kill the user's OpenOCD** or any process you did not start. If a
   probe is busy, say so and ask.
 - Do not run `kbd_forward`. Do not change ufw, ModemManager or udev without
@@ -29,6 +31,13 @@ tests that need something on the PC.
 - Run board tests **through CTest** (`ctest -L hwd`), one board per kind of
   probe at a time (or select by `UOS_HW_ADAPTER_SERIAL`). Do not rebuild while
   CTest runs.
+- **Several boards at once** need different OpenOCD ports. The Milk-V Duo uses
+  the default ones (3333); the VisionFive 2 with `UOS_VF2_PROBE=picoprobe` uses
+  3334 to 3337; the Pico 2, the F411 and the Lyra open none. Check with
+  `ss -ltnp`. The Lyra runs alone (HOWTO 8.4). Never run the USB serial tests of
+  two boards at the same time: both appear as `cafe:4013`.
+- Select tests by name with `-R '^<name>-hwd$'`: the `-hwd-reset` steps are
+  fixtures, run by CTest itself, not tests to start or to count.
 
 ## Steps
 
@@ -74,7 +83,8 @@ Check the counts with `ctest -N -L hwd`; they change with the tests.
 
 The procedure is the same on `smp` and `smp-development-8.1`; record each
 result under the branch it ran on (HOWTO 8 per board, and 13.6 for
-`smp-development-8.1`, with the suite and kernel commits). Facts from the
+`smp-development-8.1`, with the suite and kernel commits; 13.7 for the upstream
+update of 2026-12-31). Facts from the
 2026-12-25 runs on `smp-development-8.1`:
 
 - **A new clone lacks the git-ignored files** (`wifi-credentials.h`, Wi-Fi
@@ -100,14 +110,32 @@ result under the branch it ran on (HOWTO 8 per board, and 13.6 for
   (`lsusb`), and give the TCP client the address found on the LAN, never a
   `--serial` port.
 
+Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
+
+- **Pico 2, Arm or RISC-V:** the image in the flash decides the mode, not the
+  power cycle. To switch without BOOTSEL, program an image of the wanted kind
+  over the probe, with the OpenOCD of the mode the board is in (HOWTO 8.5).
+- **Pico 2, Arm:** `rtos-apis` may hang until its 300 s limit (`TODO.md` item
+  18, cause unknown). Report it, run it once more, and do not call it fixed.
+- **`Invalid ACK` while loading** (Pi 4, Zero 2 W) is the debug link, not the
+  test: ask the user to reset the board, then repeat that test.
+- **Pi 4 tutor:** 42 more cases, `tutor-NN-name-Ncpu`; lessons 19 and 21 have
+  their own `run.sh` (HOWTO 8.1).
+- **Lyra:** `smp_test6` and `smp_test7` need `usb_test_host`, started 5 s after
+  `2207:0019` appears; its own result counts, not only the board's (`TODO.md`
+  item 10). `smp_test7` then waits up to 20 minutes for the user's `y` on the
+  console. Leave `smp_test_int3` and `smp_test_int4` to the user.
+
 ## Tests that need the PC
 
 - Started by CTest: the RISC-V USB tests and the RAM-disk tests
   (`cmake/uos-hwd-host.py`). A USB CDC failure `[Errno 11] Resource
-temporarily unavailable` is ModemManager probing the new port: rerun that
-  test alone (`TODO.md` item 9).
-- Started by the user from a second terminal while the test waits (each listed
-  in the board's section of HOWTO 8): tell the user the exact command and wait.
+temporarily unavailable` means that another program had just opened the new
+  port, most likely ModemManager: rerun that test alone (`TODO.md` item 9). Ask
+  the user to close any `tio` that waits for a new `/dev/ttyACM<n>` first.
+- Started from a second terminal while the test waits (each listed in the
+  board's section of HOWTO 8): give the user the exact command and wait, or
+  start it yourself when the user has asked for it.
 
 ## Report
 

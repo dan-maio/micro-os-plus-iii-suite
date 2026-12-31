@@ -87,6 +87,11 @@ for a in aarch32 aarch64 cortexm riscv synthetic-posix; do
 done
 ```
 
+On `smp-development-8.1` compare the kernel with `xpack-development-8.1-posix`
+instead. `cortexm` and `synthetic-posix` always show a gap there: their fixes
+are single commits on the branch `upstream-fixes-8.1`, which the suite does not
+record (HOWTO 13.7); check that branch against `origin` too.
+
 That gap closes only by merging upstream into each fork (`TODO.md` item 16), a
 separate task.
 

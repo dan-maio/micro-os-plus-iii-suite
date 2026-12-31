@@ -98,6 +98,8 @@ If `ctest` cannot find QEMU, put the folder's tools first:
     `aarch32-rpi3b` and `aarch64-rpi4b`;
   - `smp-pipeline-test-qemu` stalls or times out on `aarch32-rpi3b`,
     `aarch32-rpi-zero-2w` and `aarch64-rpi3b` release (QEMU only);
+  - on 2026-12-31, once each, release builds: `cmsis-os-validator-qemu` on
+    `aarch64-rpi-zero-2w` and `tutor-10-flags-4cpu-qemu` on `aarch64-rpi4b`;
   - `smp-pipeline-test-host` crashes now and then on the native gcc debug and
     clang release builds.
 - A failure the rerun does not fix: report the case names, a short extract of
@@ -115,4 +117,7 @@ If `ctest` cannot find QEMU, put the folder's tools first:
 A table of the 36 configurations: result, tests passed of total, time,
 retries; the total of tests; each persistent failure as above; the suite
 commit tested; "no hardware test was run". Results from earlier runs, for
-comparison: 2026-12-19, 36 configurations, 486 tests, 0 failed, 0 retries.
+comparison: 2026-12-19, 36 configurations, 486 tests, 0 failed, 0 retries;
+2026-12-31, on `smp-development-8.1` with upstream's updates, 36 configurations,
+570 tests (the 486 and the Pi 4 tutor's 42, debug and release), 0 failed,
+2 passed on retry.

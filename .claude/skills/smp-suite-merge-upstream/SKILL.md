@@ -7,7 +7,8 @@ description: Integrate the latest micro-os-plus/micro-os-plus-iii-suite developm
 
 HOWTO section 3.2 and `SMP-SUITE-FROM-UPSTREAM.md` chapter 5 are the
 reference. This is for the `smp` branch. On `smp-development-8.1` the kernel
-follows upstream's kernel branch `xpack-development-8.1-posix` (HOWTO 13.5:
+follows upstream's kernel branch `xpack-development-8.1-posix` (skill
+`smp-suite-integrate-81`, HOWTO 13.5 and 13.7:
 merge it in `rtos` on `smp-development-8.1`, keep the SMP per-CPU parts);
 merge upstream's suite into that suite branch only when the user asks, with
 `git switch smp-development-8.1` in place of `git switch smp` below. At the suite root, with:

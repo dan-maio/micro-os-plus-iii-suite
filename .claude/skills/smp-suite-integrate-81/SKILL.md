@@ -144,6 +144,26 @@ xpm run build --config 2xcortex-m33-cmake-gcc-debug      # SMP, two cores
 pass (and, for the record, one configuration per port: `qemu-cortex-m3`,
 `aarch32-rpi3b`, `aarch64-rpi3b`, `qemu-riscv64`, each debug).
 
+### The five ports
+
+`aarch32`, `aarch64` and `riscv`: merge upstream's `xpack-development` into
+`$B`, not committed, as for the kernel (`upstream` is
+`https://github.com/micro-os-plus/micro-os-plus-iii-architecture-<port>-xpack.git`).
+
+`cortexm` and `synthetic-posix` have diverged too much to merge. Bring over one
+fix at a time, only when the user asks, on the separate branch
+`upstream-fixes-8.1` (made from `$B`), one commit for each fix:
+
+- leave out what the port already has, and the restructuring;
+- a fix to `os-inlines.h` may be needed in all four copies (`include`,
+  `include-m33`, `include-rp2040`, `include-rp2350`);
+- run the native and Cortex-M configurations, and a board, with the branch
+  checked out; compare the compiler's warnings before and after;
+- the suite keeps recording `$B` until the user decides otherwise: switch both
+  submodules back to `$B` before the suite's commit.
+
+The list of the fixes brought over and left out is in HOWTO section 13.7.
+
 ## Step 5: setup and the full emulated tests
 
 ```sh
@@ -181,7 +201,8 @@ done
 A passing configuration ends with `100% tests passed, 0 tests failed out of
 <n>`. One rerun of a failed case is allowed (the two known intermittent QEMU
 failures: the AArch64 `smp-pipeline-test-qemu` timer stall, and the
-`aarch64-rpi4b` validator); a second failure of the same case is a real
+`aarch64-rpi4b` validator; HOWTO 13.7 has two more, seen once each); a second
+failure of the same case is a real
 failure.
 
 ## Step 6: publish, only if all pass
@@ -190,13 +211,15 @@ If and only if every configuration of the group passed:
 
 ```sh
 cd "$SUITE"
-sh .claude/skills/smp-suite-commit/check-secrets.sh   # before every commit
-# rtos first, then the five ports, then the suite; one commit per repository
-cd rtos && git add -A && git commit -m "..." && git push origin $B
-cd .. && for p in targets/architectures/*; do
-  (cd $p && git add -A && git commit -m "..." && git push origin $B)
-done
-git add -A && git commit -m "..." && git push origin $B
+CHECK="$SUITE/.claude/skills/smp-suite-commit/check-secrets.sh"
+# the ports and rtos first, then the suite; in each repository that changed:
+git status --short                    # know every file; add files by name
+git add <files>
+bash "$CHECK" staged                  # must end: check-secrets: clean
+git commit                            # a merge keeps its default subject
+bash "$CHECK" commit HEAD
+bash "$CHECK" range origin/$B..HEAD   # clean, or no push
+git push origin $B
 ```
 
 The commit messages follow the skill `smp-suite-commit` (the format, the

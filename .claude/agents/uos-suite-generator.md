@@ -78,6 +78,9 @@ for each configuration before building (never delete a build folder).
 Everything below names `smp`; on `smp-development-8.1` read that branch
 instead (and the `rtos` and port branches from `.gitmodules`).
 
+To take upstream's 8.1 kernel and ports into `smp-development-8.1`, use the agent
+`uos-smp-integrator` (skill `smp-suite-integrate-81`).
+
 ## Inputs
 
 Read them from the request; use the defaults otherwise.

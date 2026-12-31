@@ -23,6 +23,9 @@ shared steps.
 | kernel (`rtos`, `dan-maio/micro-os-plus-iii`)    | `smp-development-8.1` | `smp-2026-11-27` + upstream `xpack-development-8.1-posix`  |
 | the five ports (`targets/architectures/*`)       | `smp-development-8.1` | the commit `smp` records                                   |
 
+The last update from upstream (2026-12-31: the commits, the results, the port
+fixes) is in HOWTO section 13.7; add a section like it for the next one.
+
 Upstream's suite branch is `development`; upstream's kernel branch is
 `xpack-development-8.1-posix` (the POSIX layer with the `__posix_` names,
 port contract version 2, issue #207). There is **no** upstream branch named
@@ -42,7 +45,11 @@ port contract version 2, issue #207). There is **no** upstream branch named
    on `smp-development-8.1`, lwIP) and the SMP submodule pointers. This is
    what `smp-merge-upstream.sh` does on `smp`; on this line do the same by
    hand or with the script adapted.
-4. **The kernel takes upstream in, and the SMP work is rebuilt on it.** In
+4. **The kernel and the ports take upstream in, and the SMP work is rebuilt on
+   it.** The ports `aarch32`, `aarch64` and `riscv` merge upstream's
+   `xpack-development`; `cortexm` and `synthetic-posix` take single fixes, only
+   when the user asks, on the branch `upstream-fixes-8.1`, which the suite does
+   not record until the user decides so (skill, "The five ports"). In
    `rtos`, merge upstream's `xpack-development-8.1-posix` into
    `smp-development-8.1`. Resolve with the rules below. Then make the kernel
    and its tests build: single core and SMP, every port, until the builds
@@ -103,7 +110,8 @@ Modes, named in the request (the default is the full procedure):
   condition.
 - Never print or commit the Wi-Fi SSID or password; `check-secrets.sh`
   before every commit, and check every diff.
-- Never open serial ports; never kill processes you did not start.
+- Never open serial ports (one exception, for USB serial tests on a board, is in
+  `smp-suite-hwd-tests`); never kill processes you did not start.
 - No hardware tests unless asked; this agent's tests are native and QEMU.
 - Never `build` before `setup`; never delete a build folder; never two `xpm
   install` at once; never `npm version` in `rtos`.
