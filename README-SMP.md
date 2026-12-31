@@ -151,11 +151,11 @@ The tests need the ports, the device packages and the third-party packages,
 which exist only as submodules of this repository, so the SMP workflows are
 here, in `.github/workflows/`:
 
-| Workflow       | Trigger               | Runs (in `rtos/tests`)                                                         |
-| -------------- | --------------------- | ------------------------------------------------------------------------------ |
-| `test-ci.yml`  | push to `smp`         | `install-ci`, `link-dependencies-ci`, `check-groups`, `check-links`, `test-ci` |
-| `test-pr.yml`  | pull request to `smp` | the same with `-selected`                                                      |
-| `test-all.yml` | manual                | the same with `-all`                                                           |
+| Workflow       | Trigger                                        | Runs (in `rtos/tests`)                                                         |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `test-ci.yml`  | push to `smp` or `smp-development-8.1`         | `install-ci`, `link-dependencies-ci`, `check-groups`, `check-links`, `test-ci` |
+| `test-pr.yml`  | pull request to `smp` or `smp-development-8.1` | the same with `-selected`                                                      |
+| `test-all.yml` | manual                                         | the same with `-all`                                                           |
 
 Each one checks out the submodules, runs `npm ci`,
 `xpm run xpm-link-submodules`, `npm --prefix rtos/tests ci` and
