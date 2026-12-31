@@ -707,6 +707,28 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   `1d6b:0104` appeared (8 MiB, echo identical, stored on the SD card), and
   `eth-tcp-server` with the client given the address found on the LAN as above
   (CRC-32 `15aff1b5`, 65.4 Mbit/s each way).
+- **The tutor** (`rtos/tests/platforms/aarch64-rpi4b/tests/tutor`, 21 lessons,
+  each for one and for four CPUs) adds 42 cases, `tutor-NN-name-Ncpu`, that
+  `-L hwd` selects too; `-E 'tutor-'` leaves them out. All but lessons 19 and 21
+  need nothing from the PC:
+
+  ```sh
+  ctest --test-dir build/<C> -V -R 'tutor-.*-hwd$' -E 'tutor-(19|21)-'
+  ```
+
+  Lesson 19 (USB) and lesson 21 (Ethernet) have a script that starts the case
+  and its program on the PC, once per version (`1cpu`, `4cpu`):
+  `platforms/aarch64-rpi4b/tests/tutor/19-capstone/run.sh 4cpu` and
+  `.../21-network/run.sh 4cpu`. Lesson 21 reports the board's address through
+  the probe, so there is no need to look for it on the LAN.
+
+- 2026-12-31, the tutor, on the `smp-development-8.1` branches (suite `909f35c`,
+  kernel `cd6e8f94`, AArch64 port `fa172e7`; run before they were committed),
+  debug build: 42 of 42. Lesson 19 with its 512 KiB file over USB (echo
+  identical, stored on the SD card), lesson 21 with four clients and a silent
+  one (100 of 100 answers right, round trip 1.8 ms at the median). Lessons 05 to
+  07 and 09 to 13 were run again after their last edits: 16 of 16. The 22 tests
+  above were not repeated on the board.
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (18 tests each)
@@ -767,6 +789,15 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   and `wifi-tcp-server` (256 KiB echoed, 10.9 Mbit/s each way) with their host
   apps, as for AArch32. The existing build folder (from the QEMU runs) took the
   Wi-Fi settings from the bare `cmake` directly.
+- 2026-12-31, `aarch64-rpi-zero-2w`, on the `smp-development-8.1` branches with
+  the AArch64 port that builds for one CPU too (`fa172e7`, run before it was
+  committed), debug build, `PROBE=cmsis-dap`: 15 of 15, all but `usb_test` and
+  the two Wi-Fi tests, which were not run. The JTAG link broke twice, each time
+  while an image was being loaded (`Invalid ACK`, later `all ones` or
+  `all zeroes`, at every adapter speed tried), and came back after the board was
+  reset, the second time only after several minutes; the cases it interrupted
+  passed when repeated. The last 12 ran in one go with
+  `UOS_HW_ADAPTER_KHZ=4000`.
 - More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 15 tests, `aarch64-rpi3b` 17 tests)
