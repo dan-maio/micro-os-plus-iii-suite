@@ -488,7 +488,8 @@ M3, M4F and M7F 3; 2×Cortex-M33 and `pico2-1cpu` 4; `cortexm-pico` and
 `cortexm-pico2` 6; `cortexm-pico2-rp2350b-psram` 3; the Zero 2 W 26 (AArch32 and
 AArch64); the Pi 3 B 24 (AArch32 and AArch64); the Pi 4 B 32; RISC-V 32 and 64
 bits 17. Since 2026-12-13 `aarch64-rpi3b` has 26 (its two Ethernet tests,
-section 8.3). `test-latest` stops at the first failing configuration. The two known
+section 8.3), and since 2027-01-01 RISC-V 32 and 64 bits 18 (`smp-clock-test`,
+section 13.10). `test-latest` stops at the first failing configuration. The two known
 intermittent QEMU failures (`TODO.md` items 5 and 6) failed 4 tests in 3
 configurations, on the Pi 3 B and the Zero 2 W, and stopped `test-latest` at
 `aarch32-rpi3b`; in that case rerun the configuration with its pair action (for
@@ -1065,7 +1066,7 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
 The Pi and Pico platforms of section 5 also run under QEMU (`-L qemu`), which
 needs no board.
 
-### 8.7 Pico 2, RISC-V (`riscv-pico2`, 21 tests)
+### 8.7 Pico 2, RISC-V (`riscv-pico2`, 22 tests)
 
 - **Needs** the Raspberry Pi OpenOCD fork (the xPack OpenOCD cannot drive the
   RISC-V cores). It is found in `~/.pico-sdk/openocd/` (installed by the Pico
@@ -1107,6 +1108,11 @@ needs no board.
   `ctest --test-dir build/<C> -N -V -L hwd` shows the Raspberry Pi OpenOCD.
 - 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build, the **Pico 2**, the same OpenOCD and probe: 21 of 21 at the
   first try.
+- 2027-01-01, `smp-clock-test` (new, section 13.10), debug build, alone, on the
+  **WeAct RP2350 board** and the **RP2350-PiZero**: PASS on both with the port
+  fix, FAIL on both without it. It was linked and loaded for SRAM by hand, so
+  the registered case, from flash, has not been run yet, nor has the whole set
+  with this port.
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 28 tests)
 
@@ -1857,3 +1863,33 @@ An application that defines none of the hooks, and does not use
 Not run with these patches: the Raspberry Pi 3 B, the RP2040 Pico and the
 CH32V307V-EVT. None of the suite's tests defines the hooks or runs an
 application in U-mode: the RP2350 projects test that.
+
+### 13.10 RISC-V: `hrclock` went back on the other harts, 2027-01-01
+
+| Repository | Commit                 | Change                                                            |
+| ---------- | ---------------------- | ----------------------------------------------------------------- |
+| `riscv`    | `b3df38b`              | `hrclock` reads the platform timer, from the start of hart 0's tick |
+| kernel     | `5ec6685e`, `e215ef4c` | the test `smp-clock-test` (`tests/sources/smp-clock-test/`)       |
+
+**The fault:** on RISC-V, `hrclock.now()` was the tick count plus the time since
+the last tick. Hart 0 changes the two one after the other; another hart that read
+the clock between them saw it go back by almost one tick (1 ms). Hart 0 was not
+affected, nor were boards that run the kernel on one hart.
+
+**The fix:** the platform timer, which all harts share and which never goes back,
+as the AArch64, AArch32 and RP2350 Cortex-M ports already do.
+
+**The test** has one reader on each hart, first together, then each alone. It is
+registered for `qemu-riscv32` and `qemu-riscv64` (with two harts, the only test
+there that has them), `riscv-pico2` and `riscv-pico2-rp2350b-psram`.
+
+| Where                                   | Without the fix      | With the fix |
+| --------------------------------------- | -------------------- | ------------ |
+| QEMU, 32 and 64 bits                    | about 2,000 to 2,400 steps back | 0 |
+| WeAct RP2350 board and RP2350-PiZero    | 1,023 steps back     | 0            |
+
+**QEMU:** `qemu-riscv32` and `qemu-riscv64`, release and debug: 18 of 18 each.
+
+The port builds for the other RISC-V boards. Not run with this change: the
+VisionFive 2 Lite, which runs on four harts, the
+single-hart RISC-V boards, and the rest of the Pico 2's RISC-V set.
