@@ -1052,6 +1052,13 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
   of 5; and 5 of 5 again with the port fixes of the `upstream-fixes-8.1` branch.
 - 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build: `cortexm-pico2` 23 of 23 and `cortexm-weactf411` 5 of 5,
   all at the first try.
+- 2027-01-01, `cortexm-pico2-pizero`, with the same patches, debug build, with
+  the XV-Link probe: 16 of 16. The board was in RISC-V mode and was put back in
+  Arm mode over the probe, as above. A restart of the board and its probe in the
+  middle of the run interrupted four cases, which then passed.
+  `psram-exec` waits for two keys on the board's console: **ESC** (the other
+  application starts), then **`x`** (the test ends with PASS). It prints its text
+  only there, so without the keys it looks stuck.
 
 ### 8.6 The same boards under QEMU
 
@@ -1841,11 +1848,12 @@ An application that defines none of the hooks, and does not use
 | Pico 2, Cortex-M      | 23 of 23                                   |                                                            |
 | Pico 2, RISC-V        | 21 of 21                                   |                                                            |
 | WeAct F411            | 5 of 5                                     |                                                            |
+| PiZero (RP2350B)      | 16 of 16                                   |                                                            |
 | VisionFive 2 Lite     | 26 of 26                                   | 2 Wi-Fi (no firmware file)                                 |
 | MangoPi MQ-Pro        | 22 of 22, the four SD card ones on a rerun |                                                            |
 | Milk-V Duo            | 21 of 21, one on the third attempt         |                                                            |
 | WeAct ESP32-C6-A      | 20 of 20                                   |                                                            |
 
-Not run with these patches: the Raspberry Pi 3 B, the PiZero, the RP2040 Pico and
-the CH32V307V-EVT. None of the suite's tests defines the hooks or runs an
+Not run with these patches: the Raspberry Pi 3 B, the RP2040 Pico and the
+CH32V307V-EVT. None of the suite's tests defines the hooks or runs an
 application in U-mode: the RP2350 projects test that.
