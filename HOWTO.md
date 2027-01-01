@@ -595,8 +595,12 @@ delete the stale image before rerunning the test, or CTest runs the old one.
    `tio /dev/serial/by-id/<the adapter>`. No test opens it; a host script that
    reads the console itself needs the terminal closed.
 3. Only **one** board on a given kind of probe at a time, unless the probe is
-   selected by serial number (`UOS_HW_ADAPTER_SERIAL=<serial>`).
-4. Configure, build and list:
+   selected by serial number (`UOS_HW_ADAPTER_SERIAL=<serial>`). Boards with
+   their own probes, each selected so, can run at the same time.
+4. Before the USB tests of a board, unplug the USB data cable of any other board
+   that ran a USB test: its device (`cafe:4013`) can stay on the bus after the
+   test, and the PC program may open that one.
+5. Configure, build and list:
 
    ```sh
    cd rtos/tests
@@ -608,7 +612,7 @@ delete the stale image before rerunning the test, or CTest runs the old one.
    ctest --test-dir build/$C -N -L hwd
    ```
 
-5. Run: `ctest --test-dir build/$C -L hwd -V` (or
+6. Run: `ctest --test-dir build/$C -L hwd -V` (or
    `xpm run test-hwd --config $C`).
 
 A `-D` setting is given by configuring the build folder once, after which it
@@ -756,6 +760,9 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   way), lesson 19 (512 KiB over USB, read back identical) and lesson 21 (100 of
   100 answers right, round trip 1.8 ms at the median), the lessons for one and
   for four CPUs.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build: 66 of 66, the tutor included. The probe was unplugged by
+  mistake in the middle of the run; `smp-wake-test`, which it interrupted, and the
+  cases after it passed once it was back.
 - More: `rtos/maintenance/docs/tests/RPI4B-TESTS-HOWTO.md`, `RPI4B-HARDWARE-STEPS.md`.
 
 ### 8.2 Raspberry Pi Zero 2 W, AArch32 and AArch64 (20 tests each)
@@ -832,6 +839,11 @@ is the board's `-cmake-gcc-debug` configuration; every command is run from
   (kernel `c54ae076`, ports `56ca57b` and `ab34bbe`, section 13.8), debug builds, `PROBE=cmsis-dap`: 17 of 17 each, at the first
   try, `smp-wake-test` and `smp-cpu-online-test` included; the validator passed 3
   of 3 on each. `usb_test` and the two Wi-Fi tests were not run.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug builds, `PROBE=cmsis-dap`: AArch32 and then AArch64, 20 of
+  20 each at the first try, every reset fixture included: the 17 cases that need
+  nothing from the PC, `usb_test` (64 KiB, read back identical), `wifi-net` and
+  `wifi-tcp-server` (256 KiB echoed identical; 7.8 Mbit/s each way in AArch32,
+  6.2 in AArch64).
 - More: `rtos/maintenance/docs/tests/RPI-ZERO-2W-HARDWARE-STEPS.md`.
 
 ### 8.3 Raspberry Pi 3 B (`aarch32-rpi3b` 17 tests, `aarch64-rpi3b` 19 tests)
@@ -896,8 +908,10 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
 ### 8.4 Luckfox Lyra (`aarch32-luckfox-lyra`, 23 tests)
 
 - **Board:** its USB1 port to the PC for the USB tests.
-- **Probe:** WCH-Link in CMSIS-DAP mode. Run the Lyra **alone**, with no other
-  CMSIS-DAP board connected.
+- **Probe:** WCH-Link in CMSIS-DAP mode. With other
+  CMSIS-DAP probes connected, select it with `UOS_HW_ADAPTER_SERIAL` (section
+  7.1); it may then run beside other boards. An earlier version of this document
+  asked to run it alone; that does not prevent the lost debug links seen here.
 - **Host tools,** built once:
 
   ```sh
@@ -948,6 +962,11 @@ with DHCP (or `-D ETH_TEST_STATIC_IP=a.b.c.d/len` at configure time).
   did not answer its probe, and `smp-mat-sdcard-test` was cut off when the board
   stopped answering; it then passed 3 of 3. The board was restarted by hand in
   between. The reset fixture now waits 6 s for the board, not 3.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build, the same WCH-Link: 19 of 19, `smp_test_int2` on a rerun.
+  The debug link dropped in its first run (`Could not read DSCR register`), and
+  core 0 then waited in a semihosting call that OpenOCD no longer served. The link
+  also dropped once, and came back, while the Lyra was the only board under test.
+  `smp_test6`, `smp_test7`, `smp_test_int3` and `smp_test_int4` were not run.
 
 ### 8.5 Pico 2, Cortex-M (`cortexm-pico2`, 23 tests)
 
@@ -1031,6 +1050,8 @@ memory at 0xe000ed00` / `Examination failed` (OpenOCD reaches the chip but no
 - 2026-12-31, `cortexm-weactf411`, on the `smp-development-8.1` branches with
   the upstream updates of section 13.7 merged, debug build, the same WCH-Link: 5
   of 5; and 5 of 5 again with the port fixes of the `upstream-fixes-8.1` branch.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build: `cortexm-pico2` 23 of 23 and `cortexm-weactf411` 5 of 5,
+  all at the first try.
 
 ### 8.6 The same boards under QEMU
 
@@ -1077,6 +1098,8 @@ needs no board.
   while the external disk was not mounted, so the cases used the xPack OpenOCD.
   Mount the disk, configure again (`cmake build/<C>`), and check that
   `ctest --test-dir build/<C> -N -V -L hwd` shows the Raspberry Pi OpenOCD.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build, the **Pico 2**, the same OpenOCD and probe: 21 of 21 at the
+  first try.
 
 ### 8.8 VisionFive 2 Lite (`riscv-visionfive2-lite`, 28 tests)
 
@@ -1135,6 +1158,7 @@ exit 2)`); rerun the test alone.
   `smp-test-usb-cdc-file` failed once on the PC side (`bad reply header`: the
   first 140 bytes of the board's reply were missing), then passed 6 of 6 alone;
   the cause is not proven (`TODO.md` item 9).
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build, `UOS_VF2_PROBE=picoprobe`, without the Wi-Fi firmware: 26 of 26.
 
 ### 8.9 MangoPi MQ-Pro (`riscv-mangopi-mq-pro`, 18 tests)
 
@@ -1191,6 +1215,13 @@ exit 2)`); rerun the test alone.
   slot: 22 of 22 in one run at the first try, `wifi-net`, `wifi-ram-disk`
   (PC side started by CTest) and the four SD card tests (`SD card ready`,
   60906 MiB) included.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build, only `xfel`, a card in the slot: 22 of 22, the four SD card
+  tests only after repeats. At first all four failed with `storage: SD card ready`
+  and then `reading the partition table FAILED`; in a later run two failed with
+  `SD init FAILED (errno 5)` and two passed; after that `sd_test` and
+  `smp-mat-sdcard-test` passed three times in a row, with the same sources. A poor
+  contact of the card would explain it, but that is not proven: push the card in
+  again before looking further.
 
 ### 8.10 Milk-V Duo (`riscv-milkv-duo`, 21 tests)
 
@@ -1218,6 +1249,10 @@ exit 2)`); rerun the test alone.
 - 2026-12-31, on the `smp-development-8.1` branches with the upstream updates of
   section 13.7 merged, debug build: 21 of 21, `amp-c906l-test` and the two USB
   tests included.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build: 21 of 21. `smp-test-usb-cdc-acm` passed on the third
+  attempt: in the first, the PC program opened the device (`cafe:4013`) that the
+  VisionFive 2 Lite still presented after its own last USB test; the second ended
+  with `[Errno 11]` (section 7.3).
 
 ### 8.11 CH32V307V-EVT (`riscv-ch32v307-evt`, 10 tests)
 
@@ -1277,6 +1312,8 @@ exit 2)`); rerun the test alone.
   20 in one run at the first try, `fs-test`, `wifi-scan` and `wifi-echo`
   (PC side started by CTest) included; the credentials file copied from the
   previous clone, as above.
+- 2027-01-01, with the six patches of section 13.9 (kernel `48298a25`), debug build, the same Espressif OpenOCD: 20 of 20 in one run at the first
+  try, `fs-test`, `wifi-scan` and `wifi-echo` included.
 - More: `platforms/riscv-esp32c6-weact/README.md`, and the package's
   `docs/ESP32-C6.md`.
 
@@ -1774,3 +1811,41 @@ repeated.
 | PiZero                | 14 of 14 (from a scratch copy, before the merge)           | 2 USB                     |
 
 Not run with these changes: the Raspberry Pi 3 B on the board.
+
+### 13.9 Six patches of the RP2350 projects, 2027-01-01
+
+Merged into the `smp-development-8.1` branches. With them, the two RP2350
+projects should need no patches of their own for µOS++.
+
+| Repository | Commit     | Change                                                                                                                                                                                     |
+| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| kernel     | `e5006d7f` | two weak hooks at a context switch, `os_rtos_thread_switch_out_hook()` and `os_rtos_thread_switch_in_hook()`, so that an application can end a faulty thread; `thread::acquired_mutexes()` |
+| kernel     | `0524c792` | RISC-V Pico 2: core 1 starts with `mscratch` 0                                                                                                                                             |
+| kernel     | `48298a25` | `__cxa_get_globals()` and `__cxa_get_globals_fast()` are weak                                                                                                                              |
+| `cortexm`  | `734dcbe`  | RP2350: the save of a thread without privilege stays in its own memory (only with the MPU on)                                                                                              |
+| `riscv`    | `d8ee086`  | with `RISCV_USER_MODE`, applications in U-mode: the trap frame on the thread's M-mode stack                                                                                                |
+| `riscv`    | `a94c133`  | the switch-in hook may move a frame off the stack of an M-mode thread                                                                                                                      |
+
+An application that defines none of the hooks, and does not use
+`RISCV_USER_MODE`, should see no change in behaviour.
+
+**Native and QEMU:** all 36 configurations passed, 580 tests, without a rerun.
+
+**Hardware** (debug builds, details in section 8):
+
+| Board                 | Result                                     | Not run                                                    |
+| --------------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| Raspberry Pi 4 B      | 66 of 66 with the tutor, one on a rerun    |                                                            |
+| Raspberry Pi Zero 2 W | AArch32 20 of 20, AArch64 20 of 20         |                                                            |
+| Luckfox Lyra          | 19 of 19, one on a rerun                   | `smp_test6`, `smp_test7`, `smp_test_int3`, `smp_test_int4` |
+| Pico 2, Cortex-M      | 23 of 23                                   |                                                            |
+| Pico 2, RISC-V        | 21 of 21                                   |                                                            |
+| WeAct F411            | 5 of 5                                     |                                                            |
+| VisionFive 2 Lite     | 26 of 26                                   | 2 Wi-Fi (no firmware file)                                 |
+| MangoPi MQ-Pro        | 22 of 22, the four SD card ones on a rerun |                                                            |
+| Milk-V Duo            | 21 of 21, one on the third attempt         |                                                            |
+| WeAct ESP32-C6-A      | 20 of 20                                   |                                                            |
+
+Not run with these patches: the Raspberry Pi 3 B, the PiZero, the RP2040 Pico and
+the CH32V307V-EVT. None of the suite's tests defines the hooks or runs an
+application in U-mode: the RP2350 projects test that.

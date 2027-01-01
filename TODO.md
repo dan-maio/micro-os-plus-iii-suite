@@ -238,6 +238,10 @@ unavailable`: another program had just opened it, most likely ModemManager,
    the device then got, shortly before the run, and may have read them; 6 of 6
    runs without it passed. Not proven: a loss in the board's USB driver would
    look the same. If it comes back with no other program on the port, look there.
+   A third cause, on 2027-01-01, on the Milk-V Duo: the script takes the first
+   `cafe:4013` on the bus, and that was the VisionFive 2 Lite's, still there after
+   its own USB test. Limited to the Duo's USB port, and retrying the open, it
+   passed. Fix: an option of the script to name the USB port, besides the retry.
 
 10. **Lyra tests that pass without their PC side.** On 2026-12-13
     `smp_test6` reported `RESULT: PASS` in a full run in which its host tool
@@ -330,16 +334,12 @@ unavailable`: another program had just opened it, most likely ModemManager,
     Fixed in the kernel repository (`d7ae9d23`): the console is opened at the
     first write. Results in `HOWTO.md`, section 8.5.
 
-19. **Six patches of the RP2350 OS projects, to be tested.** On 2027-01-01 they
-    were put on local branches `os-patches-8.1`, made from
-    `smp-development-8.1`, not merged and not pushed: `rtos` (hooks at a context
-    switch, `e5006d7f`; core 1 of the RISC-V Pico 2 starts with `mscratch` 0,
-    `0524c792`; weak C++ exception globals, `48298a25`), `cortexm` (`734dcbe`: the
-    save of a thread without privilege) and `riscv` (`d8ee086`, `a94c133`:
-    applications in U-mode, frames kept off an M-mode thread's stack). To do:
-    QEMU, at least the native, Cortex-M and RISC-V configurations; the Pico 2 on
-    the board, Arm and RISC-V; then merge, and the two projects no longer patch
-    µOS++.
+19. **Solved: six patches of the RP2350 OS projects.** Tested and merged into
+    `smp-development-8.1` on 2027-01-01 (`rtos` `48298a25`, `cortexm` `734dcbe`,
+    `riscv` `a94c133`): QEMU 580 of 580, and nine boards (`HOWTO.md` section
+    13.9). Left: the two projects still apply the patches in their own builds;
+    move their pins to these commits. Not run with the patches: the Raspberry Pi
+    3 B, the PiZero, the RP2040 Pico and the CH32V307V-EVT.
 
 ## Reminders
 

@@ -90,9 +90,9 @@ done
 On `smp-development-8.1` compare the kernel with `xpack-development-8.1-posix`
 instead. `cortexm` and `synthetic-posix` always show a gap there: their fixes
 are single commits on the branch `upstream-fixes-8.1`, which the suite does not
-record (HOWTO 13.7); check that branch against `origin` too. `rtos`, `cortexm`
-and `riscv` may also have the local branch `os-patches-8.1`, six patches not yet
-tested (`TODO.md` item 19): report it, do not merge or push it.
+record (HOWTO 13.7); check that branch against `origin` too. The local branches
+`os-patches-8.1` of `rtos`, `cortexm` and `riscv` are merged since 2027-01-01
+(HOWTO 13.9).
 
 That gap closes only by merging upstream into each fork (`TODO.md` item 16), a
 separate task.

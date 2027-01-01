@@ -34,8 +34,10 @@ tests that need something on the PC.
 - **Several boards at once** need different OpenOCD ports. The Milk-V Duo uses
   the default ones (3333); the VisionFive 2 with `UOS_VF2_PROBE=picoprobe` uses
   3334 to 3337; the Pico 2, the F411 and the Lyra open none. Check with
-  `ss -ltnp`. The Lyra runs alone (HOWTO 8.4). Never run the USB serial tests of
-  two boards at the same time: both appear as `cafe:4013`.
+  `ss -ltnp`. Boards with their own probes run in parallel, each selected with
+  `UOS_HW_ADAPTER_SERIAL`, the Lyra too. Never run the USB serial tests of two
+  boards at the same time: both appear as `cafe:4013`, and a board's device can
+  stay on the bus after its test, so have its cable unplugged first.
 - Select tests by name with `-R '^<name>-hwd$'`: the `-hwd-reset` steps are
   fixtures, run by CTest itself, not tests to start or to count.
 
@@ -72,7 +74,7 @@ power or cable problem, not a test failure).
 | Pico 2, Arm           | `cortexm-pico2-cmake-gcc`                    | 23      | Raspberry Pi Debug Probe                                                                    |
 | Pico 2, RISC-V        | `riscv-pico2-cmake-gcc`                      | 21      | the Raspberry Pi OpenOCD (found in `~/.pico-sdk`, here on the external disk)                |
 | VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 28      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
-| MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file                                                                 |
+| MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file; 4 more tests with a FAT card in the slot                       |
 | Milk-V Duo            | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle       |
 | CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 10      | WCH OpenOCD in `~/.local/openocd-wch` (found at `setup`)                                    |
 | WeAct ESP32-C6-A      | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials                  |
@@ -102,7 +104,8 @@ before blaming the board.
 The procedure is the same on `smp` and `smp-development-8.1`; record each
 result under the branch it ran on (HOWTO 8 per board, and 13.6 for
 `smp-development-8.1`, with the suite and kernel commits; 13.7 for the upstream
-update and 13.8 for the kernel patches of 2026-12-31). Facts from the
+update, 13.8 for the kernel patches of 2026-12-31 and 13.9 for the six
+patches of 2027-01-01). Facts from the
 2026-12-25 runs on `smp-development-8.1`:
 
 - **A new clone lacks the git-ignored files** (`wifi-credentials.h`, Wi-Fi
@@ -168,6 +171,14 @@ Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
   `2207:0019` appears; its own result counts, not only the board's (`TODO.md`
   item 10). `smp_test7` then waits up to 20 minutes for the user's `y` on the
   console. Leave `smp_test_int3` and `smp_test_int4` to the user.
+
+Facts from the 2027-01-01 runs (HOWTO 13.9):
+
+- **MangoPi:** nothing is printed on USB; its console is UART0 (PB8 TX, PB9 RX),
+  and the verdict is read from RAM by `xfel`. If the SD card tests fail while the
+  card is found, ask the user to push the card in again, then repeat them.
+- **Lyra, `Could not read DSCR register`:** the debug link dropped, and the test
+  may wait for ever in a semihosting call. Ask for a power cycle and repeat it.
 
 ## Tests that need the PC
 
