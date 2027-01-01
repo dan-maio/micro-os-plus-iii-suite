@@ -337,8 +337,8 @@ unavailable`: another program had just opened it, most likely ModemManager,
 19. **Solved: six patches of the RP2350 OS projects.** Tested and merged into
     `smp-development-8.1` on 2027-01-01 (`rtos` `48298a25`, `cortexm` `734dcbe`,
     `riscv` `a94c133`): QEMU 580 of 580, and ten boards (`HOWTO.md` section
-    13.9). Left: the two projects still apply the patches in their own builds;
-    move their pins to these commits. Not run with the patches: the Raspberry Pi
+    13.9). The two projects build without any patch since the same day (their
+    branch `smp-8.1`), and their images are byte for byte the same. Not run with the patches: the Raspberry Pi
     3 B, the RP2040 Pico and the CH32V307V-EVT.
 
 ## Reminders
