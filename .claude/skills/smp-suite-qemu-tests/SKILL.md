@@ -123,5 +123,5 @@ comparison: 2026-12-19, 36 configurations, 486 tests, 0 failed, 0 retries;
 2026-12-31, on `smp-development-8.1` with upstream's updates, 36 configurations,
 570 tests (the 486 and the Pi 4 tutor's 42, debug and release), 0 failed,
 2 passed on retry; the same day, with the kernel patches of HOWTO 13.8, 570
-tests, 0 failed, 0 retries (`smp-cpu-online-test`, added after it, makes 10
-more).
+tests, 0 failed, 0 retries; 2027-01-01, with the six patches of HOWTO 13.9, 580
+tests (`smp-cpu-online-test` makes 10 more), 0 failed, 0 retries.

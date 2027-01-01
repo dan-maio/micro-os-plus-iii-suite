@@ -129,6 +129,17 @@ Resolve with the agent's rules, in this order:
      unmasks the interrupts only outside a handler (`in_handler_mode ()`). The
      tests that catch a loss: `smp-wake-test` (a board only),
      `smp-cpu-online-test`, and `cmsis-os-validator`.
+   - The six patches of 2027-01-01 (HOWTO section 13.9), which a merge must not
+     lose either: in `rtos`, `os_rtos_thread_switch_out_hook()` and
+     `os_rtos_thread_switch_in_hook()` (weak), `thread::acquired_mutexes()`, weak
+     `__cxa_get_globals()` and `__cxa_get_globals_fast()`, `mscratch` 0 on core 1
+     of the RISC-V Pico 2; in `cortexm`, the check of the save of a thread without
+     privilege (RP2350); in `riscv`, `RISCV_USER_MODE` and
+     `riscv_port_switch_in_hook()`. **The suite's tests do not catch a loss of
+     these**, except by a build error: only the two RP2350 projects use them. They
+     pin commits of these branches and apply no patch of their own. After a merge
+     that touches these places, say that those projects need their own build and
+     self-test before their pins move.
 3. **Semantic conflicts escalate.** When the SMP code implies a change to
    upstream's single-core behaviour (a difference of meaning, not a text
    conflict), state the problem, propose at least two solutions with their

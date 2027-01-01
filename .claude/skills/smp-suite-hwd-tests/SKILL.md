@@ -63,21 +63,23 @@ A case passes on its `RESULT: PASS` line. The AArch boards first run a
 `-hwd-reset` fixture; if it cannot reach the board, the test is not run (a
 power or cable problem, not a test failure).
 
-## Boards (HOWTO section 8; counts of 2026-12-31, `smp-development-8.1`)
+## Boards (HOWTO section 8; counts of 2027-01-01, `smp-development-8.1`)
 
-| Board                 | Configuration                                | Tests   | Probe / notes                                                                               |
-| --------------------- | -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| Raspberry Pi 4 B      | `aarch64-rpi4b-cmake-gcc`                    | 24      | CMSIS-DAP (Pico debugprobe) or J-Link; SD with `config.txt` of 8.1; Ethernet, USB host apps |
-| Raspberry Pi Zero 2 W | `aarch32-` / `aarch64-rpi-zero-2w-cmake-gcc` | 20 each | `PROBE=jlink` (default), `olimex`, `cmsis-dap`                                              |
-| Raspberry Pi 3 B      | `aarch32-rpi3b` (17), `aarch64-rpi3b` (19)   |         | Ethernet tests (`eth-net`, `eth-tcp-server`) on AArch64 need the LAN and a host script      |
-| Luckfox Lyra          | `aarch32-luckfox-lyra-cmake-gcc`             | 23      | RK3506                                                                                      |
-| Pico 2, Arm           | `cortexm-pico2-cmake-gcc`                    | 23      | Raspberry Pi Debug Probe                                                                    |
-| Pico 2, RISC-V        | `riscv-pico2-cmake-gcc`                      | 21      | the Raspberry Pi OpenOCD (found in `~/.pico-sdk`, here on the external disk)                |
-| VisionFive 2 Lite     | `riscv-visionfive2-lite-cmake-gcc`           | 28      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
-| MangoPi MQ-Pro        | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file; 4 more tests with a FAT card in the slot                       |
-| Milk-V Duo            | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle       |
-| CH32V307V-EVT         | `riscv-ch32v307-evt-cmake-gcc`               | 10      | WCH OpenOCD in `~/.local/openocd-wch` (found at `setup`)                                    |
-| WeAct ESP32-C6-A      | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials                  |
+| Board                   | Configuration                                | Tests   | Probe / notes                                                                               |
+| ----------------------- | -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| Raspberry Pi 4 B        | `aarch64-rpi4b-cmake-gcc`                    | 24      | CMSIS-DAP (Pico debugprobe) or J-Link; SD with `config.txt` of 8.1; Ethernet, USB host apps |
+| Raspberry Pi Zero 2 W   | `aarch32-` / `aarch64-rpi-zero-2w-cmake-gcc` | 20 each | `PROBE=jlink` (default), `olimex`, `cmsis-dap`                                              |
+| Raspberry Pi 3 B        | `aarch32-rpi3b` (17), `aarch64-rpi3b` (19)   |         | Ethernet tests (`eth-net`, `eth-tcp-server`) on AArch64 need the LAN and a host script      |
+| Luckfox Lyra            | `aarch32-luckfox-lyra-cmake-gcc`             | 23      | RK3506                                                                                      |
+| Pico 2, Arm             | `cortexm-pico2-cmake-gcc`                    | 23      | Raspberry Pi Debug Probe                                                                    |
+| Pico 2, RISC-V          | `riscv-pico2-cmake-gcc`                      | 21      | the Raspberry Pi OpenOCD (found in `~/.pico-sdk`, here on the external disk)                |
+| PiZero (RP2350B, PSRAM) | `cortexm-pico2-pizero-cmake-gcc`             | 16      | XV-Link `0416:5951`; `psram-exec` needs two keys from the user                              |
+| WeAct F411              | `cortexm-weactf411-cmake-gcc`                | 5       | WCH-Link in CMSIS-DAP mode                                                                  |
+| VisionFive 2 Lite       | `riscv-visionfive2-lite-cmake-gcc`           | 28      | `UOS_VF2_PROBE` daplink or picoprobe; Wi-Fi firmware file (`smp-suite-setup`)               |
+| MangoPi MQ-Pro          | `riscv-mangopi-mq-pro-cmake-gcc`             | 18      | `xfel`; Wi-Fi firmware file; 4 more tests with a FAT card in the slot                       |
+| Milk-V Duo              | `riscv-milkv-duo-cmake-gcc`                  | 21      | SD with the fip.bin of 8.10; no reset line: a hung board needs the user's power cycle       |
+| CH32V307V-EVT           | `riscv-ch32v307-evt-cmake-gcc`               | 10      | WCH OpenOCD in `~/.local/openocd-wch` (found at `setup`)                                    |
+| WeAct ESP32-C6-A        | `riscv-esp32c6-weact-cmake-gcc`              | 20      | Espressif OpenOCD (`UOS_ESP_OPENOCD`); flash rule above; Wi-Fi credentials                  |
 
 Check the counts with `ctest -N -L hwd`; they change with the tests. The `smp`
 branch does not have `smp-wake-test` and `smp-cpu-online-test`. The Pi 4 B's
@@ -98,6 +100,13 @@ firmware file.
 
 When every case fails within a second or two, no test has run: read one log
 before blaming the board.
+
+**A test that is silent is not yet stuck.** Before stopping it, compare its time
+with the last one (`build/$C/Testing/Temporary/CTestCostData.txt`) and read its
+source: it may wait for a key or for a program on the PC. On 2027-01-01 a
+`psram-exec` that only waited for the user's keys was stopped for nothing. When it
+is really stuck, stop CTest and its OpenOCD (by process id), and read the
+registers of both cores **before** any reset.
 
 ## Both branches
 
@@ -177,6 +186,35 @@ Facts from the 2027-01-01 runs (HOWTO 13.9):
 - **MangoPi:** nothing is printed on USB; its console is UART0 (PB8 TX, PB9 RX),
   and the verdict is read from RAM by `xfel`. If the SD card tests fail while the
   card is found, ask the user to push the card in again, then repeat them.
+- **MangoPi, SD card errors that change from run to run** (sector not readable, then
+  `errno 5`, then a pass) point to the card's contact, not to the sources; not
+  proven on 2027-01-01, but the same sources then passed three times in a row.
+- **PiZero in RISC-V mode:** the xPack OpenOCD reads the `DPIDR`, but `examination
+failed` for `cm0` and `cm1`, while the Raspberry Pi OpenOCD examines `rv0` and
+  `rv1`. Program any Arm test image with the Raspberry Pi OpenOCD
+  (`target/rp2350-riscv.cfg`, `program <elf> verify; reset run`), then check with
+  the xPack one that both `Cortex-M33` are detected. `cannot read IDR` just after
+  the probe was plugged in can pass by itself: try for about 10 s.
+- **PiZero, order:** the 13 cases without USB or keys (`-E 'usb|psram-exec'`), HID,
+  `psram-exec` (the user presses **ESC**, then **`x`**, on the board's console),
+  and the USB serial test last. CTest does not start the PC side of the two USB
+  tests (`platforms/riscv-pico2/usb-host.py hid` and `cdc`).
+- **The names `/dev/ttyACM<n>` change when a probe is plugged in again.** A `tio`
+  that waits for a name that is now free takes the board's USB serial test port
+  when it appears. Look with `ls -l /dev/serial/by-id` and `pgrep -af '^tio '`, and
+  ask the user to close that one before the USB serial test.
+- **A restart of the board or its probe during a run** gives `No such device` or
+  `unable to find a matching CMSIS-DAP device` for every case after it: repeat only
+  those.
+- **The USB serial script takes the first `cafe:4013` on the bus:** before the
+  test, `lsusb -d cafe:` must show no device of another board.
+- **Zero 2 W, all 20:** first the 17 with `-E 'wifi|usb_test'`, then `usb_test`
+  (`send_file.py <file> --get --terminate` once `1d6b:0104` appears), `wifi-net`
+  and `wifi-tcp-server`. The board's address is found by its MAC prefix; a probe of
+  port 7 that sends nothing does not change the verdict. Check the mode over JTAG
+  before the run: `halted in AArch64 state` or `AArch32`.
+- **ESP32-C6:** 20 of 20 in 7.5 minutes, in parallel with a board on another
+  probe. `fs-test` waits 60 s for an answer, then goes on.
 - **Lyra, `Could not read DSCR register`:** the debug link dropped, and the test
   may wait for ever in a semihosting call. Ask for a power cycle and repeat it.
 
@@ -196,4 +234,6 @@ temporarily unavailable` means that another program had just opened the new
 Per board: configuration, passed of total, the failed cases with the
 `RESULT:` line and a short extract, and whether a failure was the board
 (reset fixture, probe) or the test. Hardware results go into HOWTO 8 and
-`TODO.md` only with the user's approval (`smp-suite-commit`).
+`TODO.md` only with the user's approval (`smp-suite-commit`). Say which cases
+passed only on a repeat, and which were not run. Never write that a cause is known
+when it is only likely.

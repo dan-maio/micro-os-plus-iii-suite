@@ -72,6 +72,10 @@ submodule commit not on GitHub breaks every clone.
 The suite's `development` and `master` branches mirror upstream: never commit
 to them; they are only fast-forwarded from `upstream/*`.
 
+The two RP2350 projects (`smp-8.1`) pin commits of `rtos`, `cortexm` and `riscv`:
+never rewrite a pushed commit of `smp-development-8.1`, or their builds break. A
+push here does not change them; their pins move only when the user asks.
+
 ## Messages
 
 Upstream's style: a short subject, lower case, with the area first
