@@ -181,6 +181,15 @@ Facts from the 2026-12-31 runs, with upstream's updates merged (HOWTO 13.7):
   item 10). `smp_test7` then waits up to 20 minutes for the user's `y` on the
   console. Leave `smp_test_int3` and `smp_test_int4` to the user.
 
+After the RISC-V clock fix of 2027-01-01 (HOWTO 13.10, port `b3df38b`):
+
+- `smp-clock-test` is new in `riscv-pico2` and `riscv-pico2-rp2350b-psram`, so
+  there is one case more than in the table. It passed on the WeAct RP2350 board
+  and the PiZero, loaded by hand into SRAM; the registered case, from flash, has
+  not been run yet.
+- With this port the VisionFive 2 Lite (four harts), the boards with one hart and
+  the rest of the Pico 2's RISC-V set have not been run: say so in a report.
+
 Facts from the 2027-01-01 runs (HOWTO 13.9):
 
 - **MangoPi:** nothing is printed on USB; its console is UART0 (PB8 TX, PB9 RX),

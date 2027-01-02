@@ -35,6 +35,8 @@ The `latest` group (`compute-latest-configs`) is:
   `qemu-riscv32`, `qemu-riscv64` (each `-cmake-gcc`).
 
 Every pair runs as `<pair>-debug` and `<pair>-release`: 36 configurations.
+`qemu-riscv32` and `qemu-riscv64` have 18 cases each since 2027-01-01
+(`smp-clock-test`, the only one there with two harts; before it 17).
 
 Not in `latest`, and not run unless asked: `synthetic-posix-cmake-sys` (system
 compilers), the versioned native toolchains (`-gcc11`… `-clang19`, the `all`
